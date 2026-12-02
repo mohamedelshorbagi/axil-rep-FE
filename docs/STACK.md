@@ -11,11 +11,11 @@ Status date: 2026-12-02. The repository has no code yet, so nothing below has be
 | UI library | PrimeNG | 22.1.6 (npm `latest`, verified; requires @angular/cdk ^22.1.0) |
 | Reactive library | RxJS | 7.8.2 (npm, verified) |
 | Maps | Google Maps (key per company) | decided (D5); client library proposed, not chosen |
-| State management | Angular signals (built-in) | proposed |
-| Unit/component tests | Angular CLI default runner | proposed; confirm at scaffold |
-| E2E tests | Playwright | proposed |
-| Package manager | npm | proposed |
-| CI | GitHub Actions: build, lint, test on every PR | proposed |
+| State management | Angular signals (built-in) | decided (defaults accepted 2026-12-03) |
+| Unit/component tests | Angular CLI default runner | decided (defaults accepted 2026-12-03); confirm at scaffold |
+| E2E tests | Playwright | decided (defaults accepted 2026-12-03) |
+| Package manager | npm | decided (defaults accepted 2026-12-03) |
+| CI | GitHub Actions: build, lint, test on every PR | deferred by the owner; GitHub CI comes later |
 
 Production build is a static bundle served by any web server or container; the customer's environment supplies the API base URL and Maps key at deploy time through runtime configuration, not through source.
 
@@ -30,8 +30,8 @@ Production build is a static bundle served by any web server or container; the c
 | D6 | Flutter apps use Bloc for state, Drift (SQLite) for local storage and FCM for push. | Mobile, Mobile-ph |
 | D7 | The Angular apps use PrimeNG. English and Arabic with RTL are required. | FE |
 
-## Items proposed by Claude, NOT yet confirmed
-Anything marked "proposed" in the table above has not been decided by the project owner. Confirm before the first scaffold task uses it.
+## Defaults accepted
+On 2026-12-03 the project owner accepted every item Claude had proposed. GitHub CI is deferred: no workflow files are added until the owner asks. Still open: the first SMS provider, the background job library (BE), and exact package versions, which the scaffold task pins.
 
 ## Version policy
 - "Verified" means checked against the package registry or the vendor's support page on 2026-12-02.
