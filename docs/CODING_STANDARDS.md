@@ -1,0 +1,19 @@
+# Coding standards — axil-rep-FE
+
+Language/framework style follows the official conventions of the approved stack once its versions are approved (Angular (TypeScript). Exact Angular/Node/TypeScript versions, state management, UI library, test runner and package manager are NOT yet approved.). The rules below apply now.
+
+## Naming and structure
+- Names describe the business concept (order, pharmacy, batch, visit), using the vocabulary in the Plane tasks and BRD. Same word, same meaning across all five repos (e.g. order states exactly as listed in CLAUDE.md).
+- Feature code is grouped by capability, mirroring the Plane epics. Reuse before adding. No dead code, no commented-out code.
+
+## Quality
+- Keep functions small and single-purpose; keep business rules out of UI/controllers where the architecture says they belong.
+- Handle errors explicitly: return clear, non-leaky error messages; never swallow exceptions; log with context but without personal data or secrets.
+- All user-visible text goes through i18n (English and Arabic); never hard-code strings, company names or colours.
+- Comments explain why, not what. Public contracts are documented.
+
+## Security and maintainability
+- No tokens in local storage unless the approved auth design says so; sanitise all rendered user content; never ship secrets or per-company credentials in the bundle; role checks mirror but never replace server authorisation.
+- No new dependency without approval (see STACK.md). Pin versions once approved.
+- Backward compatibility: do not break an API/contract used by another repo without a coordinated set of Plane tasks.
+- Mock and test data must be clearly fake; never real pharmacies, doctors or numbers.

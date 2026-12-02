@@ -1,0 +1,60 @@
+# Progress — axil-rep-FE
+
+- Last updated: 2026-12-02
+- Repository: axil-rep-FE (https://github.com/mohamedelshorbagi/axil-rep-FE)
+- Source of truth for tasks: Plane project `axil-rep` (identifier `AXILR`)
+- Status terms (identical in all five repos): Backlog, Ready for Development, In Progress, In Review, Changes Requested, Ready to Merge, Done, Blocked. A task is Completed only when its PR is merged into `dev`.
+
+## Repository state
+Empty repository. Local clone has no remote commits; `dev` branch does not exist on GitHub yet. No code, no scaffold, no CI. Initial setup (first commit and `dev`) awaits GitHub write access and user approval.
+
+## Completed tasks
+None.
+
+## In progress
+None.
+
+## Waiting for review
+None.
+
+## Blocked
+None recorded. All tasks are blocked in practice until the repository has `dev` and the stack is approved.
+
+## Merged PRs
+None.
+
+## Known issues
+- No push access to the remote from the Claude session yet.
+- Technology versions and tooling not yet approved (see STACK.md).
+- BRD/SRS not yet reconciled with the Plane backlog.
+- Assumed items to confirm: medical rep GPS zone 200 m; offline conflict rule.
+
+## Pending tasks (all Backlog)
+| Plane ID | Task | Story | Status |
+|---|---|---|---|
+| AXILR-43 | Web shell: login, role-based navigation and route guards | S1.1 | Backlog |
+| AXILR-47 | Admin screens: users and roles, module configuration, audit log | S1.2 | Backlog |
+| AXILR-49 | i18n and theming framework: EN/AR, RTL, per-company branding | S1.3 | Backlog |
+| AXILR-52 | Products management screen | S2.1 | Backlog |
+| AXILR-54 | Pricing/loyalty rules screen and master data screen | S2.2 | Backlog |
+| AXILR-57 | Registration review screen and pharmacy web registration | S3.1 | Backlog |
+| AXILR-62 | Pharmacy web: catalog, cart and checkout | S3.2 | Backlog |
+| AXILR-64 | Pharmacy web: my orders, tracking, cancel, report issue, order again | S3.3 | Backlog |
+| AXILR-66 | Tele sales order desk and order detail screens | S4.1 | Backlog |
+| AXILR-68 | Special discount decision table and pharmacy web status card | S4.2 | Backlog |
+| AXILR-70 | Supervisor check-in report | S4.3 | Backlog |
+| AXILR-73 | Warehouse dashboard, stock, receive/write-off, movements | S5.1 | Backlog |
+| AXILR-75 | Warehouse orders-to-prepare with printable receipt and samples-to-issue | S5.2 | Backlog |
+| AXILR-78 | Doctors, territories and assignment management screens | S6.1 | Backlog |
+| AXILR-80 | Weekly plan manager approval and review screens | S6.2 | Backlog |
+| AXILR-83 | Visits monitoring and rep web view | S7.1 | Backlog |
+| AXILR-85 | Deck management: upload, publish, versions | S7.2 | Backlog |
+| AXILR-87 | Marketing activities and ROI screens | S8.1 | Backlog |
+| AXILR-89 | Targets management, bulk upload and expense approval screens | S8.2 | Backlog |
+| AXILR-91 | Returns desk and pharmacy web return request | S9.1 | Backlog |
+| AXILR-93 | Offers management and pharmacy web points/offers view | S9.2 | Backlog |
+| AXILR-95 | Notification inbox, badges and SMS report screen | S10.1 | Backlog |
+| AXILR-98 | Reports screens with export and SMS report | S10.2 | Backlog |
+
+## Next recommended tasks
+Foundation first, after the scaffold/stack approval and `dev` exist: the tasks of story S1.1 for this repo (AXILR-43 Web shell: login, role-based navigation and route guards), then the rest in story order. Respect dependencies: a DB schema task precedes its BE task, which precedes its client tasks.
