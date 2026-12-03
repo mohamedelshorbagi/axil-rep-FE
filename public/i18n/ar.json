@@ -1,0 +1,19 @@
+{
+  "common.logout": "تسجيل الخروج",
+  "common.backHome": "العودة إلى لوحة التحكم",
+  "common.comingSoon": "هذه الشاشة ستُبنى في مهمة لاحقة.",
+  "login.identifier": "البريد الإلكتروني أو رقم الهاتف",
+  "login.password": "كلمة المرور",
+  "login.submit": "تسجيل الدخول",
+  "login.invalid": "البريد الإلكتروني أو الهاتف أو كلمة المرور غير صحيحة.",
+  "login.tooMany": "محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى.",
+  "login.failed": "تعذّر تسجيل الدخول. تحقق من الاتصال وحاول مرة أخرى.",
+  "menu.dashboard": "لوحة التحكم",
+  "menu.users": "المستخدمون",
+  "menu.roles": "الأدوار",
+  "menu.modules": "الوحدات",
+  "menu.audit": "سجل التدقيق",
+  "error.forbidden.title": "ليست لديك صلاحية الوصول إلى هذه الصفحة",
+  "error.forbidden.text": "اطلب من المسؤول إذا كنت تحتاجها.",
+  "error.notFound.title": "الصفحة غير موجودة"
+}

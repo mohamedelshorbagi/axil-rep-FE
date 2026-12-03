@@ -6,7 +6,7 @@
 - Status terms (identical in all five repos): Backlog, Ready for Development, In Progress, In Review, Changes Requested, Ready to Merge, Done, Blocked. A task is Completed only when its PR is merged into `dev`.
 
 ## Repository state
-Repository has `dev` (initial commit) and the workflow documentation. No code, no scaffold, no CI yet. GitHub blocks force-push and deletion on `dev` only; PR-only is a team rule.
+Angular 21 + PrimeNG 21 scaffold with login, guards, permission menu and EN/AR RTL is on branch feature/AXILR-43-fe-scaffold (PR to dev). No CI yet. GitHub blocks force-push and deletion on `dev` only; PR-only is a team rule.
 
 ## Completed tasks
 None.
@@ -15,7 +15,7 @@ None.
 None.
 
 ## Waiting for review
-None.
+- AXILR-43 Web shell (PR to dev). Build OK; 22 unit tests passed; browser flow checked manually against real BE+PostgreSQL. Not done: Playwright spec in repo, lint, CORS.
 
 ## Blocked
 None recorded. All tasks are blocked in practice until the repository has `dev` and the stack is approved.
@@ -24,7 +24,8 @@ None recorded. All tasks are blocked in practice until the repository has `dev` 
 None.
 
 ## Known issues
-- Stack decisions D1-D7 approved on 2026-12-02; package versions are pinned by the scaffold task. Items marked proposed in STACK.md still need confirmation.
+- D7 changed: PrimeNG 22 requires a PrimeUI licence key (banner shown); owner chose PrimeNG 21 (MIT) on Angular 21.
+- npm 10.9.9 crashes on the tree; use npm 11.
 - BRD/SRS not yet reconciled with the Plane backlog.
 - Assumed items to confirm: medical rep GPS zone 200 m; offline conflict rule.
 - GitHub CI is deferred by the owner; no automatic checks run yet.
@@ -32,7 +33,7 @@ None.
 ## Pending tasks (all Backlog)
 | Plane ID | Task | Story | Status |
 |---|---|---|---|
-| AXILR-43 | Web shell: login, role-based navigation and route guards | S1.1 | Backlog |
+| AXILR-43 | Web shell: login, role-based navigation and route guards | S1.1 | In Review |
 | AXILR-47 | Admin screens: users and roles, module configuration, audit log | S1.2 | Backlog |
 | AXILR-49 | i18n and theming framework: EN/AR, RTL, per-company branding | S1.3 | Backlog |
 | AXILR-52 | Products management screen | S2.1 | Backlog |

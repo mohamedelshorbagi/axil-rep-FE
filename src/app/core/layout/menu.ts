@@ -1,0 +1,28 @@
+/**
+ * Navigation items. An item is shown only when the user holds its permission (or any of `anyPermission`);
+ * items without a permission are shown to every signed-in user. Feature tasks add their own items here
+ * together with the matching route, so each persona only ever sees its own menu.
+ */
+export interface MenuItem {
+  labelKey: string;
+  route: string;
+  permission?: string;
+  anyPermission?: readonly string[];
+}
+
+export const MENU: readonly MenuItem[] = [
+  { labelKey: 'menu.dashboard', route: '/dashboard' },
+  { labelKey: 'menu.users', route: '/admin/users', permission: 'users.manage' },
+  { labelKey: 'menu.roles', route: '/admin/roles', permission: 'roles.manage' },
+  { labelKey: 'menu.modules', route: '/admin/modules', permission: 'modules.manage' },
+  { labelKey: 'menu.audit', route: '/admin/audit', permission: 'audit.view' },
+];
+
+export function visibleMenu(
+  items: readonly MenuItem[],
+  has: (permission: string) => boolean,
+): MenuItem[] {
+  return items.filter((i) =>
+    i.permission ? has(i.permission) : i.anyPermission ? i.anyPermission.some(has) : true,
+  );
+}
