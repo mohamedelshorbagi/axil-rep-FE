@@ -1,18 +1,21 @@
 # Architecture — axil-rep-FE
 
-Status: baseline architecture from the approved decisions; the folder layout below is a PROPOSAL until the scaffold task is merged and approved.
+Status: scaffold (AXILR-43) in place; the folder layout below is real.
 
 ## Style and responsibilities
 Single-page application organised by feature modules that mirror the Plane epics. Routes are protected by role/permission guards, but the backend is always the enforcer: the UI hides what a role cannot use, the API rejects it. All prices, discounts and stock figures come from the backend; the UI never computes authoritative totals.
 
 ## Folder structure
 ```text
-(proposed; becomes real when the scaffold task merges)
-src/app/core        auth, guards, interceptors, config loader, i18n
-src/app/shared      reusable components, pipes, directives
-src/app/features/   one folder per business capability (catalog, orders, warehouse, doctors, visits, reports, ...)
-src/assets/i18n     en.json, ar.json
-src/environments/   per-deployment environment files (no secrets)
+public/config.json     runtime config (apiBaseUrl, companyName, logoUrl, mapsApiKey)
+public/i18n/           en.json, ar.json (same keys; RTL via dir)
+src/app/core/config    AppConfigService (loads config.json before start)
+src/app/core/auth      token storage, AuthService (signals, shared refresh), interceptor, guards
+src/app/core/i18n      I18nService, t pipe
+src/app/core/layout    shell, permission-driven menu
+src/app/features/auth  login
+src/app/features/pages dashboard, forbidden, not-found, placeholder
+proxy.conf.json        dev proxy /api -> http://localhost:5130
 ```
 
 ## Component boundaries and integration points
@@ -40,4 +43,4 @@ Client action, then BE API (authorisation, validation, business rules), then Pos
 3. The pharmacy is available on mobile and web; Angular serves all management personas, driven by roles and permissions.
 4. The BE recalculates all prices; the DB enforces integrity; clients never own business totals.
 5. Decided 2026-12-02 (details in STACK.md D1-D7): SQL-first schema owned by axil-rep-DB with Flyway; ASP.NET Core Identity + JWT with refresh tokens; EF Core for mapping only; Bloc + Drift + FCM on Flutter; PrimeNG on Angular; Google Maps with a per-company key; customer-owned hosting with container images; SMS behind a provider interface.
-6. Still undecided: first SMS provider, background job library, CI details, exact package versions (pinned by the scaffold task) and GitHub CI (deferred). Do not decide these inside a feature task.
+6. Still undecided: first SMS provider, CI details and GitHub CI (deferred). Hangfire approved for BE jobs. PrimeNG/Angular are pinned at 21.x (see STACK.md). CORS is not configured in the BE: dev uses the proxy; production needs same-origin serving. Do not decide these inside a feature task.

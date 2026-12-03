@@ -1,0 +1,19 @@
+{
+  "common.logout": "Sign out",
+  "common.backHome": "Back to the dashboard",
+  "common.comingSoon": "This screen is built by a later task.",
+  "login.identifier": "E-mail or phone",
+  "login.password": "Password",
+  "login.submit": "Sign in",
+  "login.invalid": "The e-mail, phone or password is wrong.",
+  "login.tooMany": "Too many attempts. Wait a minute and try again.",
+  "login.failed": "Could not sign in. Check your connection and try again.",
+  "menu.dashboard": "Dashboard",
+  "menu.users": "Users",
+  "menu.roles": "Roles",
+  "menu.modules": "Modules",
+  "menu.audit": "Audit log",
+  "error.forbidden.title": "You do not have access to this page",
+  "error.forbidden.text": "Ask an administrator if you need it.",
+  "error.notFound.title": "Page not found"
+}
