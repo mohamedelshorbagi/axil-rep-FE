@@ -1,24 +1,32 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { AppConfigService, Lang } from '../config/app-config.service';
 
-export type Lang = 'en' | 'ar';
+export type { Lang };
 const STORAGE_KEY = 'axil.lang';
 
 /** English and Arabic at run time. Arabic switches the whole document to right-to-left. */
 @Injectable({ providedIn: 'root' })
 export class I18nService {
   private readonly http = inject(HttpClient);
+  private readonly config = inject(AppConfigService);
   private readonly dictionary = signal<Record<string, string>>({});
 
   readonly lang = signal<Lang>('en');
   readonly dir = computed(() => (this.lang() === 'ar' ? 'rtl' : 'ltr'));
 
+  /** The language switch is offered only when the company supports more than one language. */
+  readonly canSwitch = computed(() => this.config.value.supportedLocales.length > 1);
+
   async init(): Promise<void> {
-    await this.use(this.stored() ?? 'en');
+    const supported = this.config.value.supportedLocales;
+    const saved = this.stored();
+    await this.use(saved && supported.includes(saved) ? saved : this.config.value.defaultLocale);
   }
 
   async use(lang: Lang): Promise<void> {
+    if (!this.config.value.supportedLocales.includes(lang)) return;
     const dict = await firstValueFrom(this.http.get<Record<string, string>>(`i18n/${lang}.json`));
     this.dictionary.set(dict);
     this.lang.set(lang);
@@ -31,7 +39,8 @@ export class I18nService {
   }
 
   toggle(): Promise<void> {
-    return this.use(this.lang() === 'en' ? 'ar' : 'en');
+    const next = this.lang() === 'en' ? 'ar' : 'en';
+    return this.use(next);
   }
 
   /** Returns the key itself when a translation is missing, so gaps are visible. */

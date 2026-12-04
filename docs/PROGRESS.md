@@ -15,6 +15,7 @@ None.
 None.
 
 ## Waiting for review
+- AXILR-49 i18n and per-company branding: at start-up the app reads `config.json` (API address, Maps key) then the backend `GET /config` (company name, logo, primary colour, default and supported languages, module flags). Brand colour is applied to all PrimeNG components (shades generated from one colour), the document title is the company name, logo shows on login and header, the default language and language switch follow the company's supported languages (switch hidden when only one), menu items can be tied to a module and are hidden when it is off. Checks run: `ng build` OK; `ng test --watch=false` 29 passed; manual browser run against the real BE (PR #7 branch) and PostgreSQL 16.15 with company values set in the database: name, title, colour, logo, language switch without reload, Arabic-only company, sign-in all as expected, no console errors. Not done: Playwright spec in the repo, no menu items are bound to a module yet (later feature tasks add them), BE PR #7 must be merged for the deployed app to get branding.
 - AXILR-43 Web shell (PR to dev). Build OK; 22 unit tests passed; browser flow checked manually against real BE+PostgreSQL. Not done: Playwright spec in repo, lint, CORS.
 
 ## Blocked
@@ -35,7 +36,7 @@ None.
 |---|---|---|---|
 | AXILR-43 | Web shell: login, role-based navigation and route guards | S1.1 | In Review |
 | AXILR-47 | Admin screens: users and roles, module configuration, audit log | S1.2 | Backlog |
-| AXILR-49 | i18n and theming framework: EN/AR, RTL, per-company branding | S1.3 | Backlog |
+| AXILR-49 | i18n and theming framework: EN/AR, RTL, per-company branding | S1.3 | In Review |
 | AXILR-52 | Products management screen | S2.1 | Backlog |
 | AXILR-54 | Pricing/loyalty rules screen and master data screen | S2.2 | Backlog |
 | AXILR-57 | Registration review screen and pharmacy web registration | S3.1 | Backlog |

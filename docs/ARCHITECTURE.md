@@ -9,7 +9,7 @@ Single-page application organised by feature modules that mirror the Plane epics
 ```text
 public/config.json     runtime config (apiBaseUrl, companyName, logoUrl, mapsApiKey)
 public/i18n/           en.json, ar.json (same keys; RTL via dir)
-src/app/core/config    AppConfigService (loads config.json before start)
+src/app/core/config    AppConfigService (config.json, then backend /config), branding (brand colour palette)
 src/app/core/auth      token storage, AuthService (signals, shared refresh), interceptor, guards
 src/app/core/i18n      I18nService, t pipe
 src/app/core/layout    shell, permission-driven menu

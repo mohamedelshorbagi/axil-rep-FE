@@ -8,6 +8,8 @@ export interface MenuItem {
   route: string;
   permission?: string;
   anyPermission?: readonly string[];
+  /** Product module this item belongs to. Hidden when the company switched the module off. */
+  module?: string;
 }
 
 export const MENU: readonly MenuItem[] = [
@@ -21,8 +23,11 @@ export const MENU: readonly MenuItem[] = [
 export function visibleMenu(
   items: readonly MenuItem[],
   has: (permission: string) => boolean,
+  moduleEnabled: (code: string) => boolean = () => true,
 ): MenuItem[] {
-  return items.filter((i) =>
-    i.permission ? has(i.permission) : i.anyPermission ? i.anyPermission.some(has) : true,
+  return items.filter(
+    (i) =>
+      (!i.module || moduleEnabled(i.module)) &&
+      (i.permission ? has(i.permission) : i.anyPermission ? i.anyPermission.some(has) : true),
   );
 }
