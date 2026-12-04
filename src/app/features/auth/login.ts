@@ -17,6 +17,9 @@ import { TPipe } from '../../core/i18n/t.pipe';
   template: `
     <main class="login">
       <form class="card" (ngSubmit)="submit()" #form="ngForm">
+        @if (logoUrl) {
+          <img [src]="logoUrl" [alt]="company" class="logo" />
+        }
         <h1>{{ company }}</h1>
         <label for="identifier">{{ 'login.identifier' | t }}</label>
         <input
@@ -49,13 +52,15 @@ import { TPipe } from '../../core/i18n/t.pipe';
           [loading]="busy()"
           [disabled]="form.invalid || busy()"
         />
-        <p-button
-          type="button"
-          severity="secondary"
-          variant="text"
-          [label]="i18n.lang() === 'en' ? 'العربية' : 'English'"
-          (onClick)="i18n.toggle()"
-        />
+        @if (i18n.canSwitch()) {
+          <p-button
+            type="button"
+            severity="secondary"
+            variant="text"
+            [label]="i18n.lang() === 'en' ? 'العربية' : 'English'"
+            (onClick)="i18n.toggle()"
+          />
+        }
       </form>
     </main>
   `,
@@ -63,6 +68,7 @@ import { TPipe } from '../../core/i18n/t.pipe';
     .login { display: grid; place-items: center; min-block-size: 100vh; padding: 1rem; }
     .card { background: var(--p-content-background, #fff); padding: 1.5rem; border-radius: 0.75rem; box-shadow: 0 1px 4px rgb(0 0 0 / 0.1); display: flex; flex-direction: column; gap: 0.75rem; inline-size: min(24rem, 100%); }
     h1 { margin: 0 0 0.5rem; text-align: center; }
+    .logo { max-block-size: 4rem; max-inline-size: 100%; align-self: center; object-fit: contain; }
   `,
 })
 export class Login {
@@ -70,7 +76,9 @@ export class Login {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly i18n = inject(I18nService);
-  protected readonly company = inject(AppConfigService).value.companyName;
+  private readonly config = inject(AppConfigService).value;
+  protected readonly company = this.config.companyName;
+  protected readonly logoUrl = this.config.logoUrl;
 
   protected identifier = '';
   protected password = '';

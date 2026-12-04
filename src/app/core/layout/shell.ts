@@ -20,6 +20,7 @@ import { MENU, visibleMenu } from './menu';
       </div>
       <div class="actions">
         <span class="user">{{ auth.session()?.name }}</span>
+        @if (i18n.canSwitch()) {
         <p-button
           [label]="i18n.lang() === 'en' ? 'العربية' : 'English'"
           severity="secondary"
@@ -27,6 +28,7 @@ import { MENU, visibleMenu } from './menu';
           (onClick)="i18n.toggle()"
           data-testid="lang-toggle"
         />
+        }
         <p-button
           [label]="'common.logout' | t"
           severity="secondary"
@@ -52,10 +54,11 @@ import { MENU, visibleMenu } from './menu';
 export class Shell {
   protected readonly auth = inject(AuthService);
   protected readonly i18n = inject(I18nService);
-  protected readonly config = inject(AppConfigService).value;
+  private readonly appConfig = inject(AppConfigService);
+  protected readonly config = this.appConfig.value;
   private readonly router = inject(Router);
 
-  protected readonly menu = computed(() => visibleMenu(MENU, (p) => this.auth.hasPermission(p)));
+  protected readonly menu = computed(() => visibleMenu(MENU, (p) => this.auth.hasPermission(p), (m) => this.appConfig.moduleEnabled(m)));
 
   protected logout(): void {
     this.auth.logout().subscribe(() => void this.router.navigate(['/login']));
