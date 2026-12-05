@@ -18,6 +18,11 @@ describe('visibleMenu', () => {
     expect(routes(['master_data.manage'])).toEqual(['/dashboard', '/admin/master-data']);
   });
 
+  it('shows registrations only to reviewers', () => {
+    expect(routes(['registrations.review'])).toEqual(['/dashboard', '/registrations']);
+    expect(routes([])).not.toContain('/registrations');
+  });
+
   it('shows products to either catalog permission and hides it when the catalog module is off', () => {
     expect(routes(['catalog.availability'])).toEqual(['/dashboard', '/catalog/products']);
     expect(routes(['catalog.manage'])).toEqual(['/dashboard', '/catalog/products']);
@@ -25,6 +30,6 @@ describe('visibleMenu', () => {
   });
 
   it('shows everything to a user with every permission', () => {
-    expect(routes(['users.manage', 'roles.manage', 'modules.manage', 'audit.view', 'pricing.manage', 'master_data.manage', 'catalog.manage']).length).toBe(MENU.length);
+    expect(routes(['users.manage', 'roles.manage', 'modules.manage', 'audit.view', 'pricing.manage', 'master_data.manage', 'catalog.manage', 'registrations.review']).length).toBe(MENU.length);
   });
 });

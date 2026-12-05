@@ -5,6 +5,8 @@ import { Login } from './features/auth/login';
 import { Dashboard, Forbidden, NotFound } from './features/pages/pages';
 
 export const routes: Routes = [
+  // public: a pharmacy applies and checks the answer without signing in
+  { path: 'register', loadComponent: () => import('./features/registrations/register').then((m) => m.Register) },
   { path: 'login', component: Login, canActivate: [anonymousGuard] },
   {
     path: '',
@@ -55,6 +57,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/catalog/products').then((m) => m.Products),
         canActivate: [permissionGuard],
         data: { anyPermission: ['catalog.manage', 'catalog.availability'] },
+      },
+      {
+        path: 'registrations',
+        loadComponent: () => import('./features/registrations/registrations').then((m) => m.Registrations),
+        canActivate: [permissionGuard],
+        data: { permission: 'registrations.review' },
       },
       { path: '**', component: NotFound },
     ],
