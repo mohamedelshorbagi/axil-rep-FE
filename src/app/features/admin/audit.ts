@@ -101,7 +101,7 @@ export class AdminAudit implements OnInit {
   protected action = '';
   protected from = '';
   protected to = '';
-  protected readonly typeOptions = ['user', 'role', 'module', 'setting'].map((v) => ({ label: v, value: v }));
+  protected readonly typeOptions = ['user', 'role', 'module', 'setting', 'pricing_rule', 'area', 'specialty', 'customer_class', 'expense_type', 'product_line'].map((v) => ({ label: v, value: v }));
 
   ngOnInit(): void {
     this.load();
