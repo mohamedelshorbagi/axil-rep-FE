@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { anonymousGuard, authGuard, permissionGuard } from './core/auth/auth.guards';
 import { Shell } from './core/layout/shell';
 import { Login } from './features/auth/login';
-import { Dashboard, Forbidden, NotFound, Placeholder } from './features/pages/pages';
+import { Dashboard, Forbidden, NotFound } from './features/pages/pages';
 
 export const routes: Routes = [
   { path: 'login', component: Login, canActivate: [anonymousGuard] },
@@ -16,27 +16,27 @@ export const routes: Routes = [
       { path: 'forbidden', component: Forbidden },
       {
         path: 'admin/users',
-        component: Placeholder,
+        loadComponent: () => import('./features/admin/users').then((m) => m.AdminUsers),
         canActivate: [permissionGuard],
-        data: { permission: 'users.manage', titleKey: 'menu.users' },
+        data: { permission: 'users.manage' },
       },
       {
         path: 'admin/roles',
-        component: Placeholder,
+        loadComponent: () => import('./features/admin/roles').then((m) => m.AdminRoles),
         canActivate: [permissionGuard],
-        data: { permission: 'roles.manage', titleKey: 'menu.roles' },
+        data: { permission: 'roles.manage' },
       },
       {
         path: 'admin/modules',
-        component: Placeholder,
+        loadComponent: () => import('./features/admin/modules').then((m) => m.AdminModules),
         canActivate: [permissionGuard],
-        data: { permission: 'modules.manage', titleKey: 'menu.modules' },
+        data: { permission: 'modules.manage' },
       },
       {
         path: 'admin/audit',
-        component: Placeholder,
+        loadComponent: () => import('./features/admin/audit').then((m) => m.AdminAudit),
         canActivate: [permissionGuard],
-        data: { permission: 'audit.view', titleKey: 'menu.audit' },
+        data: { permission: 'audit.view' },
       },
       { path: '**', component: NotFound },
     ],

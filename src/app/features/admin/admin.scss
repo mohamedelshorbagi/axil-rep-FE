@@ -1,0 +1,20 @@
+// Shared by the admin screens. Logical properties so right-to-left mirrors by itself.
+:host { display: block; }
+.page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-block-end: 1rem; }
+h1 { margin: 0; font-size: 1.5rem; }
+.muted { color: var(--p-text-muted-color, #6b7280); margin: 0.25rem 0 0; }
+.ltr { direction: ltr; unicode-bidi: plaintext; text-align: start; }
+.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 1rem; align-items: center; }
+.grid { inline-size: 100%; border-collapse: collapse; background: var(--p-content-background, #fff); border-radius: 0.5rem; overflow: hidden; }
+.grid th, .grid td { padding: 0.6rem 0.75rem; text-align: start; border-block-end: 1px solid var(--p-content-border-color, #e5e7eb); vertical-align: middle; }
+.grid th { font-weight: 600; font-size: 0.85rem; color: var(--p-text-muted-color, #6b7280); }
+.grid tr.inactive td { opacity: 0.6; }
+.row-actions { white-space: nowrap; text-align: end; }
+.form { display: flex; flex-direction: column; gap: 0.5rem; }
+.form label { font-weight: 500; margin-block-start: 0.25rem; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.two > div { display: flex; flex-direction: column; gap: 0.35rem; }
+.check { display: flex; align-items: center; gap: 0.5rem; }
+.err { color: var(--p-red-600, #dc2626); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-block-start: 0.75rem; }
+@media (max-width: 40rem) { .two { grid-template-columns: 1fr; } .page-head { flex-direction: column; } }
