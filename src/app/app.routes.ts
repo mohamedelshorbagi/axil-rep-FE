@@ -38,6 +38,18 @@ export const routes: Routes = [
         canActivate: [permissionGuard],
         data: { permission: 'audit.view' },
       },
+      {
+        path: 'admin/pricing',
+        loadComponent: () => import('./features/admin/pricing-rules').then((m) => m.AdminPricingRules),
+        canActivate: [permissionGuard],
+        data: { permission: 'pricing.manage' },
+      },
+      {
+        path: 'admin/master-data',
+        loadComponent: () => import('./features/admin/master-data').then((m) => m.AdminMasterData),
+        canActivate: [permissionGuard],
+        data: { permission: 'master_data.manage' },
+      },
       { path: '**', component: NotFound },
     ],
   },

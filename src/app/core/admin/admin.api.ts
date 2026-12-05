@@ -75,7 +75,8 @@ export interface AuditFilter {
 @Injectable({ providedIn: 'root' })
 export class AdminApi {
   private readonly http = inject(HttpClient);
-  private readonly base = `${inject(AppConfigService).value.apiBaseUrl}/admin`;
+  private readonly root = inject(AppConfigService).value.apiBaseUrl;
+  private readonly base = `${this.root}/admin`;
 
   listUsers(search: string, active: boolean | null, skip: number, take: number): Observable<Page<UserSummary>> {
     let params = new HttpParams().set('skip', skip).set('take', take);
@@ -145,4 +146,60 @@ export class AdminApi {
     if (f.to) params = params.set('to', new Date(new Date(`${f.to}T00:00:00`).getTime() + 86_400_000).toISOString());
     return this.http.get<Page<AuditEntry>>(`${this.base}/audit`, { params });
   }
+
+  listPricingRules(): Observable<PricingRule[]> {
+    return this.http.get<PricingRule[]>(`${this.base}/pricing-rules`);
+  }
+
+  setPricingRule(key: string, value: number): Observable<PricingRule> {
+    return this.http.put<PricingRule>(`${this.base}/pricing-rules/${encodeURIComponent(key)}`, { value });
+  }
+
+  listMaster(list: MasterList, includeInactive = true): Observable<MasterItem[]> {
+    const params = new HttpParams().set('includeInactive', includeInactive);
+    return this.http.get<MasterItem[]>(`${this.root}/master/${list}`, { params });
+  }
+
+  createMaster(list: MasterList, input: MasterInput): Observable<MasterItem> {
+    return this.http.post<MasterItem>(`${this.base}/master/${list}`, input);
+  }
+
+  updateMaster(list: MasterList, id: string, input: MasterInput): Observable<MasterItem> {
+    return this.http.put<MasterItem>(`${this.base}/master/${list}/${id}`, input);
+  }
+
+  deleteMaster(list: MasterList, id: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/master/${list}/${id}`);
+  }
+}
+
+export interface PricingRule {
+  key: string;
+  value: number;
+  unit: string;
+  description: string;
+  updatedAt: string;
+}
+
+export type MasterList = 'areas' | 'specialties' | 'classes' | 'expense-types' | 'product-lines';
+
+export interface MasterItem {
+  id: string;
+  code: string;
+  nameEn: string;
+  nameAr: string;
+  active: boolean;
+  parentId: string | null;
+  kind: string | null;
+  sortOrder: number | null;
+}
+
+export interface MasterInput {
+  code: string;
+  nameEn: string;
+  nameAr: string;
+  active: boolean;
+  parentId?: string | null;
+  kind?: string | null;
+  sortOrder?: number | null;
 }

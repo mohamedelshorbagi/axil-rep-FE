@@ -17,6 +17,8 @@ export const MENU: readonly MenuItem[] = [
   { labelKey: 'menu.users', route: '/admin/users', permission: 'users.manage' },
   { labelKey: 'menu.roles', route: '/admin/roles', permission: 'roles.manage' },
   { labelKey: 'menu.modules', route: '/admin/modules', permission: 'modules.manage' },
+  { labelKey: 'menu.pricing', route: '/admin/pricing', permission: 'pricing.manage' },
+  { labelKey: 'menu.master', route: '/admin/master-data', permission: 'master_data.manage' },
   { labelKey: 'menu.audit', route: '/admin/audit', permission: 'audit.view' },
 ];
 
