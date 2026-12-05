@@ -50,6 +50,12 @@ export const routes: Routes = [
         canActivate: [permissionGuard],
         data: { permission: 'master_data.manage' },
       },
+      {
+        path: 'catalog/products',
+        loadComponent: () => import('./features/catalog/products').then((m) => m.Products),
+        canActivate: [permissionGuard],
+        data: { anyPermission: ['catalog.manage', 'catalog.availability'] },
+      },
       { path: '**', component: NotFound },
     ],
   },

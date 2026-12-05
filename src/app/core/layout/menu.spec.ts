@@ -18,7 +18,13 @@ describe('visibleMenu', () => {
     expect(routes(['master_data.manage'])).toEqual(['/dashboard', '/admin/master-data']);
   });
 
+  it('shows products to either catalog permission and hides it when the catalog module is off', () => {
+    expect(routes(['catalog.availability'])).toEqual(['/dashboard', '/catalog/products']);
+    expect(routes(['catalog.manage'])).toEqual(['/dashboard', '/catalog/products']);
+    expect(visibleMenu(MENU, () => true, (m) => m !== 'catalog').map((i) => i.route)).not.toContain('/catalog/products');
+  });
+
   it('shows everything to a user with every permission', () => {
-    expect(routes(['users.manage', 'roles.manage', 'modules.manage', 'audit.view', 'pricing.manage', 'master_data.manage']).length).toBe(MENU.length);
+    expect(routes(['users.manage', 'roles.manage', 'modules.manage', 'audit.view', 'pricing.manage', 'master_data.manage', 'catalog.manage']).length).toBe(MENU.length);
   });
 });
