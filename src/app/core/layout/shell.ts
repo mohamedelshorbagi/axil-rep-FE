@@ -1,11 +1,14 @@
-import { Component, computed, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, DestroyRef, computed, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Button } from 'primeng/button';
+import { filter, interval, merge, startWith } from 'rxjs';
 import { Icon } from '../../shared/icon';
 import { AuthService } from '../auth/auth.service';
 import { AppConfigService } from '../config/app-config.service';
 import { I18nService } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
+import { NotificationsApi } from '../notifications/notifications.api';
 import { MENU, MenuGroup, MenuItem, visibleMenu } from './menu';
 
 @Component({
@@ -30,9 +33,12 @@ import { MENU, MenuGroup, MenuItem, visibleMenu } from './menu';
           <div class="ngroup">
             <small>{{ 'nav.group.' + g.group | t }}</small>
             @for (item of g.items; track item.route) {
-              <a class="nav-item" [routerLink]="item.route" routerLinkActive="active">
+              <a class="nav-item" [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.route === '/notifications' }">
                 <app-icon [name]="item.icon ?? 'dashboard'" />
                 <span>{{ item.labelKey | t }}</span>
+                @if (item.route === '/notifications' && notifications.unread() > 0) {
+                  <span class="badge" data-testid="unread-badge">{{ notifications.unread() > 99 ? '99+' : notifications.unread() }}</span>
+                }
               </a>
             }
           </div>
@@ -64,6 +70,15 @@ export class Shell {
   private readonly appConfig = inject(AppConfigService);
   protected readonly config = this.appConfig.value;
   private readonly router = inject(Router);
+  protected readonly notifications = inject(NotificationsApi);
+
+  constructor() {
+    // The badge is re-read on every page change and once a minute.
+    const destroyed = inject(DestroyRef);
+    merge(this.router.events.pipe(filter((e) => e instanceof NavigationEnd)), interval(60_000))
+      .pipe(startWith(null), takeUntilDestroyed(destroyed))
+      .subscribe(() => this.notifications.refreshUnread());
+  }
 
   protected readonly menu = computed(() => visibleMenu(MENU, (p) => this.auth.hasPermission(p), (m) => this.appConfig.moduleEnabled(m), (r) => this.auth.hasRole(r)));
 

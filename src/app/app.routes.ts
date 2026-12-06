@@ -130,6 +130,13 @@ export const routes: Routes = [
         canActivate: [permissionGuard],
         data: { permission: 'plans.review' },
       },
+      { path: 'notifications', loadComponent: () => import('./features/notifications/inbox').then((m) => m.Inbox) },
+      {
+        path: 'notifications/sms',
+        loadComponent: () => import('./features/notifications/sms-report').then((m) => m.SmsReport),
+        canActivate: [permissionGuard],
+        data: { permission: 'sms.view' },
+      },
       { path: '**', component: NotFound },
     ],
   },
