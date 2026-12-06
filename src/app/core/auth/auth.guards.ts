@@ -19,6 +19,14 @@ export const permissionGuard: CanActivateFn = (route) => {
   return allowed ? true : router.createUrlTree(['/forbidden']);
 };
 
+/** Route data: `role`. For screens that belong to one kind of account, such as the pharmacy shop. */
+export const roleGuard: CanActivateFn = (route) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  const role = route.data['role'] as string | undefined;
+  return !role || auth.hasRole(role) ? true : router.createUrlTree(['/forbidden']);
+};
+
 /** The login page itself: a signed-in user is sent to the dashboard. */
 export const anonymousGuard: CanActivateFn = () => {
   const auth = inject(AuthService);

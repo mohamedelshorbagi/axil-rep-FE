@@ -69,3 +69,22 @@
   flex: 1;
   padding: 1.5rem;
 }
+
+// Phones: the menu goes above the page instead of taking a fixed column beside it.
+.content {
+  min-inline-size: 0;
+}
+
+@media (max-width: 48rem) {
+  .body {
+    flex-direction: column;
+  }
+
+  .nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    inline-size: auto;
+    border-inline-end: none;
+    border-block-end: 1px solid var(--p-content-border-color, #e5e7eb);
+  }
+}

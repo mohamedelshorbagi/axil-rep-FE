@@ -10,10 +10,13 @@ export interface MenuItem {
   anyPermission?: readonly string[];
   /** Product module this item belongs to. Hidden when the company switched the module off. */
   module?: string;
+  /** Shown only to accounts with this role (the pharmacy web has no permissions: a pharmacy account is recognised by its role). */
+  role?: string;
 }
 
 export const MENU: readonly MenuItem[] = [
   { labelKey: 'menu.dashboard', route: '/dashboard' },
+  { labelKey: 'menu.shop', route: '/shop', role: 'pharmacy', module: 'orders' },
   { labelKey: 'menu.products', route: '/catalog/products', anyPermission: ['catalog.manage', 'catalog.availability'], module: 'catalog' },
   { labelKey: 'menu.registrations', route: '/registrations', permission: 'registrations.review' },
   { labelKey: 'menu.users', route: '/admin/users', permission: 'users.manage' },
@@ -28,10 +31,12 @@ export function visibleMenu(
   items: readonly MenuItem[],
   has: (permission: string) => boolean,
   moduleEnabled: (code: string) => boolean = () => true,
+  hasRole: (role: string) => boolean = () => false,
 ): MenuItem[] {
   return items.filter(
     (i) =>
       (!i.module || moduleEnabled(i.module)) &&
+      (!i.role || hasRole(i.role)) &&
       (i.permission ? has(i.permission) : i.anyPermission ? i.anyPermission.some(has) : true),
   );
 }
