@@ -54,7 +54,7 @@ None.
 | AXILR-66 | Tele sales order desk and order detail screens | S4.1 | In Review |
 | AXILR-68 | Special discount decision table and pharmacy web status card | S4.2 | In Review |
 | AXILR-70 | Supervisor check-in report | S4.3 | Backlog |
-| AXILR-73 | Warehouse dashboard, stock, receive/write-off, movements | S5.1 | Backlog |
+| AXILR-73 | Warehouse dashboard, stock, receive/write-off, movements | S5.1 | Done (PR to dev; screens not yet run in a browser) |
 | AXILR-75 | Warehouse orders-to-prepare with printable receipt and samples-to-issue | S5.2 | Backlog |
 | AXILR-78 | Doctors, territories and assignment management screens | S6.1 | Backlog |
 | AXILR-80 | Weekly plan manager approval and review screens | S6.2 | Backlog |

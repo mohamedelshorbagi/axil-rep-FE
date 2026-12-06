@@ -88,6 +88,18 @@ export const routes: Routes = [
         canActivate: [permissionGuard],
         data: { permission: 'orders.special_discount.decide' },
       },
+      {
+        path: 'warehouse/stock',
+        loadComponent: () => import('./features/warehouse/stock').then((m) => m.Stock),
+        canActivate: [permissionGuard],
+        data: { anyPermission: ['inventory.view', 'inventory.manage'] },
+      },
+      {
+        path: 'warehouse/movements',
+        loadComponent: () => import('./features/warehouse/movements').then((m) => m.StockMovements),
+        canActivate: [permissionGuard],
+        data: { anyPermission: ['inventory.view', 'inventory.manage'] },
+      },
       { path: '**', component: NotFound },
     ],
   },
