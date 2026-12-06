@@ -143,6 +143,12 @@ export const routes: Routes = [
         canActivate: [permissionGuard],
         data: { permission: 'sales_areas.manage' },
       },
+      {
+        path: 'check-ins',
+        loadComponent: () => import('./features/check-ins/check-ins').then((m) => m.CheckIns),
+        canActivate: [permissionGuard],
+        data: { permission: 'check_ins.view' },
+      },
       { path: '**', component: NotFound },
     ],
   },

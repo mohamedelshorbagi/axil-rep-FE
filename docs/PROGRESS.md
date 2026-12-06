@@ -15,6 +15,7 @@ None.
 None.
 
 ## Waiting for review
+- AXILR-70 Supervisor check-in report (`/check-ins`, permission `check_ins.view`): filters by rep, date range and flagged only; far check-ins and mock locations are highlighted and labelled; the server decides what is flagged. EN/AR. The backend API (AXILR-69) does not exist: the shapes are a proposal served only by the mock, and the permission is not seeded. Stays In Review until checked against the real backend.
 - AXILR-128 Sales areas (`/sales-areas`, permission `sales_areas.manage`): searchable area list with add/edit, searchable pharmacy list with area and missing-assignment filters, and bulk reassignment of area, tele sales and sales rep. EN/AR. The backend API does not exist: the shapes in `core/sales-areas` are a proposal served only by the mock, and the permission is not seeded. Stays In Review until checked against the real backend.
 - AXILR-95 Notification inbox (`/notifications`, every signed-in user, unread badge in the menu refreshed on page change and once a minute) and SMS report (`/notifications/sms`, permission `sms.view`; counts by type and status for a date range; failed messages with Send again for `sms.resend`). EN/AR. Built from the endpoints on axil-rep-BE `dev` (the SMS status is sent as a number). Checks run: `ng build` OK; `ng test --watch=false` 214 passed; browser run against the mock API in Arabic (inbox, mark one read, badge, report, resend). Not run against the real backend. Also adds the mock data for orders to prepare, doctors, territories and weekly plans (`mock-api/field.js`).
 - AXILR-75 follow-up: the "Orders to prepare" menu link lost in commit 5ec32b6 was restored on dev by PR #16 (AXILR-78); this adds a menu test for it and gives it the truck icon. Checks run: `ng build` OK; `ng test --watch=false` 202 passed. Not run in a browser.
@@ -56,7 +57,7 @@ None.
 | AXILR-64 | Pharmacy web: my orders, tracking, cancel, order again (report issue waits for the BE issue-report API) | S3.3 | In Review |
 | AXILR-66 | Tele sales order desk and order detail screens | S4.1 | In Review |
 | AXILR-68 | Special discount decision table and pharmacy web status card | S4.2 | In Review |
-| AXILR-70 | Supervisor check-in report | S4.3 | Backlog |
+| AXILR-70 | Supervisor check-in report | S4.3 | In Review |
 | AXILR-73 | Warehouse dashboard, stock, receive/write-off, movements | S5.1 | Done (PR to dev; screens not yet run in a browser) |
 | AXILR-75 | Warehouse orders-to-prepare with printable receipt and samples-to-issue | S5.2 | Done except the samples-to-issue screen (waits for the samples tables); screens not run in a browser |
 | AXILR-78 | Doctors, territories and assignment management screens | S6.1 | Done: /doctors (search, area/specialty/class/rep/unassigned filters, manual add and edit, linked pharmacies, assign/move rep with history) and /doctors/territories (rep areas); en/ar; screens not run in a browser |
