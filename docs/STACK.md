@@ -9,6 +9,7 @@ Status date: 2026-12-03. Scaffold task AXILR-43 installed and ran everything bel
 | Language | TypeScript | as required by @angular/compiler-cli 21.2.x (see `package.json`) |
 | Runtime for tooling | Node.js | `^22.22.3 || ^24.15.0 || >=26.0.0` (required by @angular/core 22.3.2, verified) |
 | UI library | PrimeNG | 21.1.10 (MIT, exact pin) with @primeuix/themes 2.0.3 and @angular/cdk 21.2.14; owner chose "PrimeNG 21 (MIT)" on 2026-12-03 |
+| Fonts | IBM Plex Sans and IBM Plex Sans Arabic, self-hosted | @fontsource/ibm-plex-sans 5.3.1 and @fontsource/ibm-plex-sans-arabic 5.3.1 (exact pins); owner approved on 2026-12-06 |
 | Reactive library | RxJS | 7.8.2 (npm, verified) |
 | Maps | Google Maps (key per company) | decided (D5); client library proposed, not chosen |
 | State management | Angular signals (built-in) | decided (defaults accepted 2026-12-03) |
@@ -46,4 +47,4 @@ Run on 2026-12-03 for AXILR-43:
 - `ng lint` — not configured, not run
 - Dev server: `npx ng serve --port 4200`; `/api` is proxied to http://localhost:5130 (`proxy.conf.json`)
 - Runtime config in `public/config.json` (apiBaseUrl, companyName, logoUrl, mapsApiKey); no company value lives in source.
-- No primeicons dependency (not in the approved list); the menu has no icons.
+- No primeicons dependency (not in the approved list). Menu icons are inline SVGs taken from the V1 prototype (`src/app/shared/icon.ts`).

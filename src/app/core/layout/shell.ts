@@ -1,52 +1,59 @@
 import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Button } from 'primeng/button';
+import { Icon } from '../../shared/icon';
 import { AuthService } from '../auth/auth.service';
 import { AppConfigService } from '../config/app-config.service';
 import { I18nService } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
-import { MENU, visibleMenu } from './menu';
+import { MENU, MenuGroup, MenuItem, visibleMenu } from './menu';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Button, TPipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Button, Icon, TPipe],
   template: `
-    <header class="topbar">
+    <aside class="side">
       <div class="brand">
         @if (config.logoUrl) {
           <img [src]="config.logoUrl" [alt]="config.companyName" class="logo" />
+        } @else {
+          <span class="mark" aria-hidden="true"><app-icon name="plus" /></span>
         }
         <span class="company">{{ config.companyName }}</span>
       </div>
-      <div class="actions">
+      <div class="who">
+        <span class="av" aria-hidden="true">{{ initials() }}</span>
         <span class="user">{{ auth.session()?.name }}</span>
-        @if (i18n.canSwitch()) {
-        <p-button
-          [label]="i18n.lang() === 'en' ? 'العربية' : 'English'"
-          severity="secondary"
-          size="small"
-          (onClick)="i18n.toggle()"
-          data-testid="lang-toggle"
-        />
-        }
-        <p-button
-          [label]="'common.logout' | t"
-          severity="secondary"
-          size="small"
-          (onClick)="logout()"
-          data-testid="logout"
-        />
       </div>
-    </header>
-    <div class="body">
       <nav class="nav" aria-label="Main">
-        @for (item of menu(); track item.route) {
-          <a class="nav-item" [routerLink]="item.route" routerLinkActive="active">
-            <span>{{ item.labelKey | t }}</span>
-          </a>
+        @for (g of groups(); track g.group) {
+          <div class="ngroup">
+            <small>{{ 'nav.group.' + g.group | t }}</small>
+            @for (item of g.items; track item.route) {
+              <a class="nav-item" [routerLink]="item.route" routerLinkActive="active">
+                <app-icon [name]="item.icon ?? 'dashboard'" />
+                <span>{{ item.labelKey | t }}</span>
+              </a>
+            }
+          </div>
         }
       </nav>
-      <main class="content"><router-outlet /></main>
+      <div class="foot">
+        @if (i18n.canSwitch()) {
+          <p-button
+            [label]="i18n.lang() === 'en' ? 'العربية' : 'English'"
+            severity="secondary"
+            variant="text"
+            size="small"
+            (onClick)="i18n.toggle()"
+            data-testid="lang-toggle"
+          />
+        }
+        <p-button [label]="'common.logout' | t" severity="secondary" variant="text" size="small" (onClick)="logout()" data-testid="logout" />
+      </div>
+    </aside>
+    <div class="main">
+      <main class="content app-content"><router-outlet /></main>
     </div>
   `,
   styleUrl: './shell.scss',
@@ -59,6 +66,17 @@ export class Shell {
   private readonly router = inject(Router);
 
   protected readonly menu = computed(() => visibleMenu(MENU, (p) => this.auth.hasPermission(p), (m) => this.appConfig.moduleEnabled(m), (r) => this.auth.hasRole(r)));
+
+  /** The visible items under their headings, in the order the headings first appear. */
+  protected readonly groups = computed(() => {
+    const byGroup = new Map<MenuGroup, MenuItem[]>();
+    for (const item of this.menu()) byGroup.set(item.group ?? 'overview', [...(byGroup.get(item.group ?? 'overview') ?? []), item]);
+    return [...byGroup].map(([group, items]) => ({ group, items }));
+  });
+
+  protected readonly initials = computed(() =>
+    (this.auth.session()?.name ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase(),
+  );
 
   protected logout(): void {
     this.auth.logout().subscribe(() => void this.router.navigate(['/login']));

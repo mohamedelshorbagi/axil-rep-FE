@@ -1,90 +1,105 @@
 // Logical properties (inline-start/end) so the layout mirrors by itself in right-to-left.
 :host {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-block-size: 100vh;
 }
 
-.topbar {
+.side {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-block: 0.5rem;
-  padding-inline: 1rem;
-  border-block-end: 1px solid var(--p-content-border-color, #e5e7eb);
-  background: var(--p-content-background, #fff);
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.1rem 0.9rem;
+  background: var(--side);
+  color: rgb(255 255 255 / 0.78);
+  position: sticky;
+  inset-block-start: 0;
+  block-size: 100vh;
+  overflow-y: auto;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.65rem;
+  padding-inline: 0.5rem;
+  color: #fff;
   font-weight: 600;
+  font-size: 1.05rem;
 }
 
-.logo {
-  block-size: 2rem;
+.logo { block-size: 2rem; max-inline-size: 100%; }
+
+.mark {
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 9px;
+  background: var(--p6);
 }
 
-.actions {
+.who {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
+  padding: 0.65rem;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.06);
 }
 
-.body {
-  display: flex;
-  flex: 1;
+.av {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  background: var(--p5);
+  color: #0b1022;
+  font-weight: 600;
+  font-size: 0.85rem;
 }
 
-.nav {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  inline-size: 14rem;
-  padding: 0.75rem;
-  border-inline-end: 1px solid var(--p-content-border-color, #e5e7eb);
-}
+.user { color: #fff; font-weight: 500; font-size: 0.93rem; min-inline-size: 0; }
+
+.nav { display: flex; flex-direction: column; gap: 0.6rem; }
+.ngroup { display: flex; flex-direction: column; gap: 2px; }
+.ngroup small { padding: 0 0.65rem 0.25rem; font-size: 0.8rem; color: rgb(255 255 255 / 0.5); }
 
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.6rem 0.75rem;
-  border-radius: 0.5rem;
-  color: inherit;
+  gap: 0.65rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 9px;
+  color: rgb(255 255 255 / 0.78);
   text-decoration: none;
+  font-size: 0.93rem;
 
-  &:hover {
-    background: var(--p-content-hover-background, #f3f4f6);
-  }
-
-  &.active {
-    background: var(--p-highlight-background, #eef2ff);
-    font-weight: 600;
-  }
+  &:hover { background: rgb(255 255 255 / 0.06); color: #fff; }
+  &.active { background: rgb(255 255 255 / 0.12); color: #fff; font-weight: 500; }
 }
 
-.content {
-  flex: 1;
-  padding: 1.5rem;
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-block-start: auto;
+  --p-button-text-secondary-color: rgb(255 255 255 / 0.8);
+  --p-button-text-secondary-hover-background: rgb(255 255 255 / 0.1);
+  --p-button-text-secondary-active-background: rgb(255 255 255 / 0.16);
 }
 
-// Phones: the menu goes above the page instead of taking a fixed column beside it.
-.content {
-  min-inline-size: 0;
-}
+.main { min-inline-size: 0; }
+.content { padding: 1.75rem 2rem 2.5rem; max-inline-size: 90rem; }
 
+// Narrow screens: the sidebar becomes a header with a wrapping menu.
 @media (max-width: 48rem) {
-  .body {
-    flex-direction: column;
-  }
-
-  .nav {
-    flex-direction: row;
-    flex-wrap: wrap;
-    inline-size: auto;
-    border-inline-end: none;
-    border-block-end: 1px solid var(--p-content-border-color, #e5e7eb);
-  }
+  :host { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .side { position: static; block-size: auto; gap: 0.6rem; }
+  .nav { flex-direction: row; flex-wrap: wrap; gap: 0.25rem; }
+  .ngroup { flex-direction: row; flex-wrap: wrap; }
+  .ngroup small { display: none; }
+  .content { padding: 1rem; }
 }

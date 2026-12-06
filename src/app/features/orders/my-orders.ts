@@ -6,7 +6,6 @@ import { Router } from '@angular/router';
 import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { Paginator, PaginatorState } from 'primeng/paginator';
-import { Select } from 'primeng/select';
 import { Tag } from 'primeng/tag';
 import { Textarea } from 'primeng/textarea';
 import { I18nService } from '../../core/i18n/i18n.service';
@@ -46,7 +45,7 @@ export function validateReason(reason: string): string | null {
 /** A pharmacy's orders: follow the status, read the history, cancel before acceptance, order the same again. */
 @Component({
   selector: 'app-my-orders',
-  imports: [FormsModule, DatePipe, Button, Message, Paginator, Select, Tag, Textarea, TPipe, SpecialDiscountCard],
+  imports: [FormsModule, DatePipe, Button, Message, Paginator, Tag, Textarea, TPipe, SpecialDiscountCard],
   template: `
     <header class="page-head">
       <div>
@@ -63,17 +62,12 @@ export function validateReason(reason: string): string | null {
     }
 
     <div class="filters">
-      <p-select
-        [options]="statusOptions()"
-        optionLabel="label"
-        optionValue="value"
-        [(ngModel)]="status"
-        (ngModelChange)="reload()"
-        [placeholder]="'orders.all' | t"
-        [showClear]="true"
-        appendTo="body"
-        data-testid="status-filter"
-      />
+      <div class="fchips" role="group" [attr.aria-label]="'orders.all' | t" data-testid="status-filter">
+        <button type="button" [attr.aria-pressed]="!status" (click)="status = null; reload()">{{ 'orders.all' | t }}</button>
+        @for (s of statusOptions(); track s.value) {
+          <button type="button" [attr.aria-pressed]="status === s.value" (click)="status = s.value; reload()">{{ s.label }}</button>
+        }
+      </div>
     </div>
 
     @if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
@@ -171,7 +165,6 @@ export function validateReason(reason: string): string | null {
   `,
   styles: `
     .filters { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
-    .filters p-select { min-width: 14rem; }
     .orders { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
     .order { border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; padding: 0.6rem 0.75rem; min-width: 0; }
     .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
