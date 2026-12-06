@@ -1,6 +1,6 @@
 # Progress — axil-rep-FE
 
-- Last updated: 2026-12-05
+- Last updated: 2026-12-06
 - Repository: axil-rep-FE (https://github.com/mohamedelshorbagi/axil-rep-FE)
 - Source of truth for tasks: Plane project `axil-rep` (identifier `AXILR`)
 - Status terms (identical in all five repos): Backlog, Ready for Development, In Progress, In Review, Changes Requested, Ready to Merge, Done, Blocked. A task is Completed only when its PR is merged into `dev`.
@@ -15,6 +15,7 @@ None.
 None.
 
 ## Waiting for review
+- AXILR-95 Notification inbox (`/notifications`, every signed-in user, unread badge in the menu refreshed on page change and once a minute) and SMS report (`/notifications/sms`, permission `sms.view`; counts by type and status for a date range; failed messages with Send again for `sms.resend`). EN/AR. Built from the endpoints on axil-rep-BE `dev` (the SMS status is sent as a number). Checks run: `ng build` OK; `ng test --watch=false` 214 passed; browser run against the mock API in Arabic (inbox, mark one read, badge, report, resend). Not run against the real backend. Also adds the mock data for orders to prepare, doctors, territories and weekly plans (`mock-api/field.js`).
 - AXILR-75 follow-up: the "Orders to prepare" menu link lost in commit 5ec32b6 was restored on dev by PR #16 (AXILR-78); this adds a menu test for it and gives it the truck icon. Checks run: `ng build` OK; `ng test --watch=false` 202 passed. Not run in a browser.
 - AXILR-47 Admin screens (lazy-loaded routes, each gated by its permission): Users and roles (W-31: table with search, status filter and paging; add/edit dialog with e-mail, phone, roles, reports-to, language and "sees all data"; activate/deactivate with confirmation; send set-password link), Roles and permissions (pick a role, tick permissions, save; the admin role is read-only), Module configuration (W-32: a switch per module, optimistic with rollback), Audit log (filters by item type, action and dates, paging, before/after details). EN/AR with RTL. Validation messages mirror the server rules and clear as the field is fixed; server rules (own account, loops, duplicates) show as messages. Checks run: `ng build` OK (admin screens are separate lazy chunks, initial bundle unchanged); `ng test --watch=false` 47 passed; manual browser run (Chromium) against the real BE (dev with PR #8) and PostgreSQL 16.15: validation, create, duplicate (409), deactivate, own-row has no deactivate, module switch, role permission save, audit rows with actor names, Arabic RTL. Not done: Playwright spec in the repo; the roles screen and audit screen have no prototype layout (built from the same patterns); the prototype's "Areas" free-text field is not built because area scopes need master data (AXILR-53), the dialog offers only "sees all data" and keeps existing area scopes untouched; the prototype says the password link is e-mailed, the system sends it by SMS (owner decision), so the dialog asks for a phone.
 - AXILR-54 Pricing rules (W-25, `/admin/pricing`, permission `pricing.manage`): the five rules with number inputs, validation that mirrors the server (non-negative, 4 decimals, percent <= 100, expiry whole months 1..120, points spend > 0), Save is enabled only for a valid change and asks for confirmation before the PUT. Master data (W-33, `/admin/master-data`, permission `master_data.manage`): one tab per list (areas, specialties, classes, expense types, product lines), table with inactive rows dimmed, add/edit dialog (parent area for areas, kind for classes fixed after creation, order for product lines), delete with confirmation; a 409 shows the server message (deactivate instead). Menu entries added; the audit log type filter now includes the pricing and master-data types. Not done: assigning area scopes to a user (the user dialog still only switches "all data"). 62 component tests; build OK; browser check against the real BE and DB.
@@ -65,7 +66,7 @@ None.
 | AXILR-89 | Targets management, bulk upload and expense approval screens | S8.2 | Backlog |
 | AXILR-91 | Returns desk and pharmacy web return request | S9.1 | Backlog |
 | AXILR-93 | Offers management and pharmacy web points/offers view | S9.2 | Backlog |
-| AXILR-95 | Notification inbox, badges and SMS report screen | S10.1 | Backlog |
+| AXILR-95 | Notification inbox, badges and SMS report screen | S10.1 | In Review |
 | AXILR-98 | Reports screens with export and SMS report | S10.2 | Backlog |
 
 ## Next recommended tasks

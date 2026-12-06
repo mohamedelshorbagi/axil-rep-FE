@@ -23,6 +23,7 @@ export interface MenuItem {
 
 export const MENU: readonly MenuItem[] = [
   { labelKey: 'menu.dashboard', route: '/dashboard', icon: 'dashboard', group: 'overview' },
+  { labelKey: 'menu.notifications', route: '/notifications', icon: 'bell', group: 'overview' },
   { labelKey: 'menu.shop', route: '/shop', icon: 'cart', group: 'pharmacy', role: 'pharmacy', module: 'orders' },
   { labelKey: 'menu.orders', route: '/my-orders', icon: 'history', group: 'pharmacy', role: 'pharmacy', module: 'orders' },
   { labelKey: 'menu.desk', route: '/desk', icon: 'clipboard', group: 'desk', permission: 'orders.desk', module: 'orders' },
@@ -40,6 +41,7 @@ export const MENU: readonly MenuItem[] = [
   { labelKey: 'menu.modules', route: '/admin/modules', icon: 'grid', group: 'admin', permission: 'modules.manage' },
   { labelKey: 'menu.pricing', route: '/admin/pricing', icon: 'tag', group: 'admin', permission: 'pricing.manage' },
   { labelKey: 'menu.master', route: '/admin/master-data', icon: 'layers', group: 'admin', permission: 'master_data.manage' },
+  { labelKey: 'menu.smsReport', route: '/notifications/sms', icon: 'message', group: 'admin', permission: 'sms.view' },
   { labelKey: 'menu.audit', route: '/admin/audit', icon: 'receipt', group: 'admin', permission: 'audit.view' },
 ];
 

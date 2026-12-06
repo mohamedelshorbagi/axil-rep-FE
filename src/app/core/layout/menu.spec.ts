@@ -2,7 +2,8 @@ import { MENU, visibleMenu } from './menu';
 
 describe('visibleMenu', () => {
   const has = (granted: string[]) => (p: string) => granted.includes(p);
-  const routes = (granted: string[]) => visibleMenu(MENU, has(granted)).map((i) => i.route);
+  // The inbox is for every signed-in user, so it is left out of the per-permission expectations.
+  const routes = (granted: string[]) => visibleMenu(MENU, has(granted)).map((i) => i.route).filter((r) => r !== '/notifications');
 
   it('shows only the dashboard to a user with no admin permissions', () => {
     expect(routes([])).toEqual(['/dashboard']);
@@ -18,6 +19,11 @@ describe('visibleMenu', () => {
     expect(routes(['master_data.manage'])).toEqual(['/dashboard', '/admin/master-data']);
   });
 
+  it('shows the inbox to everyone and the SMS report only to its permission', () => {
+    expect(visibleMenu(MENU, () => false).map((i) => i.route)).toContain('/notifications');
+    expect(routes(['sms.view'])).toEqual(['/dashboard', '/notifications/sms']);
+  });
+
   it('shows registrations only to reviewers', () => {
     expect(routes(['registrations.review'])).toEqual(['/dashboard', '/registrations']);
     expect(routes([])).not.toContain('/registrations');
@@ -30,7 +36,7 @@ describe('visibleMenu', () => {
   });
 
   it('shows the shop and my orders only to a pharmacy account and only while the orders module is on', () => {
-    const shop = (role: boolean, mod = true) => visibleMenu(MENU, () => false, () => mod, (r) => role && r === 'pharmacy').map((i) => i.route);
+    const shop = (role: boolean, mod = true) => visibleMenu(MENU, () => false, () => mod, (r) => role && r === 'pharmacy').map((i) => i.route).filter((r) => r !== '/notifications');
     expect(shop(true)).toEqual(['/dashboard', '/shop', '/my-orders']);
     expect(shop(false)).toEqual(['/dashboard']);
     expect(shop(true, false)).toEqual(['/dashboard']);
@@ -44,6 +50,6 @@ describe('visibleMenu', () => {
   });
 
   it('shows everything to a user with every permission', () => {
-    expect(routes(['users.manage', 'roles.manage', 'modules.manage', 'audit.view', 'pricing.manage', 'master_data.manage', 'catalog.manage', 'registrations.review', 'orders.desk', 'orders.special_discount.decide', 'inventory.view', 'fulfilment.manage', 'doctors.manage', 'plans.review']).length).toBe(MENU.length - 2);
+    expect(routes(['users.manage', 'roles.manage', 'modules.manage', 'audit.view', 'pricing.manage', 'master_data.manage', 'catalog.manage', 'registrations.review', 'orders.desk', 'orders.special_discount.decide', 'inventory.view', 'fulfilment.manage', 'doctors.manage', 'plans.review', 'sms.view']).length).toBe(MENU.length - 3);
   });
 });
