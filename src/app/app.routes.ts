@@ -100,6 +100,12 @@ export const routes: Routes = [
         canActivate: [permissionGuard],
         data: { anyPermission: ['inventory.view', 'inventory.manage'] },
       },
+      {
+        path: 'warehouse/orders',
+        loadComponent: () => import('./features/warehouse/fulfilment').then((m) => m.Fulfilment),
+        canActivate: [permissionGuard],
+        data: { permission: 'fulfilment.manage' },
+      },
       { path: '**', component: NotFound },
     ],
   },

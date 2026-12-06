@@ -20,6 +20,7 @@ export const MENU: readonly MenuItem[] = [
   { labelKey: 'menu.orders', route: '/my-orders', role: 'pharmacy', module: 'orders' },
   { labelKey: 'menu.desk', route: '/desk', permission: 'orders.desk', module: 'orders' },
   { labelKey: 'menu.specialDiscounts', route: '/special-discounts', permission: 'orders.special_discount.decide', module: 'orders' },
+  { labelKey: 'menu.fulfilment', route: '/warehouse/orders', permission: 'fulfilment.manage', module: 'warehouse' },
   { labelKey: 'menu.stock', route: '/warehouse/stock', anyPermission: ['inventory.view', 'inventory.manage'], module: 'warehouse' },
   { labelKey: 'menu.stockMovements', route: '/warehouse/movements', anyPermission: ['inventory.view', 'inventory.manage'], module: 'warehouse' },
   { labelKey: 'menu.products', route: '/catalog/products', anyPermission: ['catalog.manage', 'catalog.availability'], module: 'catalog' },
