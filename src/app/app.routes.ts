@@ -76,6 +76,12 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { role: 'pharmacy' },
       },
+      {
+        path: 'desk',
+        loadComponent: () => import('./features/orders/order-desk').then((m) => m.OrderDesk),
+        canActivate: [permissionGuard],
+        data: { permission: 'orders.desk' },
+      },
       { path: '**', component: NotFound },
     ],
   },
