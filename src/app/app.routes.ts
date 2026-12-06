@@ -106,6 +106,18 @@ export const routes: Routes = [
         canActivate: [permissionGuard],
         data: { permission: 'fulfilment.manage' },
       },
+      {
+        path: 'doctors',
+        loadComponent: () => import('./features/doctors/doctors').then((m) => m.Doctors),
+        canActivate: [permissionGuard],
+        data: { anyPermission: ['doctors.view', 'doctors.manage'] },
+      },
+      {
+        path: 'doctors/territories',
+        loadComponent: () => import('./features/doctors/territories').then((m) => m.Territories),
+        canActivate: [permissionGuard],
+        data: { permission: 'doctors.manage' },
+      },
       { path: '**', component: NotFound },
     ],
   },
