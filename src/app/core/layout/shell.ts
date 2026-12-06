@@ -58,7 +58,7 @@ export class Shell {
   protected readonly config = this.appConfig.value;
   private readonly router = inject(Router);
 
-  protected readonly menu = computed(() => visibleMenu(MENU, (p) => this.auth.hasPermission(p), (m) => this.appConfig.moduleEnabled(m)));
+  protected readonly menu = computed(() => visibleMenu(MENU, (p) => this.auth.hasPermission(p), (m) => this.appConfig.moduleEnabled(m), (r) => this.auth.hasRole(r)));
 
   protected logout(): void {
     this.auth.logout().subscribe(() => void this.router.navigate(['/login']));

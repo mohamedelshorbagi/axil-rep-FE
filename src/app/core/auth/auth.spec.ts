@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, UrlTree, provideRouter } from '@angular/router';
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { AppConfigService } from '../config/app-config.service';
-import { anonymousGuard, authGuard, permissionGuard } from './auth.guards';
+import { anonymousGuard, authGuard, permissionGuard, roleGuard } from './auth.guards';
 import { authInterceptor } from './auth.interceptor';
 import { AuthService, decodeSession } from './auth.service';
 
@@ -184,6 +184,14 @@ describe('guards', () => {
     expect(run(permissionGuard, { anyPermission: ['roles.manage', 'audit.view'] })).toBe(true);
     const denied = run(permissionGuard, { permission: 'roles.manage' }) as UrlTree;
     expect(router.serializeUrl(denied)).toBe('/forbidden');
+  });
+
+  it('roleGuard lets only an account with the role in', () => {
+    const { auth, ctrl, base, router } = setup();
+    auth.login('a', 'b').subscribe();
+    ctrl.expectOne(`${base}/auth/login`).flush(tokens({ ...ADMIN, role: ['pharmacy'] }));
+    expect(run(roleGuard, { role: 'pharmacy' })).toBe(true);
+    expect(router.serializeUrl(run(roleGuard, { role: 'sales_rep' }) as UrlTree)).toBe('/forbidden');
   });
 
   it('anonymousGuard keeps a signed-in user off the login page', () => {

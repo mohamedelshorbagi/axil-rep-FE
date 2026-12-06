@@ -71,6 +71,6 @@ describe('menu and modules', () => {
   });
 
   it('keeps the admin menu intact', () => {
-    expect(visibleMenu(MENU, all).length).toBe(MENU.length);
+    expect(visibleMenu(MENU, all, () => true, () => true).length).toBe(MENU.length);
   });
 });

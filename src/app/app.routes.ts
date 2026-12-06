@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { anonymousGuard, authGuard, permissionGuard } from './core/auth/auth.guards';
+import { anonymousGuard, authGuard, permissionGuard, roleGuard } from './core/auth/auth.guards';
 import { Shell } from './core/layout/shell';
 import { Login } from './features/auth/login';
 import { Dashboard, Forbidden, NotFound } from './features/pages/pages';
@@ -63,6 +63,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/registrations/registrations').then((m) => m.Registrations),
         canActivate: [permissionGuard],
         data: { permission: 'registrations.review' },
+      },
+      {
+        path: 'shop',
+        loadComponent: () => import('./features/shop/shop').then((m) => m.Shop),
+        canActivate: [roleGuard],
+        data: { role: 'pharmacy' },
       },
       { path: '**', component: NotFound },
     ],

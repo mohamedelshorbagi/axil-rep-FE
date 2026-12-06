@@ -29,7 +29,15 @@ describe('visibleMenu', () => {
     expect(visibleMenu(MENU, () => true, (m) => m !== 'catalog').map((i) => i.route)).not.toContain('/catalog/products');
   });
 
+  it('shows the shop only to a pharmacy account and only while the orders module is on', () => {
+    const shop = (role: boolean, mod = true) => visibleMenu(MENU, () => false, () => mod, (r) => role && r === 'pharmacy').map((i) => i.route);
+    expect(shop(true)).toEqual(['/dashboard', '/shop']);
+    expect(shop(false)).toEqual(['/dashboard']);
+    expect(shop(true, false)).toEqual(['/dashboard']);
+    expect(routes(['catalog.manage', 'users.manage'])).not.toContain('/shop');
+  });
+
   it('shows everything to a user with every permission', () => {
-    expect(routes(['users.manage', 'roles.manage', 'modules.manage', 'audit.view', 'pricing.manage', 'master_data.manage', 'catalog.manage', 'registrations.review']).length).toBe(MENU.length);
+    expect(routes(['users.manage', 'roles.manage', 'modules.manage', 'audit.view', 'pricing.manage', 'master_data.manage', 'catalog.manage', 'registrations.review']).length).toBe(MENU.length - 1);
   });
 });
