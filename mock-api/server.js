@@ -8,6 +8,7 @@ const createAdmin = require('./admin');
 const createField = require('./field');
 const createNotifications = require('./notifications');
 const createSalesAreas = require('./sales-areas');
+const createCheckIns = require('./check-ins');
 
 const PORT = Number(process.env.MOCK_PORT || 5131);
 const PASSWORD = 'Mock#123';
@@ -22,7 +23,7 @@ const ago = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 const MODULES = ['orders', 'warehouse', 'catalog', 'doctors', 'weekly_plans'].map((code, i) => ({ code, nameEn: code[0].toUpperCase() + code.slice(1), nameAr: code, enabled: true, sortOrder: i }));
 const ALL_PERMS = ['orders.desk', 'orders.special_discount.decide', 'inventory.view', 'inventory.manage', 'catalog.manage', 'catalog.availability',
   'registrations.review', 'users.manage', 'roles.manage', 'modules.manage', 'pricing.manage', 'master_data.manage', 'audit.view',
-  'fulfilment.manage', 'doctors.view', 'doctors.manage', 'plans.review', 'sms.view', 'sms.resend', 'sales_areas.manage'];
+  'fulfilment.manage', 'doctors.view', 'doctors.manage', 'plans.review', 'sms.view', 'sms.resend', 'sales_areas.manage', 'check_ins.view'];
 const USERS = {
   'pharmacy@mock.test': { id: 'u-ph1', name: 'Mock Pharmacy One', roles: ['pharmacy'], perms: [] },
   'tele@mock.test': { id: 'u-ts1', name: 'Mock Tele Sales', roles: ['tele_sales'], perms: ['orders.desk'] },
@@ -158,6 +159,7 @@ const notifications = createNotifications({ HttpError, need, page });
 const features = [
   (method, path, q, body, c) => notifications(method, path, q, c),
   createSalesAreas({ HttpError, need, page }),
+  createCheckIns({ need, page }),
   field,
   admin,
 ];
