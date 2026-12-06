@@ -70,6 +70,12 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { role: 'pharmacy' },
       },
+      {
+        path: 'my-orders',
+        loadComponent: () => import('./features/orders/my-orders').then((m) => m.MyOrders),
+        canActivate: [roleGuard],
+        data: { role: 'pharmacy' },
+      },
       { path: '**', component: NotFound },
     ],
   },

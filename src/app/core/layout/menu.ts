@@ -17,6 +17,7 @@ export interface MenuItem {
 export const MENU: readonly MenuItem[] = [
   { labelKey: 'menu.dashboard', route: '/dashboard' },
   { labelKey: 'menu.shop', route: '/shop', role: 'pharmacy', module: 'orders' },
+  { labelKey: 'menu.orders', route: '/my-orders', role: 'pharmacy', module: 'orders' },
   { labelKey: 'menu.products', route: '/catalog/products', anyPermission: ['catalog.manage', 'catalog.availability'], module: 'catalog' },
   { labelKey: 'menu.registrations', route: '/registrations', permission: 'registrations.review' },
   { labelKey: 'menu.users', route: '/admin/users', permission: 'users.manage' },
