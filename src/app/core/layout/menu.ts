@@ -1,11 +1,18 @@
+import type { IconName } from '../../shared/icon';
+
 /**
  * Navigation items. An item is shown only when the user holds its permission (or any of `anyPermission`);
  * items without a permission are shown to every signed-in user. Feature tasks add their own items here
  * together with the matching route, so each persona only ever sees its own menu.
  */
+export type MenuGroup = 'overview' | 'pharmacy' | 'desk' | 'doctors' | 'warehouse' | 'catalog' | 'admin';
+
 export interface MenuItem {
   labelKey: string;
   route: string;
+  icon?: IconName;
+  /** Sidebar heading the item sits under. */
+  group?: MenuGroup;
   permission?: string;
   anyPermission?: readonly string[];
   /** Product module this item belongs to. Hidden when the company switched the module off. */
@@ -15,24 +22,24 @@ export interface MenuItem {
 }
 
 export const MENU: readonly MenuItem[] = [
-  { labelKey: 'menu.dashboard', route: '/dashboard' },
-  { labelKey: 'menu.shop', route: '/shop', role: 'pharmacy', module: 'orders' },
-  { labelKey: 'menu.orders', route: '/my-orders', role: 'pharmacy', module: 'orders' },
-  { labelKey: 'menu.desk', route: '/desk', permission: 'orders.desk', module: 'orders' },
-  { labelKey: 'menu.specialDiscounts', route: '/special-discounts', permission: 'orders.special_discount.decide', module: 'orders' },
-  { labelKey: 'menu.doctors', route: '/doctors', anyPermission: ['doctors.view', 'doctors.manage'], module: 'doctors' },
-  { labelKey: 'menu.territories', route: '/doctors/territories', permission: 'doctors.manage', module: 'doctors' },
-  { labelKey: 'menu.fulfilment', route: '/warehouse/orders', permission: 'fulfilment.manage', module: 'warehouse' },
-  { labelKey: 'menu.stock', route: '/warehouse/stock', anyPermission: ['inventory.view', 'inventory.manage'], module: 'warehouse' },
-  { labelKey: 'menu.stockMovements', route: '/warehouse/movements', anyPermission: ['inventory.view', 'inventory.manage'], module: 'warehouse' },
-  { labelKey: 'menu.products', route: '/catalog/products', anyPermission: ['catalog.manage', 'catalog.availability'], module: 'catalog' },
-  { labelKey: 'menu.registrations', route: '/registrations', permission: 'registrations.review' },
-  { labelKey: 'menu.users', route: '/admin/users', permission: 'users.manage' },
-  { labelKey: 'menu.roles', route: '/admin/roles', permission: 'roles.manage' },
-  { labelKey: 'menu.modules', route: '/admin/modules', permission: 'modules.manage' },
-  { labelKey: 'menu.pricing', route: '/admin/pricing', permission: 'pricing.manage' },
-  { labelKey: 'menu.master', route: '/admin/master-data', permission: 'master_data.manage' },
-  { labelKey: 'menu.audit', route: '/admin/audit', permission: 'audit.view' },
+  { labelKey: 'menu.dashboard', route: '/dashboard', icon: 'dashboard', group: 'overview' },
+  { labelKey: 'menu.shop', route: '/shop', icon: 'cart', group: 'pharmacy', role: 'pharmacy', module: 'orders' },
+  { labelKey: 'menu.orders', route: '/my-orders', icon: 'history', group: 'pharmacy', role: 'pharmacy', module: 'orders' },
+  { labelKey: 'menu.desk', route: '/desk', icon: 'clipboard', group: 'desk', permission: 'orders.desk', module: 'orders' },
+  { labelKey: 'menu.specialDiscounts', route: '/special-discounts', icon: 'percent', group: 'desk', permission: 'orders.special_discount.decide', module: 'orders' },
+  { labelKey: 'menu.doctors', route: '/doctors', icon: 'users', group: 'doctors', anyPermission: ['doctors.view', 'doctors.manage'], module: 'doctors' },
+  { labelKey: 'menu.territories', route: '/doctors/territories', icon: 'grid', group: 'doctors', permission: 'doctors.manage', module: 'doctors' },
+  { labelKey: 'menu.fulfilment', route: '/warehouse/orders', icon: 'clipboard', group: 'warehouse', permission: 'fulfilment.manage', module: 'warehouse' },
+  { labelKey: 'menu.stock', route: '/warehouse/stock', icon: 'box', group: 'warehouse', anyPermission: ['inventory.view', 'inventory.manage'], module: 'warehouse' },
+  { labelKey: 'menu.stockMovements', route: '/warehouse/movements', icon: 'repeat', group: 'warehouse', anyPermission: ['inventory.view', 'inventory.manage'], module: 'warehouse' },
+  { labelKey: 'menu.products', route: '/catalog/products', icon: 'pill', group: 'catalog', anyPermission: ['catalog.manage', 'catalog.availability'], module: 'catalog' },
+  { labelKey: 'menu.registrations', route: '/registrations', icon: 'store', group: 'desk', permission: 'registrations.review' },
+  { labelKey: 'menu.users', route: '/admin/users', icon: 'users', group: 'admin', permission: 'users.manage' },
+  { labelKey: 'menu.roles', route: '/admin/roles', icon: 'shield', group: 'admin', permission: 'roles.manage' },
+  { labelKey: 'menu.modules', route: '/admin/modules', icon: 'grid', group: 'admin', permission: 'modules.manage' },
+  { labelKey: 'menu.pricing', route: '/admin/pricing', icon: 'tag', group: 'admin', permission: 'pricing.manage' },
+  { labelKey: 'menu.master', route: '/admin/master-data', icon: 'layers', group: 'admin', permission: 'master_data.manage' },
+  { labelKey: 'menu.audit', route: '/admin/audit', icon: 'receipt', group: 'admin', permission: 'audit.view' },
 ];
 
 export function visibleMenu(

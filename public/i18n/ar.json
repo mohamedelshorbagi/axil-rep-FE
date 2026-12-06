@@ -517,6 +517,16 @@
   "fulfil.err.qty": "أدخل عددًا صحيحًا من 0 حتى الكمية المقبولة.",
   "fulfil.err.reason": "اذكر سبب إرسال كمية أقل.",
   "fulfil.err.reasonLong": "السبب طويل (500 حرف كحد أقصى).",
+  "nav.group.overview": "نظرة عامة",
+  "nav.group.pharmacy": "صيدليتي",
+  "nav.group.desk": "المكتب",
+  "nav.group.warehouse": "المخزن",
+  "nav.group.catalog": "الكتالوج",
+  "nav.group.admin": "الإدارة",
+  "login.headline": "خطط وتحقق وبِع من مكان واحد",
+  "login.tagline": "للمديرين والمبيعات الهاتفية والمخزن والمسؤولين والصيدليات.",
+  "dashboard.welcome": "مرحبًا",
+  "dashboard.pick": "اختر من أين تبدأ.",
   "menu.doctors": "الأطباء",
   "menu.territories": "المناطق",
   "doctors.title": "الأطباء",
@@ -584,5 +594,6 @@
   "territories.title": "المناطق",
   "territories.subtitle": "المناطق التي يغطيها كل مندوب طبي.",
   "territories.pickRep": "اختر مندوبًا",
-  "territories.savedOk": "تم حفظ المنطقة."
+  "territories.savedOk": "تم حفظ المنطقة.",
+  "nav.group.doctors": "الأطباء"
 }

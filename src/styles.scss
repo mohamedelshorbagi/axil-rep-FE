@@ -1,11 +1,118 @@
-/* Global styles. Colours and components come from the PrimeNG theme; no company-specific values here. */
+/* Design tokens and shared look, following the V1 prototype. The primary shades come from the PrimeNG theme,
+   so a company's own colour flows through; no company-specific values here. Logical properties for RTL. */
+:root {
+  --p6: var(--p-primary-color, #0f766e);
+  --p0: color-mix(in srgb, var(--p6) 7%, #fff);
+  --p1: color-mix(in srgb, var(--p6) 20%, #fff);
+  --p5: color-mix(in srgb, var(--p6) 55%, #fff);
+  --p8: color-mix(in srgb, var(--p6) 62%, #000);
+  --side: color-mix(in srgb, var(--p6) 45%, #000);
+  --surf: #fff;
+  --surf2: #f8fafc;
+  --canvas: #f5f8f7;
+  --ink: #0f172a;
+  --ink7: #334155;
+  --ink6: #475569;
+  --line: #e2e8f0;
+  --line2: #eef2f4;
+  --font: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
 html,
 body {
   margin: 0;
   min-block-size: 100%;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Arabic', 'Noto Naskh Arabic', Arial, sans-serif;
-  color: var(--p-text-color, #1f2937);
-  background: var(--p-surface-50, #fafafa);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+[dir='rtl'] body { line-height: 1.65; }
+button, input, textarea, select { font-family: inherit; }
+:focus-visible { outline: 2px solid var(--p5); outline-offset: 2px; }
+
+.p-component { font-family: var(--font); }
+.p-button { font-weight: 500; }
+.p-button-label { font-weight: 500; }
+.p-tag { border-radius: 999px; font-size: 0.8rem; font-weight: 500; padding-inline: 0.65rem; white-space: nowrap; }
+
+/* ---------- page building blocks (two classes deep so they win over component styles) ---------- */
+main.app-content {
+  h1 { margin: 0; font-size: 1.7rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; }
+  h2 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+  .page-head { margin-block-end: 1.25rem; }
+  .page-head p.muted { margin: 0.35rem 0 0; }
+  .muted { color: var(--ink6); }
+  .filters { margin-block: 0 1rem; }
+
+  table.grid, table.moves {
+    inline-size: 100%;
+    background: var(--surf);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    font-size: 0.9rem;
+  }
+  table.grid th, table.moves th {
+    background: var(--surf2);
+    color: var(--ink6);
+    font-weight: 500;
+    font-size: 0.85rem;
+    padding: 0.7rem 0.85rem;
+    border-block-end: 1px solid var(--line);
+  }
+  table.grid td, table.moves td { padding: 0.75rem 0.85rem; border-block-end: 1px solid var(--line2); }
+  table.grid tbody tr:last-child td, table.moves tbody tr:last-child td { border-block-end: 0; }
+  table.grid tbody tr:hover td { background: var(--surf2); }
+
+  .cards > .card, .order, .product, .cart, .done, .role-list, .perms {
+    background: var(--surf);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .done { border-color: var(--p-green-500, #22c55e); }
+
+  .p-paginator { background: transparent; }
+
+  /* status filter chips */
+  .fchips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .fchips button {
+    border: 1px solid var(--line);
+    background: var(--surf);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 0.3rem 0.85rem;
+    min-block-size: 2.2rem;
+    font-size: 0.87rem;
+    cursor: pointer;
+  }
+  .fchips button[aria-pressed='true'] { border-color: var(--p6); background: var(--p0); color: var(--p8); font-weight: 600; }
+}
+
+/* wide tables scroll inside the page on small screens */
+@media (max-width: 48rem) {
+  main.app-content table.grid, main.app-content table.moves { display: block; overflow-x: auto; }
+}
+
+/* shop: stock chips stay their own width; the product name gets the full cart row */
+main.app-content {
+  .product p-tag { align-self: flex-start; }
+  .cart .cart-line { grid-template-columns: auto auto; justify-content: space-between; border-block-end: 1px solid var(--line2); padding-block-end: 0.6rem; }
+  .cart .cart-line > div { grid-column: 1 / -1; }
+}
+
+main.app-content {
+  /* title on one side, page actions on the other */
+  .page-head:has(.head-actions) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+  .perms { padding: 1.1rem 1.25rem; }
+  .perms label code { margin-inline-end: 0.75rem; }
 }
 
 /* Printing a warehouse receipt: only the receipt is shown (the page adds the class before calling print). */

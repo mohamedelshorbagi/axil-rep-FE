@@ -7,7 +7,6 @@ import { InputNumber } from 'primeng/inputnumber';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { Paginator, PaginatorState } from 'primeng/paginator';
-import { Select } from 'primeng/select';
 import { Tag } from 'primeng/tag';
 import { Textarea } from 'primeng/textarea';
 import { DeskApi, DeskOrder, DeskOrderSummary, QuantityEdit, deskActions } from '../../core/orders/desk.api';
@@ -45,7 +44,7 @@ type Mode = 'edit' | 'reject' | 'cancel' | null;
 /** Tele sales: the queue of incoming orders, quantity changes, accept, reject and cancel. */
 @Component({
   selector: 'app-order-desk',
-  imports: [FormsModule, DatePipe, Button, InputNumber, InputText, Message, Paginator, Select, Tag, Textarea, TPipe],
+  imports: [FormsModule, DatePipe, Button, InputNumber, InputText, Message, Paginator, Tag, Textarea, TPipe],
   template: `
     <header class="page-head">
       <div>
@@ -57,17 +56,12 @@ type Mode = 'edit' | 'reject' | 'cancel' | null;
     @if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
 
     <div class="filters">
-      <p-select
-        [options]="statusOptions()"
-        optionLabel="label"
-        optionValue="value"
-        [(ngModel)]="status"
-        (ngModelChange)="reload()"
-        [placeholder]="'orders.all' | t"
-        [showClear]="true"
-        appendTo="body"
-        data-testid="status-filter"
-      />
+      <div class="fchips" role="group" [attr.aria-label]="'orders.all' | t" data-testid="status-filter">
+        <button type="button" [attr.aria-pressed]="!status" (click)="status = null; reload()">{{ 'orders.all' | t }}</button>
+        @for (s of statusOptions(); track s.value) {
+          <button type="button" [attr.aria-pressed]="status === s.value" (click)="status = s.value; reload()">{{ s.label }}</button>
+        }
+      </div>
       <input pInputText type="number" min="1" [(ngModel)]="orderNo" (keyup.enter)="reload()" [placeholder]="'desk.orderNo' | t" data-testid="order-no-filter" />
       <p-button severity="secondary" [label]="'common.search' | t" (onClick)="reload()" data-testid="search" />
     </div>
@@ -75,9 +69,11 @@ type Mode = 'edit' | 'reject' | 'cancel' | null;
     @if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
     @if (loaded() && items().length === 0 && !loadFailed()) { <p class="muted" data-testid="empty">{{ 'desk.empty' | t }}</p> }
 
+    <div class="desk" [class.open]="openId()">
+    <div class="queue">
     <ul class="orders">
       @for (o of items(); track o.id) {
-        <li class="order" data-testid="order">
+        <li class="order" [class.sel]="openId() === o.id" data-testid="order">
           <div class="row">
             <strong class="ltr" data-testid="order-no">#{{ o.orderNo }}</strong>
             <span data-testid="pharmacy">{{ o.pharmacyName }}</span>
@@ -89,7 +85,13 @@ type Mode = 'edit' | 'reject' | 'cancel' | null;
           </div>
           @if (o.placedByRep) { <p class="muted small">{{ 'orders.byRep' | t }}</p> }
 
-          @if (openId() === o.id) {
+        </li>
+      }
+    </ul>
+
+    <p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" [showCurrentPageReport]="false" />
+    </div>
+          @if (openId()) {
             <section class="detail" data-testid="detail">
               @if (detailFailed()) { <p-message severity="error">{{ 'orders.err.failed' | t }}</p-message> }
               @if (detail(); as d) {
@@ -156,22 +158,20 @@ type Mode = 'edit' | 'reject' | 'cancel' | null;
               }
             </section>
           }
-        </li>
-      }
-    </ul>
-
-    <p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" [showCurrentPageReport]="false" />
+    </div>
   `,
   styles: `
     .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; align-items: center; }
-    .filters p-select { min-width: 14rem; }
     .filters input { width: 10rem; }
     .orders { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
     .order { border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; padding: 0.6rem 0.75rem; min-width: 0; }
     .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
     .amount { margin-inline-start: auto; font-weight: 600; }
     .small { font-size: 0.85rem; margin: 0.25rem 0 0; }
-    .detail { margin-top: 0.6rem; border-top: 1px solid var(--p-content-border-color, #ddd); padding-top: 0.5rem; }
+    .desk.open { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(22rem, 1fr); gap: 1rem; align-items: start; }
+    .order.sel { border-color: var(--p6) !important; background: var(--p0) !important; }
+    .detail { background: var(--surf); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; overflow-x: auto; }
+    @media (max-width: 70rem) { .desk.open { grid-template-columns: minmax(0, 1fr); } }
     .detail h3 { font-size: 1rem; margin: 0.6rem 0 0.3rem; }
     .lines, .sum { width: 100%; border-collapse: collapse; }
     .lines th { text-align: start; font-weight: 600; padding: 0.2rem 0.4rem; }

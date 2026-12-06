@@ -517,6 +517,16 @@
   "fulfil.err.qty": "Send a whole number from 0 up to the accepted quantity.",
   "fulfil.err.reason": "Say why less is sent.",
   "fulfil.err.reasonLong": "The reason is too long (500 characters at most).",
+  "nav.group.overview": "Overview",
+  "nav.group.pharmacy": "My pharmacy",
+  "nav.group.desk": "Desk",
+  "nav.group.warehouse": "Warehouse",
+  "nav.group.catalog": "Catalog",
+  "nav.group.admin": "Administration",
+  "login.headline": "Plan, verify and sell in one place",
+  "login.tagline": "For managers, tele sales, warehouse, admins and pharmacies.",
+  "dashboard.welcome": "Welcome",
+  "dashboard.pick": "Choose where to start.",
   "menu.doctors": "Doctors",
   "menu.territories": "Territories",
   "doctors.title": "Doctors",
@@ -584,5 +594,6 @@
   "territories.title": "Territories",
   "territories.subtitle": "The areas each medical rep covers.",
   "territories.pickRep": "Choose a rep",
-  "territories.savedOk": "Territory saved."
+  "territories.savedOk": "Territory saved.",
+  "nav.group.doctors": "Doctors"
 }
