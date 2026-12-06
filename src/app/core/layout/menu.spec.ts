@@ -38,6 +38,11 @@ describe('visibleMenu', () => {
     expect(routes(['catalog.manage'])).not.toContain('/my-orders');
   });
 
+  it('shows orders to prepare only to the holder of the fulfilment permission', () => {
+    expect(routes(['fulfilment.manage'])).toEqual(['/dashboard', '/warehouse/orders']);
+    expect(routes([])).not.toContain('/warehouse/orders');
+  });
+
   it('shows everything to a user with every permission', () => {
     expect(routes(['users.manage', 'roles.manage', 'modules.manage', 'audit.view', 'pricing.manage', 'master_data.manage', 'catalog.manage', 'registrations.review', 'orders.desk', 'orders.special_discount.decide', 'inventory.view', 'fulfilment.manage']).length).toBe(MENU.length - 2);
   });
