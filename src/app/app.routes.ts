@@ -82,6 +82,12 @@ export const routes: Routes = [
         canActivate: [permissionGuard],
         data: { permission: 'orders.desk' },
       },
+      {
+        path: 'special-discounts',
+        loadComponent: () => import('./features/orders/special-discounts').then((m) => m.SpecialDiscounts),
+        canActivate: [permissionGuard],
+        data: { permission: 'orders.special_discount.decide' },
+      },
       { path: '**', component: NotFound },
     ],
   },

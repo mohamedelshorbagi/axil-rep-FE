@@ -12,6 +12,7 @@ import { Textarea } from 'primeng/textarea';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { CartService } from '../../core/orders/cart.service';
+import { SpecialDiscountCard } from './special-discount-card';
 import { ORDER_STATUSES, Order, OrderSummary, OrdersApi, TimelineEntry, canCancel } from '../../core/orders/orders.api';
 
 const PAGE_SIZE = 10;
@@ -45,7 +46,7 @@ export function validateReason(reason: string): string | null {
 /** A pharmacy's orders: follow the status, read the history, cancel before acceptance, order the same again. */
 @Component({
   selector: 'app-my-orders',
-  imports: [FormsModule, DatePipe, Button, Message, Paginator, Select, Tag, Textarea, TPipe],
+  imports: [FormsModule, DatePipe, Button, Message, Paginator, Select, Tag, Textarea, TPipe, SpecialDiscountCard],
   template: `
     <header class="page-head">
       <div>
@@ -138,6 +139,8 @@ export function validateReason(reason: string): string | null {
                   </li>
                 }
               </ol>
+
+              <app-special-discount-card [orderId]="o.id" [orderStatus]="o.status" />
 
               <div class="actions">
                 @if (cancellable(o)) {
