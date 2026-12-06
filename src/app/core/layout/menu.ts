@@ -5,7 +5,7 @@ import type { IconName } from '../../shared/icon';
  * items without a permission are shown to every signed-in user. Feature tasks add their own items here
  * together with the matching route, so each persona only ever sees its own menu.
  */
-export type MenuGroup = 'overview' | 'pharmacy' | 'desk' | 'doctors' | 'warehouse' | 'catalog' | 'admin';
+export type MenuGroup = 'overview' | 'pharmacy' | 'desk' | 'field' | 'warehouse' | 'catalog' | 'admin';
 
 export interface MenuItem {
   labelKey: string;
@@ -27,8 +27,9 @@ export const MENU: readonly MenuItem[] = [
   { labelKey: 'menu.orders', route: '/my-orders', icon: 'history', group: 'pharmacy', role: 'pharmacy', module: 'orders' },
   { labelKey: 'menu.desk', route: '/desk', icon: 'clipboard', group: 'desk', permission: 'orders.desk', module: 'orders' },
   { labelKey: 'menu.specialDiscounts', route: '/special-discounts', icon: 'percent', group: 'desk', permission: 'orders.special_discount.decide', module: 'orders' },
-  { labelKey: 'menu.doctors', route: '/doctors', icon: 'users', group: 'doctors', anyPermission: ['doctors.view', 'doctors.manage'], module: 'doctors' },
-  { labelKey: 'menu.territories', route: '/doctors/territories', icon: 'grid', group: 'doctors', permission: 'doctors.manage', module: 'doctors' },
+  { labelKey: 'menu.doctors', route: '/doctors', icon: 'users', group: 'field', anyPermission: ['doctors.view', 'doctors.manage'], module: 'doctors' },
+  { labelKey: 'menu.territories', route: '/doctors/territories', icon: 'grid', group: 'field', permission: 'doctors.manage', module: 'doctors' },
+  { labelKey: 'menu.plans', route: '/plans', icon: 'clipboard', group: 'field', permission: 'plans.review', module: 'weekly_plans' },
   { labelKey: 'menu.fulfilment', route: '/warehouse/orders', icon: 'truck', group: 'warehouse', permission: 'fulfilment.manage', module: 'warehouse' },
   { labelKey: 'menu.stock', route: '/warehouse/stock', icon: 'box', group: 'warehouse', anyPermission: ['inventory.view', 'inventory.manage'], module: 'warehouse' },
   { labelKey: 'menu.stockMovements', route: '/warehouse/movements', icon: 'repeat', group: 'warehouse', anyPermission: ['inventory.view', 'inventory.manage'], module: 'warehouse' },

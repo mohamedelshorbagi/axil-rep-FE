@@ -118,6 +118,18 @@ export const routes: Routes = [
         canActivate: [permissionGuard],
         data: { permission: 'doctors.manage' },
       },
+      {
+        path: 'plans',
+        loadComponent: () => import('./features/plans/plans').then((m) => m.Plans),
+        canActivate: [permissionGuard],
+        data: { permission: 'plans.review' },
+      },
+      {
+        path: 'plans/:id',
+        loadComponent: () => import('./features/plans/plan-review').then((m) => m.PlanReview),
+        canActivate: [permissionGuard],
+        data: { permission: 'plans.review' },
+      },
       { path: '**', component: NotFound },
     ],
   },

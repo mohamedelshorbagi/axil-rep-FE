@@ -58,7 +58,7 @@ None.
 | AXILR-73 | Warehouse dashboard, stock, receive/write-off, movements | S5.1 | Done (PR to dev; screens not yet run in a browser) |
 | AXILR-75 | Warehouse orders-to-prepare with printable receipt and samples-to-issue | S5.2 | Done except the samples-to-issue screen (waits for the samples tables); screens not run in a browser |
 | AXILR-78 | Doctors, territories and assignment management screens | S6.1 | Done: /doctors (search, area/specialty/class/rep/unassigned filters, manual add and edit, linked pharmacies, assign/move rep with history) and /doctors/territories (rep areas); en/ar; screens not run in a browser |
-| AXILR-80 | Weekly plan manager approval and review screens | S6.2 | Backlog |
+| AXILR-80 | Weekly plan manager approval and review screens | S6.2 | Done: /plans (waiting first, status and week filters) and /plans/:id (summary strip, day tabs, visits with allowed window and outside-hours reason, edit times/remove/add then approve with changes, approve, send back with reason, history); en/ar; road distance and map omitted (no routing yet); plans.review permission not seeded yet; not run in a browser. Checks run: ng build OK; ng test 206 passed |
 | AXILR-83 | Visits monitoring and rep web view | S7.1 | Backlog |
 | AXILR-85 | Deck management: upload, publish, versions | S7.2 | Backlog |
 | AXILR-87 | Marketing activities and ROI screens | S8.1 | Backlog |
