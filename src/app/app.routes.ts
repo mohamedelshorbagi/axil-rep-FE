@@ -137,6 +137,12 @@ export const routes: Routes = [
         canActivate: [permissionGuard],
         data: { permission: 'sms.view' },
       },
+      {
+        path: 'sales-areas',
+        loadComponent: () => import('./features/sales-areas/sales-areas').then((m) => m.SalesAreas),
+        canActivate: [permissionGuard],
+        data: { permission: 'sales_areas.manage' },
+      },
       { path: '**', component: NotFound },
     ],
   },
