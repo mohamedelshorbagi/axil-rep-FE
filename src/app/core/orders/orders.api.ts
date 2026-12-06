@@ -89,6 +89,39 @@ export interface Order {
   lines: OrderLine[];
 }
 
+export const ORDER_STATUSES = ['preorder', 'requested', 'awaiting', 'accepted', 'preparing', 'ontheway', 'delivered', 'cancelled', 'rejected'] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+/** A pharmacy may cancel only before the order is accepted. The server enforces the same rule. */
+export const CANCELLABLE: readonly string[] = ['preorder', 'requested', 'awaiting'];
+export const canCancel = (status: string): boolean => CANCELLABLE.includes(status);
+
+export interface OrderSummary {
+  id: string;
+  orderNo: number;
+  status: string;
+  paymentMethod: PaymentMethod;
+  net: number;
+  createdAt: string;
+  parentOrderId: string | null;
+  placedByRep: boolean;
+  lineCount: number;
+}
+
+export interface OrderPage {
+  items: OrderSummary[];
+  total: number;
+}
+
+/** One step of the order's history, in the order it happened. `byPharmacy` is false for steps taken by our staff. */
+export interface TimelineEntry {
+  fromStatus: string | null;
+  toStatus: string;
+  at: string;
+  byPharmacy: boolean;
+  reason: string | null;
+}
+
 export interface SavedCart {
   id: string;
   name: string;
@@ -126,6 +159,29 @@ export class OrdersApi {
 
   place(r: PlaceOrderRequest): Observable<Order[]> {
     return this.http.post<Order[]>(`${this.root}/orders`, r);
+  }
+
+  list(q: { status?: string | null; skip: number; take: number }): Observable<OrderPage> {
+    let params = new HttpParams().set('skip', q.skip).set('take', q.take);
+    if (q.status) params = params.set('status', q.status);
+    return this.http.get<OrderPage>(`${this.root}/orders`, { params });
+  }
+
+  get(id: string): Observable<Order> {
+    return this.http.get<Order>(`${this.root}/orders/${id}`);
+  }
+
+  timeline(id: string): Observable<TimelineEntry[]> {
+    return this.http.get<TimelineEntry[]>(`${this.root}/orders/${id}/timeline`);
+  }
+
+  cancel(id: string, reason: string | null): Observable<Order> {
+    return this.http.post<Order>(`${this.root}/orders/${id}/cancel`, { reason });
+  }
+
+  /** The same products again at today's prices; products that can no longer be ordered come back in `unavailable`. */
+  reorder(id: string): Observable<CartView> {
+    return this.http.post<CartView>(`${this.root}/orders/${id}/reorder`, {});
   }
 
   listCarts(): Observable<SavedCart[]> {
