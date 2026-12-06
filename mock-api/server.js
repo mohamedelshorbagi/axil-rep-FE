@@ -7,6 +7,7 @@ const { randomUUID } = require('crypto');
 const createAdmin = require('./admin');
 const createField = require('./field');
 const createNotifications = require('./notifications');
+const createSalesAreas = require('./sales-areas');
 
 const PORT = Number(process.env.MOCK_PORT || 5131);
 const PASSWORD = 'Mock#123';
@@ -21,7 +22,7 @@ const ago = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 const MODULES = ['orders', 'warehouse', 'catalog', 'doctors', 'weekly_plans'].map((code, i) => ({ code, nameEn: code[0].toUpperCase() + code.slice(1), nameAr: code, enabled: true, sortOrder: i }));
 const ALL_PERMS = ['orders.desk', 'orders.special_discount.decide', 'inventory.view', 'inventory.manage', 'catalog.manage', 'catalog.availability',
   'registrations.review', 'users.manage', 'roles.manage', 'modules.manage', 'pricing.manage', 'master_data.manage', 'audit.view',
-  'fulfilment.manage', 'doctors.view', 'doctors.manage', 'plans.review', 'sms.view', 'sms.resend'];
+  'fulfilment.manage', 'doctors.view', 'doctors.manage', 'plans.review', 'sms.view', 'sms.resend', 'sales_areas.manage'];
 const USERS = {
   'pharmacy@mock.test': { id: 'u-ph1', name: 'Mock Pharmacy One', roles: ['pharmacy'], perms: [] },
   'tele@mock.test': { id: 'u-ts1', name: 'Mock Tele Sales', roles: ['tele_sales'], perms: ['orders.desk'] },
@@ -153,6 +154,13 @@ const conflict = (m) => new HttpError(409, m);
 const admin = createAdmin({ HttpError, need, page, products, lines: LINES, modules: MODULES, users: USERS, permissions: ALL_PERMS });
 const field = createField({ HttpError, need, page, orders, pharmacies: PHARMACIES, move, recompute, makeOrder, clean, deskSummary });
 const notifications = createNotifications({ HttpError, need, page });
+// Tried in order; each answers undefined for a path that is not its own (null is a real, empty answer).
+const features = [
+  (method, path, q, body, c) => notifications(method, path, q, c),
+  createSalesAreas({ HttpError, need, page }),
+  field,
+  admin,
+];
 
 // The registration form is sent as multipart: keep the text fields, ignore the files.
 function readBody(raw, type) {
@@ -313,11 +321,10 @@ function handle(method, path, q, body, req) {
   }
 
   // fulfilment, doctors, plans, warehouse, registrations, administration
-  // A handler answers undefined for a path that is not its own; null is a real (empty) answer.
-  let answer = notifications(method, path, q, c);
-  if (answer === undefined) answer = field(method, path, q, body, c);
-  if (answer === undefined) answer = admin(method, path, q, body, c);
-  if (answer !== undefined) return answer;
+  for (const feature of features) {
+    const answer = feature(method, path, q, body, c);
+    if (answer !== undefined) return answer;
+  }
 
   throw new HttpError(404, `Mock API has no route for ${method} ${path}`);
 }
