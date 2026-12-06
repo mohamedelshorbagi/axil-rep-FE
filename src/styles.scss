@@ -7,3 +7,10 @@ body {
   color: var(--p-text-color, #1f2937);
   background: var(--p-surface-50, #fafafa);
 }
+
+/* Printing a warehouse receipt: only the receipt is shown (the page adds the class before calling print). */
+@media print {
+  body.printing-receipt * { visibility: hidden; }
+  body.printing-receipt .receipt, body.printing-receipt .receipt * { visibility: visible; }
+  body.printing-receipt .receipt { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 100%; }
+}
