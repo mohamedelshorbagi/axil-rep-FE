@@ -11,6 +11,7 @@ const createSalesAreas = require('./sales-areas');
 const createCheckIns = require('./check-ins');
 const createPharmacyStock = require('./pharmacy-stock');
 const createVisits = require('./visits');
+const createDecks = require('./decks');
 
 const PORT = Number(process.env.MOCK_PORT || 5131);
 const PASSWORD = 'Mock#123';
@@ -22,10 +23,10 @@ const now = () => new Date().toISOString();
 const ago = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 
 // ---------- seed data ----------
-const MODULES = ['orders', 'warehouse', 'catalog', 'doctors', 'weekly_plans', 'visits'].map((code, i) => ({ code, nameEn: code[0].toUpperCase() + code.slice(1), nameAr: code, enabled: true, sortOrder: i }));
+const MODULES = ['orders', 'warehouse', 'catalog', 'doctors', 'weekly_plans', 'visits', 'decks'].map((code, i) => ({ code, nameEn: code[0].toUpperCase() + code.slice(1), nameAr: code, enabled: true, sortOrder: i }));
 const ALL_PERMS = ['orders.desk', 'orders.special_discount.decide', 'inventory.view', 'inventory.manage', 'catalog.manage', 'catalog.availability',
   'registrations.review', 'users.manage', 'roles.manage', 'modules.manage', 'pricing.manage', 'master_data.manage', 'audit.view',
-  'fulfilment.manage', 'doctors.view', 'doctors.manage', 'plans.review', 'sms.view', 'sms.resend', 'sales_areas.manage', 'deliveries.view', 'pharmacy_stock.view', 'pharmacy_stock.record', 'field.manage'];
+  'fulfilment.manage', 'doctors.view', 'doctors.manage', 'plans.review', 'sms.view', 'sms.resend', 'sales_areas.manage', 'deliveries.view', 'pharmacy_stock.view', 'pharmacy_stock.record', 'field.manage', 'decks.manage'];
 const USERS = {
   'pharmacy@mock.test': { id: 'u-ph1', name: 'Mock Pharmacy One', roles: ['pharmacy'], perms: [] },
   'tele@mock.test': { id: 'u-ts1', name: 'Mock Tele Sales', roles: ['tele_sales'], perms: ['orders.desk'] },
@@ -165,6 +166,7 @@ const features = [
   createCheckIns({ HttpError, need, page }),
   createPharmacyStock({ HttpError, need, products }),
   createVisits({ HttpError, need, page }),
+  createDecks({ HttpError, need }),
   field,
   admin,
 ];

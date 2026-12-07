@@ -233,6 +233,12 @@ export const routes: Routes = [
         canActivate: [permissionGuard],
         data: { anyPermission: ['field.manage', 'field.rep'] },
       },
+      {
+        path: 'decks',
+        loadComponent: () => import('./features/decks/decks').then((m) => m.Decks),
+        canActivate: [permissionGuard],
+        data: { permission: 'decks.manage' },
+      },
       { path: '**', component: NotFound },
     ],
   },
