@@ -67,6 +67,7 @@ None.
 | AXILR-87 | Marketing activities and ROI screens | S8.1 | Backlog |
 | AXILR-89 | Targets management, bulk upload and expense approval screens | S8.2 | Backlog |
 | AXILR-91 | Returns desk and pharmacy web return request | S9.1 | Backlog |
+| AXILR-98 | Reports screens with export | S10.2 | Done in code: /reports (permission reports.view, module reports): sales (by month/area/product), visits, flagged check-ins, not visited (doctors/pharmacies, days), stock (optional expiring-in days); filters per report, table, CSV download and the printable page (needs BE PR #40). The SMS report screen already exists from AXILR-95. CSV and print only (no XLSX; BE has none). Column names fall back to the server's keys where no translation exists. Checks run: ng test 260 passed; ng build OK. Not run in a browser. |
 | AXILR-93 | Offers management and pharmacy web points/offers view | S9.2 | Backlog |
 | AXILR-95 | Notification inbox, badges and SMS report screen | S10.1 | Done (PR #19, merge 951c0ca; checked against the mock only) |
 | AXILR-98 | Reports screens with export and SMS report | S10.2 | Backlog |
