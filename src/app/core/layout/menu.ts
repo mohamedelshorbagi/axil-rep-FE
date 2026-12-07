@@ -40,6 +40,8 @@ export const MENU: readonly MenuItem[] = [
   { labelKey: 'menu.forecast', route: '/forecast', icon: 'grid', group: 'field', anyPermission: ['forecast.view', 'forecast.manage'], module: 'targets' },
   { labelKey: 'menu.employeeSales', route: '/employee-sales', icon: 'receipt', group: 'field', permission: 'employee_sales.manage', module: 'targets' },
   { labelKey: 'menu.reports', route: '/reports', icon: 'dashboard', group: 'overview', permission: 'reports.view', module: 'reports' },
+  { labelKey: 'menu.targets', route: '/targets', icon: 'grid', group: 'field', anyPermission: ['targets.view', 'targets.manage'], module: 'targets' },
+  { labelKey: 'menu.expenses', route: '/expenses', icon: 'receipt', group: 'field', permission: 'expenses.approve', module: 'targets' },
   { labelKey: 'menu.plans', route: '/plans', icon: 'clipboard', group: 'field', permission: 'plans.review', module: 'weekly_plans' },
   { labelKey: 'menu.fulfilment', route: '/warehouse/orders', icon: 'truck', group: 'warehouse', permission: 'fulfilment.manage', module: 'warehouse' },
   { labelKey: 'menu.stock', route: '/warehouse/stock', icon: 'box', group: 'warehouse', anyPermission: ['inventory.view', 'inventory.manage'], module: 'warehouse' },

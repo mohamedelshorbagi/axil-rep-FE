@@ -167,6 +167,18 @@ export const routes: Routes = [
         data: { role: 'pharmacy' },
       },
       {
+        path: 'targets',
+        loadComponent: () => import('./features/targets/targets').then((m) => m.Targets),
+        canActivate: [permissionGuard],
+        data: { anyPermission: ['targets.view', 'targets.manage'] },
+      },
+      {
+        path: 'expenses',
+        loadComponent: () => import('./features/targets/expenses-approval').then((m) => m.ExpensesApproval),
+        canActivate: [permissionGuard],
+        data: { permission: 'expenses.approve' },
+      },
+      {
         path: 'plans',
         loadComponent: () => import('./features/plans/plans').then((m) => m.Plans),
         canActivate: [permissionGuard],
