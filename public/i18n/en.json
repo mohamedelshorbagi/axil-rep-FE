@@ -613,6 +613,8 @@
   "plans.outside": "Outside usual hours",
   "plans.sentAt": "Sent",
   "plans.review": "Review",
+  "plans.calendar": "Three-week calendar",
+  "plans.noPlan": "No plan",
   "plans.empty": "No plans here.",
   "plans.status.submitted": "Waiting",
   "plans.status.approved": "Approved",

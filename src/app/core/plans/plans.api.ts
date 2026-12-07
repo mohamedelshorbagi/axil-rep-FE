@@ -109,8 +109,34 @@ export class PlansApi {
     if (weekStart) p = p.set('weekStart', weekStart);
     return this.http.get<PlanPage>(`${this.base}/plans`, { params: p });
   }
+  /** Every plan of the manager's reps for one week, whatever its status (up to 200). */
+  week(weekStart: string): Observable<PlanPage> { return this.list('', '', weekStart, 0, 200); }
   get(id: string): Observable<Plan> { return this.http.get<Plan>(`${this.base}/plans/${id}`); }
   options(id: string): Observable<PlanOptions> { return this.http.get<PlanOptions>(`${this.base}/plans/${id}/options`); }
   approve(id: string, changes: PlanContent | null): Observable<Plan> { return this.http.post<Plan>(`${this.base}/plans/${id}/approve`, changes ? { changes } : {}); }
   reject(id: string, reason: string): Observable<Plan> { return this.http.post<Plan>(`${this.base}/plans/${id}/reject`, { reason: reason.trim() }); }
+}
+
+/** The Sunday that starts the week of this date (yyyy-mm-dd; weeks start on Sunday). */
+export function weekStartOf(date: string): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - d.getUTCDay());
+  return d.toISOString().slice(0, 10);
+}
+
+/** The three weeks the manager sees at once: the week of the date and the two after it. */
+export function threeWeeks(date: string): string[] {
+  const first = new Date(`${weekStartOf(date)}T00:00:00Z`);
+  return [0, 7, 14].map((n) => { const d = new Date(first); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); });
+}
+
+export interface CalendarRow { repId: string; repName: string; cells: (PlanSummary | null)[] }
+
+/** One row per rep with a cell for each week; a rep with no plan in a week has an empty cell. Rows are in name order. */
+export function calendarRows(weeks: string[], plans: PlanSummary[]): CalendarRow[] {
+  const reps = new Map<string, string>();
+  for (const p of plans) reps.set(p.repId, p.repName);
+  return [...reps.entries()]
+    .sort((a, b) => a[1].localeCompare(b[1]))
+    .map(([repId, repName]) => ({ repId, repName, cells: weeks.map((w) => plans.find((p) => p.repId === repId && p.weekStart === w) ?? null) }));
 }

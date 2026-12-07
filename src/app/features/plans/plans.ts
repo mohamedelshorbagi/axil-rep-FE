@@ -7,7 +7,8 @@ import { Message } from 'primeng/message';
 import { Paginator, PaginatorState } from 'primeng/paginator';
 import { Tag } from 'primeng/tag';
 import { TPipe } from '../../core/i18n/t.pipe';
-import { PlanSummary, PlansApi } from '../../core/plans/plans.api';
+import { forkJoin } from 'rxjs';
+import { CalendarRow, PlanSummary, PlansApi, calendarRows, threeWeeks } from '../../core/plans/plans.api';
 
 const PAGE_SIZE = 20;
 
@@ -26,9 +27,34 @@ export function statusSeverity(s: string): 'info' | 'success' | 'danger' | 'seco
       @for (s of tabs; track s) {
         <p-button [severity]="status() === s ? 'primary' : 'secondary'" [outlined]="status() !== s" size="small" [label]="(s ? 'plans.status.' + s : 'plans.all') | t" (onClick)="setStatus(s)" [attr.data-testid]="'tab-' + (s || 'all')" />
       }
+      <p-button [severity]="view() === 'calendar' ? 'primary' : 'secondary'" [outlined]="view() !== 'calendar'" size="small" icon="pi pi-calendar" [label]="'plans.calendar' | t" (onClick)="toggleView()" data-testid="view-calendar" />
       <label class="week"><span class="muted">{{ 'plans.week' | t }}</span> <input type="date" [(ngModel)]="week" (ngModelChange)="reload()" class="ltr" data-testid="week" /></label>
     </div>
 
+    @if (view() === 'calendar') {
+      @if (calFailed()) { <p-message severity="error" data-testid="cal-error">{{ 'orders.err.failed' | t }}</p-message> }
+      @if (calLoaded() && calRows().length === 0 && !calFailed()) { <p class="muted" data-testid="cal-empty">{{ 'plans.empty' | t }}</p> }
+      @if (calRows().length > 0) {
+        <div class="scroll">
+          <table class="tbl" data-testid="calendar">
+            <thead><tr><th>{{ 'plans.rep' | t }}</th>@for (w of calWeeks(); track w) { <th class="ltr" data-testid="cal-week">{{ w }}</th> }</tr></thead>
+            <tbody>
+              @for (r of calRows(); track r.repId) {
+                <tr data-testid="cal-row">
+                  <td>{{ r.repName }}</td>
+                  @for (c of r.cells; track $index) {
+                    <td data-testid="cal-cell">
+                      @if (c) { <a [routerLink]="['/plans', c.id]"><p-tag [severity]="sev(c.status)" [value]="'plans.status.' + c.status | t" /> <span class="muted">{{ c.visits }} {{ 'plans.visits' | t }}</span></a> }
+                      @else { <span class="muted">{{ 'plans.noPlan' | t }}</span> }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else {
     @if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
     @if (loaded() && items().length === 0 && !loadFailed()) { <p class="muted" data-testid="empty">{{ 'plans.empty' | t }}</p> }
 
@@ -53,6 +79,7 @@ export function statusSeverity(s: string): 'info' | 'success' | 'danger' | 'seco
       </div>
     }
     <p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" [showCurrentPageReport]="false" />
+    }
   `,
   styles: `
     .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
@@ -77,7 +104,28 @@ export class Plans implements OnInit {
   protected readonly loadFailed = signal(false);
   protected week = '';
 
+  protected readonly view = signal<'list' | 'calendar'>('list');
+  protected readonly calWeeks = signal<string[]>([]);
+  protected readonly calRows = signal<CalendarRow[]>([]);
+  protected readonly calLoaded = signal(false);
+  protected readonly calFailed = signal(false);
+
   ngOnInit(): void { this.load(); }
+
+  toggleView(): void {
+    this.view.set(this.view() === 'calendar' ? 'list' : 'calendar');
+    if (this.view() === 'calendar') this.loadCalendar();
+  }
+
+  /** Three weeks side by side from the chosen week (this week when none is chosen), one row per rep. */
+  loadCalendar(): void {
+    const weeks = threeWeeks(this.week || new Date().toISOString().slice(0, 10));
+    this.calWeeks.set(weeks);
+    forkJoin(weeks.map((w) => this.api.week(w))).subscribe({
+      next: (pages) => { this.calRows.set(calendarRows(weeks, pages.flatMap((p) => p.items))); this.calLoaded.set(true); this.calFailed.set(false); },
+      error: () => this.calFailed.set(true),
+    });
+  }
 
   setStatus(s: string): void {
     this.status.set(s);
@@ -86,6 +134,7 @@ export class Plans implements OnInit {
 
   reload(): void {
     this.first.set(0);
+    if (this.view() === 'calendar') this.loadCalendar();
     this.load();
   }
 
