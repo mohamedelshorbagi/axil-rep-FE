@@ -1036,5 +1036,7 @@
   "checkIns.flags": "التنبيهات",
   "checkIns.reason": "السبب المذكور",
   "checkIns.far": "بعيد عن الصيدلية",
-  "checkIns.mock": "موقع مزيف"
+  "checkIns.mock": "موقع مزيف",
+  "salesAreas.noStaff": "تغيير موظف المبيعات الهاتفية أو المندوب يتطلب صلاحية إدارة المستخدمين.",
+  "salesAreas.partial": "فشلت بعض التغييرات. تم تطبيق:"
 }

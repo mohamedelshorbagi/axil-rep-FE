@@ -20,7 +20,7 @@ import { PharmacyAssignment, SalesAreasApi } from '../../core/sales-areas/sales-
 
     <label>{{ 'pstock.pharmacy' | t }} <input pInputText [(ngModel)]="pharmacySearch" (ngModelChange)="findPharmacies()" class="ltr" data-testid="pharmacy-search" /></label>
     <ul class="pick" data-testid="pharmacy-results">
-      @for (p of pharmacies(); track p.pharmacyId) {
+      @for (p of pharmacies(); track p.id) {
         <li><button type="button" class="link" (click)="choose(p)" data-testid="pharmacy">{{ p.name }} <span class="muted ltr">{{ p.systemCode }}</span></button></li>
       }
     </ul>
@@ -125,7 +125,7 @@ export class PharmacyStock {
     const c = this.chosen();
     if (!c) return;
     this.historyOf.set(l); this.history.set([]);
-    this.api.history(c.pharmacyId, l.productId).subscribe({ next: (h) => this.history.set(h), error: () => this.historyOf.set(null) });
+    this.api.history(c.id, l.productId).subscribe({ next: (h) => this.history.set(h), error: () => this.historyOf.set(null) });
   }
 
   save(): void {
@@ -134,7 +134,7 @@ export class PharmacyStock {
     const err = validateCounts(this.draft());
     if (err) return this.formError.set(err);
     this.formError.set(null); this.busy.set(true);
-    this.api.record(c.pharmacyId, this.draft()).subscribe({
+    this.api.record(c.id, this.draft()).subscribe({
       next: () => { this.busy.set(false); this.draft.set([]); this.notice.set({ severity: 'success', text: this.i18n.t('pstock.saved') }); this.load(); },
       error: (e: HttpErrorResponse) => { this.busy.set(false); this.notice.set({ severity: 'error', text: (e.error as { error?: string } | null)?.error ?? this.i18n.t('orders.err.failed') }); },
     });
@@ -143,6 +143,6 @@ export class PharmacyStock {
   private load(): void {
     const c = this.chosen();
     if (!c) return;
-    this.api.latest(c.pharmacyId).subscribe({ next: (l) => { this.lines.set(l); this.loaded.set(true); this.loadFailed.set(false); }, error: () => this.loadFailed.set(true) });
+    this.api.latest(c.id).subscribe({ next: (l) => { this.lines.set(l); this.loaded.set(true); this.loadFailed.set(false); }, error: () => this.loadFailed.set(true) });
   }
 }

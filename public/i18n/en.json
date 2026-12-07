@@ -1036,5 +1036,7 @@
   "checkIns.flags": "Flags",
   "checkIns.reason": "Reason given",
   "checkIns.far": "Far from pharmacy",
-  "checkIns.mock": "Mock location"
+  "checkIns.mock": "Mock location",
+  "salesAreas.noStaff": "Changing tele sales or sales rep needs permission to manage users.",
+  "salesAreas.partial": "Some changes failed. Applied:"
 }
