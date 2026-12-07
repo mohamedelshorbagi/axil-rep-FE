@@ -125,6 +125,18 @@ export const routes: Routes = [
         data: { permission: 'master_data.review' },
       },
       {
+        path: 'forecast',
+        loadComponent: () => import('./features/forecast/forecast').then((m) => m.Forecast),
+        canActivate: [permissionGuard],
+        data: { anyPermission: ['forecast.view', 'forecast.manage'] },
+      },
+      {
+        path: 'employee-sales',
+        loadComponent: () => import('./features/forecast/employee-sales').then((m) => m.EmployeeSales),
+        canActivate: [permissionGuard],
+        data: { permission: 'employee_sales.manage' },
+      },
+      {
         path: 'plans',
         loadComponent: () => import('./features/plans/plans').then((m) => m.Plans),
         canActivate: [permissionGuard],
