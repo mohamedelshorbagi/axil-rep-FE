@@ -119,6 +119,12 @@ export const routes: Routes = [
         data: { permission: 'doctors.manage' },
       },
       {
+        path: 'master-data/suggestions',
+        loadComponent: () => import('./features/suggestions/suggestions').then((m) => m.Suggestions),
+        canActivate: [permissionGuard],
+        data: { permission: 'master_data.review' },
+      },
+      {
         path: 'plans',
         loadComponent: () => import('./features/plans/plans').then((m) => m.Plans),
         canActivate: [permissionGuard],
