@@ -30,7 +30,7 @@ import { SettingsPanel } from './settings-panel';
       </div>
       <div class="who">
         <span class="av" aria-hidden="true">{{ initials() }}</span>
-        <span class="user">{{ auth.session()?.name }}</span>
+        <span class="user">{{ auth.session()?.name }}@if (auth.hasRole('medical_rep')) {<small class="role">{{ 'role.medical_rep' | t }}</small>}</span>
       </div>
       <nav class="nav" aria-label="Main">
         @for (g of groups(); track g.group) {

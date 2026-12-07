@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
@@ -7,7 +8,9 @@ import { Observable, concatMap } from 'rxjs';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { DraftDay, DraftItem, PlanContent, PlanOptions, isOutside, toContent, toDraft, validateDraft } from '../../core/plans/plans.api';
-import { PlanOption, PlanWeek, RepApi, addDays, serverMessage } from '../../core/rep/rep.api';
+import { formatDay, weekNumber } from '../../core/rep/rep-view';
+import { PlanOption, PlanWeek, RepApi, RepVisit, addDays, localDay, serverMessage, weekOf } from '../../core/rep/rep.api';
+import { Icon } from '../../shared/icon';
 
 /** Seven days of a week, filled from the saved plan; a day without one starts as a field day. */
 export function draftWeek(week: PlanWeek): DraftDay[] {
@@ -24,13 +27,30 @@ export function draftWeek(week: PlanWeek): DraftDay[] {
  */
 @Component({
   selector: 'app-rep-plan',
-  imports: [FormsModule, Button, Message, Tag, TPipe],
+  imports: [FormsModule, Button, Message, Tag, TPipe, Icon],
   template: `
-    <header class="page-head"><div><h1>{{ 'rep.plan.title' | t }}</h1><p class="muted">{{ 'rep.plan.subtitle' | t }}</p></div></header>
+    <header class="page-head">
+      <div>
+        <h1>{{ heading() }} <span class="muted" data-testid="count">· {{ visitCount() }} {{ 'plans.visitsShort' | t }}</span></h1>
+        <p class="muted">{{ range(weekStart()) }}</p>
+      </div>
+      <div class="head-actions rp-row">
+        @if (week()?.plan; as p) {
+          <p-tag [value]="'plans.status.' + p.status | t" [severity]="p.status === 'approved' ? 'success' : p.status === 'rejected' ? 'danger' : 'info'" data-testid="status" />
+        }
+        @if (editable() && !choosing()) {
+          <p-button size="small" severity="secondary" [label]="'rep.plan.copy' | t" [disabled]="busy()" (onClick)="copy()" data-testid="copy" />
+          <select [(ngModel)]="perDay" [attr.aria-label]="'rep.plan.perDay' | t">@for (n of [4, 6, 8, 10]; track n) { <option [ngValue]="n">{{ n }}</option> }</select>
+          <p-button size="small" severity="secondary" [label]="'rep.plan.suggest' | t" [disabled]="busy()" (onClick)="suggest()" data-testid="suggest" />
+          <p-button size="small" severity="secondary" [label]="'common.save' | t" [disabled]="busy()" (onClick)="save()" data-testid="save" />
+          <p-button size="small" [label]="'rep.plan.submit' | t" [disabled]="busy() || visitCount() === 0" (onClick)="submit()" data-testid="submit" />
+        }
+      </div>
+    </header>
     <div class="fchips">
       @for (w of weeks(); track w.weekStart) {
         <button type="button" [attr.aria-pressed]="w.weekStart === weekStart()" (click)="open(w.weekStart)" data-testid="week">
-          <bdi dir="ltr">{{ w.weekStart }}</bdi> · {{ (w.plan ? 'plans.status.' + w.plan.status : 'rep.plan.none') | t }}
+          @if (relative(w.weekStart); as key) { {{ key | t }} · }{{ range(w.weekStart) }}
         </button>
       }
     </div>
@@ -38,75 +58,81 @@ export function draftWeek(week: PlanWeek): DraftDay[] {
     @if (failed()) { <p-message severity="error">{{ 'orders.err.failed' | t }}</p-message> }
 
     @if (week(); as w) {
-      <section class="rp-panel">
-        <div class="rp-row">
-          @if (w.plan; as p) {
-            <p-tag [value]="'plans.status.' + p.status | t" [severity]="p.status === 'approved' ? 'success' : p.status === 'rejected' ? 'danger' : 'info'" data-testid="status" />
-          }
-          <span data-testid="count">{{ visitCount() }} {{ 'plans.visitsShort' | t }}</span>
-          <span class="rp-end"></span>
-          @if (editable()) {
-            <p-button size="small" severity="secondary" [label]="'rep.plan.copy' | t" [disabled]="busy()" (onClick)="copy()" data-testid="copy" />
-            <select [(ngModel)]="perDay" [attr.aria-label]="'rep.plan.perDay' | t">@for (n of [4, 6, 8, 10]; track n) { <option [ngValue]="n">{{ n }}</option> }</select>
-            <p-button size="small" severity="secondary" [label]="'rep.plan.suggest' | t" [disabled]="busy()" (onClick)="suggest()" data-testid="suggest" />
-            <p-button size="small" severity="secondary" [label]="'common.save' | t" [disabled]="busy()" (onClick)="save()" data-testid="save" />
-            <p-button size="small" [label]="'rep.plan.submit' | t" [disabled]="busy() || visitCount() === 0" (onClick)="submit()" data-testid="submit" />
-          }
+      @if (w.plan?.rejectReason; as why) { <div class="rp-banner bad" data-testid="why">{{ 'returns.rejectedFor' | t }}: {{ why }}</div> }
+      @if (w.plan?.status === 'approved') { <div class="rp-banner ok"><app-icon name="check" />{{ 'rep.plan.banner.approved' | t }}</div> }
+      @if (w.plan?.status === 'submitted') { <div class="rp-banner"><app-icon name="history" />{{ 'rep.plan.banner.submitted' | t }}</div> }
+
+      @if (choosing()) {
+        <div class="rp-create">
+          <button type="button" [disabled]="busy()" (click)="suggest()" data-testid="suggest">
+            <app-icon name="truck" /><strong>{{ 'rep.plan.start.auto' | t }}</strong><small>{{ 'rep.plan.start.autoHint' | t }}</small>
+          </button>
+          <button type="button" [disabled]="busy()" (click)="copy()" data-testid="copy">
+            <app-icon name="repeat" /><strong>{{ 'rep.plan.start.copy' | t }}</strong><small>{{ 'rep.plan.start.copyHint' | t }}</small>
+          </button>
+          <button type="button" (click)="scratch.set(true)" data-testid="scratch">
+            <app-icon name="plus" /><strong>{{ 'rep.plan.start.blank' | t }}</strong><small>{{ 'rep.plan.start.blankHint' | t }}</small>
+          </button>
         </div>
-        @if (w.plan?.rejectReason; as why) { <p data-testid="why">{{ 'returns.rejectedFor' | t }}: {{ why }}</p> }
-      </section>
+      }
 
       @if (suggestions(); as list) {
-        <section class="rp-panel" data-testid="suggestions">
-          <h2>{{ 'rep.plan.suggestions' | t }}</h2>
+        <section class="rp-card" data-testid="suggestions">
+          <header><h2>{{ 'rep.plan.suggestions' | t }}</h2></header>
           @for (o of list; track o.code) {
-            <div class="rp-line" data-testid="suggestion">
-              <strong>{{ o.name }}</strong>
-              <span><bdi dir="ltr">{{ (o.totalMetres / 1000).toFixed(1) }}</bdi> {{ 'rep.plan.km' | t }}</span>
-              <span class="muted">{{ o.outsideHours }} {{ 'rep.plan.outside' | t }}</span>
-              <span class="rp-end"></span>
+            <div class="rp-item" data-testid="suggestion">
+              <span><strong>{{ o.name }}</strong>
+                <small><bdi dir="ltr">{{ (o.totalMetres / 1000).toFixed(1) }}</bdi> {{ 'rep.plan.km' | t }} · {{ o.outsideHours }} {{ 'rep.plan.outside' | t }}</small></span>
               <p-button size="small" [label]="'rep.plan.use' | t" (onClick)="use(o)" data-testid="use" />
             </div>
           } @empty { <p class="muted">{{ 'rep.plan.noSuggestions' | t }}</p> }
         </section>
       }
 
-      @for (d of days(); track d.day) {
-        <section class="rp-panel" data-testid="day">
-          <div class="rp-row">
-            <h2><bdi dir="ltr">{{ d.day }}</bdi> · {{ 'rep.weekday.' + weekday(d.day) | t }}</h2>
-            <span class="rp-end"></span>
-            <select [(ngModel)]="d.dayType" (ngModelChange)="dayTypeChanged(d)" [disabled]="!editable()" [attr.aria-label]="'rep.plan.dayType' | t" data-testid="day-type">
-              @for (t of options()?.dayTypes ?? []; track t.code) { <option [value]="t.code">{{ lang() === 'ar' ? t.nameAr : t.nameEn }}</option> }
-            </select>
-          </div>
-          @for (i of d.items; track i.key) {
-            <div class="rp-line" data-testid="item">
-              <input type="time" dir="ltr" [(ngModel)]="i.time" [disabled]="!editable()" (ngModelChange)="touch()" />
-              <strong>{{ i.name }}</strong>
-              @if (i.classCode) { <p-tag severity="secondary" [value]="i.classCode" /> }
-              @if (outside(i, d.day)) {
-                <p-tag severity="warn" [value]="'rep.plan.outsideTag' | t" />
-                <input [(ngModel)]="i.reason" [disabled]="!editable()" (ngModelChange)="touch()" [placeholder]="'rep.plan.outsideReason' | t" data-testid="outside-reason" />
+      @if (!choosing()) {
+        <div class="rp-week">
+          @for (d of days(); track d.day) {
+            <section class="rp-day" [class.today]="d.day === todayDay" data-testid="day">
+              <header>
+                <strong>{{ dayName(d.day) }}</strong>
+                @if (d.day === todayDay) { <p-tag severity="success" [value]="'rep.plan.today' | t" /> }
+                <small>{{ d.items.length }}</small>
+              </header>
+              @if (editable()) {
+                <select [(ngModel)]="d.dayType" (ngModelChange)="dayTypeChanged(d)" [attr.aria-label]="'rep.plan.dayType' | t" data-testid="day-type">
+                  @for (t of options()?.dayTypes ?? []; track t.code) { <option [value]="t.code">{{ lang() === 'ar' ? t.nameAr : t.nameEn }}</option> }
+                </select>
+              } @else if (d.dayType !== 'field') { <small class="muted">{{ dayTypeName(d.dayType) }}</small> }
+              @for (i of d.items; track i.key) {
+                <div class="rp-visit" [class.warn]="outside(i, d.day)" data-testid="item">
+                  @if (editable()) { <input type="time" dir="ltr" [(ngModel)]="i.time" (ngModelChange)="touch()" /> }
+                  @else { <bdi class="time" dir="ltr">{{ i.time }}</bdi> }
+                  <strong>{{ i.name }}</strong>
+                  <small>{{ i.pharmacyId ? ('rep.pharmacy' | t) : i.classCode }}</small>
+                  @if (outside(i, d.day)) {
+                    <small>{{ 'rep.plan.outsideTag' | t }}</small>
+                    @if (editable()) { <input [(ngModel)]="i.reason" (ngModelChange)="touch()" [placeholder]="'rep.plan.outsideReason' | t" data-testid="outside-reason" /> }
+                    @else if (i.reason) { <small>{{ i.reason }}</small> }
+                  }
+                  @if (editable()) {
+                    <button type="button" class="corner" [attr.aria-label]="('rep.plan.remove' | t) + ' ' + i.name" (click)="remove(d, i)" data-testid="remove"><app-icon name="x" /></button>
+                  } @else if (visited().has(i.key)) { <app-icon class="corner" name="check" data-testid="visited" /> }
+                </div>
               }
-              <span class="rp-end"></span>
-              @if (editable()) { <p-button size="small" [text]="true" severity="danger" [label]="'rep.plan.remove' | t" (onClick)="remove(d, i)" data-testid="remove" /> }
-            </div>
+              @if (editable() && allowsVisits(d.dayType)) {
+                <select [ngModel]="''" (ngModelChange)="add(d, $event)" data-testid="add">
+                  <option value="">+ {{ 'rep.plan.addVisit' | t }}</option>
+                  <optgroup [label]="'menu.myDoctors' | t">
+                    @for (doc of options()?.doctors ?? []; track doc.id) { <option [value]="'d:' + doc.id">{{ doc.name }}</option> }
+                  </optgroup>
+                  <optgroup [label]="'rep.pharmacies' | t">
+                    @for (ph of options()?.pharmacies ?? []; track ph.id) { <option [value]="'p:' + ph.id">{{ ph.name }}</option> }
+                  </optgroup>
+                </select>
+              }
+            </section>
           }
-          @if (editable() && allowsVisits(d.dayType)) {
-            <div class="rp-row">
-              <select [ngModel]="''" (ngModelChange)="add(d, $event)" data-testid="add">
-                <option value="">{{ 'rep.plan.addVisit' | t }}</option>
-                <optgroup [label]="'menu.myDoctors' | t">
-                  @for (doc of options()?.doctors ?? []; track doc.id) { <option [value]="'d:' + doc.id">{{ doc.name }}</option> }
-                </optgroup>
-                <optgroup [label]="'rep.pharmacies' | t">
-                  @for (ph of options()?.pharmacies ?? []; track ph.id) { <option [value]="'p:' + ph.id">{{ ph.name }}</option> }
-                </optgroup>
-              </select>
-            </div>
-          }
-        </section>
+        </div>
       }
     }
   `,
@@ -126,6 +152,14 @@ export class RepPlan implements OnInit {
   protected readonly notice = signal<{ severity: 'success' | 'error' | 'warn'; text: string } | null>(null);
   protected readonly editable = computed(() => !['submitted', 'approved'].includes(this.week()?.plan?.status ?? ''));
   protected readonly visitCount = computed(() => this.days().reduce((n, d) => n + d.items.length, 0));
+  protected readonly todayDay = localDay();
+  /** The rep chose to fill an empty week by hand. */
+  protected readonly scratch = signal(false);
+  protected readonly choosing = computed(() => !!this.week() && !this.week()!.plan && !this.scratch() && this.visitCount() === 0);
+  /** Plan items of the shown week that already have a completed visit. */
+  protected readonly visited = signal<ReadonlySet<string>>(new Set());
+  protected readonly heading = computed(() => (this.weekStart() ? `${this.i18n.t('rep.plan.week')} ${weekNumber(this.weekStart())}` : this.i18n.t('menu.myPlan')));
+  private readonly asked = inject(ActivatedRoute).snapshot.queryParamMap.get('week');
   protected perDay = 6;
   private nextKey = 0;
 
@@ -134,7 +168,19 @@ export class RepPlan implements OnInit {
     this.load();
   }
 
-  protected weekday(day: string): number { return new Date(`${day}T00:00:00Z`).getUTCDay(); }
+  protected dayName(day: string): string { return formatDay(day, this.lang(), { weekday: 'short', day: 'numeric' }); }
+  protected range(start: string): string {
+    const short = (day: string) => formatDay(day, this.lang(), { day: 'numeric', month: 'short' });
+    return start ? `${short(start)} – ${short(addDays(start, 6))}` : '';
+  }
+  protected relative(start: string): string | null {
+    const is = (day: string) => weekOf([{ weekStart: start, plan: null }], day) !== null;
+    return is(this.todayDay) ? 'rep.plan.thisWeek' : is(addDays(this.todayDay, 7)) ? 'rep.plan.nextWeek' : is(addDays(this.todayDay, -7)) ? 'rep.plan.lastWeek' : null;
+  }
+  protected dayTypeName(code: string): string {
+    const type = this.options()?.dayTypes.find((t) => t.code === code);
+    return type ? (this.lang() === 'ar' ? type.nameAr : type.nameEn) : code;
+  }
   protected allowsVisits(code: string): boolean { return this.options()?.dayTypes.find((t) => t.code === code)?.allowsVisits ?? code === 'field'; }
   protected outside(i: DraftItem, day: string): boolean { return isOutside(this.options()?.doctors.find((d) => d.id === i.doctorId), day, i.time); }
   protected touch(): void { this.days.update((d) => [...d]); }
@@ -143,8 +189,18 @@ export class RepPlan implements OnInit {
     this.weekStart.set(weekStart);
     this.suggestions.set(null);
     this.notice.set(null);
+    this.scratch.set(false);
+    this.visited.set(new Set());
     const w = this.week();
     this.days.set(w ? draftWeek(w) : []);
+    if (w?.plan?.status === 'approved' && w.weekStart <= this.todayDay) this.loadVisited(w.weekStart);
+  }
+
+  private loadVisited(start: string): void {
+    this.api.visits({ from: start, to: addDays(start, 6), status: 'completed' }, 100).subscribe({
+      next: (p) => this.visited.set(new Set((p.items as RepVisit[]).map((v) => v.planItemId).filter((id): id is string => !!id))),
+      error: () => undefined,
+    });
   }
 
   dayTypeChanged(d: DraftDay): void {
@@ -244,7 +300,8 @@ export class RepPlan implements OnInit {
     this.api.overview().subscribe({
       next: (o) => {
         this.weeks.set(o.weeks);
-        const keep = o.weeks.some((w) => w.weekStart === this.weekStart()) ? this.weekStart() : (o.weeks[0]?.weekStart ?? '');
+        const wanted = this.weekStart() || this.asked;
+        const keep = o.weeks.some((w) => w.weekStart === wanted) ? wanted! : (weekOf(o.weeks, this.todayDay)?.weekStart ?? o.weeks[0]?.weekStart ?? '');
         this.open(keep);
         after?.();
       },

@@ -52,6 +52,9 @@ describe('Rep menu', () => {
     const routes = visibleMenu(MENU, (p) => perms.includes(p), () => true, (r) => r === 'medical_rep').map((m) => m.route);
     expect(routes).toEqual(expect.arrayContaining(['/rep/today', '/rep/plan', '/rep/doctors', '/rep/samples', '/rep/expenses', '/rep/products']));
     expect(routes).not.toContain('/doctors');
+    expect(routes).not.toContain('/dashboard');
+    expect(routes).toContain('/rep/visits');
+    expect(new Set(routes).size).toBe(routes.length);
   });
 });
 
@@ -210,6 +213,15 @@ describe('My weekly plan', () => {
     expect(save.request.body.days[0].items).toEqual([{ time: '10:30', doctorId: 'd1', pharmacyId: null, outsideReason: null }]);
     save.flush(plan('draft'));
     one(`/api/plans/mine/${localDay()}/submit`, 'POST').flush(plan('submitted'));
+  });
+
+  it('offers three ways to start an empty week', () => {
+    const { all, press } = start(null);
+    expect(all('scratch').length).toBe(1);
+    expect(all('day').length).toBe(0);
+    press('scratch');
+    expect(all('day').length).toBe(7);
+    expect(all('save').length).toBe(1);
   });
 
   it('is read only once sent or approved', () => {

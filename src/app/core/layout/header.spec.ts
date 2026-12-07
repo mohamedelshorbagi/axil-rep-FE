@@ -24,7 +24,7 @@ function configure() {
   return TestBed.inject(HttpTestingController);
 }
 
-const items = (...routes: string[]): MenuItem[] => MENU.filter((m) => routes.includes(m.route));
+const items = (...routes: string[]): MenuItem[] => MENU.filter((m) => !m.role && routes.includes(m.route));
 
 describe('GlobalSearch', () => {
   function setup(menu: MenuItem[]) {

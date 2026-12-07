@@ -5,8 +5,9 @@ import { Product } from '../catalog/catalog.api';
 import { AppConfigService } from '../config/app-config.service';
 import { Doctor } from '../doctors/doctors.api';
 import { Plan, PlanContent, PlanOptions } from '../plans/plans.api';
-import { Expense, ExpensePage } from '../targets/targets.api';
+import { TargetReport, Expense, ExpensePage } from '../targets/targets.api';
 import { Visit, VisitPage } from '../visits/visits.api';
+import { Named } from './rep-view';
 
 /**
  * Everything a medical rep does, from the backend's own endpoints. The server decides what is the rep's own,
@@ -114,6 +115,9 @@ export class RepApi {
     return this.http.post<DoctorRequest>(this.url('/doctor-requests'), { doctorId, visitId, kind, details: details.trim() || null, clientRequestId: crypto.randomUUID() });
   }
 
+  /** Names for the ids a doctor carries. */
+  names(list: 'specialties' | 'classes'): Observable<Named[]> { return this.http.get<Named[]>(this.url(`/master/${list}`)); }
+
   // reminders
   reminders(): Observable<Reminder[]> { return this.http.get<Reminder[]>(this.url('/reminders')); }
   addReminder(text: string, remindAt: string, doctorId: string | null, visitId: string | null): Observable<Reminder> {
@@ -140,6 +144,8 @@ export class RepApi {
     if (search.trim()) p = p.set('search', search.trim());
     return this.http.get<{ items: Product[]; total: number }>(this.url('/catalog/products'), { params: p });
   }
+
+  targets(from: string, to: string): Observable<TargetReport> { return this.http.get<TargetReport>(this.url('/targets'), { params: new HttpParams().set('from', from).set('to', to) }); }
 
   // expenses
   expenses(): Observable<ExpensePage> { return this.http.get<ExpensePage>(this.url('/expenses'), { params: new HttpParams().set('take', 50) }); }
