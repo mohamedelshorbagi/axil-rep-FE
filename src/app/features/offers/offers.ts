@@ -10,7 +10,7 @@ import { Textarea } from 'primeng/textarea';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { MAX_BODY, MAX_TITLE, OFFER_CHANNELS, OFFER_STATUSES, Offer, OfferDraft, OfferPreview, OffersApi, emptyDraft, offerActions, toDraft, toInput, validateOffer } from '../../core/offers/offers.api';
-import { SalesArea, SalesAreasApi } from '../../core/sales-areas/sales-areas.api';
+import { PublicArea, RegistrationsApi } from '../../core/registrations/registrations.api';
 
 /** Sales manager: time-limited offers sent to pharmacies by push, or push and SMS. A draft can be edited and previewed (who gets it, SMS cost estimate) before it is sent once. */
 @Component({
@@ -92,7 +92,7 @@ import { SalesArea, SalesAreasApi } from '../../core/sales-areas/sales-areas.api
 })
 export class Offers implements OnInit {
   private readonly api = inject(OffersApi);
-  private readonly areasApi = inject(SalesAreasApi);
+  private readonly areasApi = inject(RegistrationsApi);
   private readonly i18n = inject(I18nService);
   protected readonly lang = this.i18n.lang;
   protected readonly maxTitle = MAX_TITLE;
@@ -102,7 +102,7 @@ export class Offers implements OnInit {
   protected readonly act = (o: Offer) => offerActions(o.status);
   protected readonly status = signal('');
   protected readonly items = signal<Offer[]>([]);
-  protected readonly areas = signal<SalesArea[]>([]);
+  protected readonly areas = signal<PublicArea[]>([]);
   protected readonly loaded = signal(false);
   protected readonly loadFailed = signal(false);
   protected readonly busy = signal(false);
@@ -117,7 +117,7 @@ export class Offers implements OnInit {
 
   ngOnInit(): void {
     this.load();
-    this.areasApi.areas().subscribe({ next: (a) => this.areas.set(a.filter((x) => x.active)), error: () => this.areas.set([]) });
+    this.areasApi.areas().subscribe({ next: (a) => this.areas.set(a), error: () => this.areas.set([]) });
   }
 
   setStatus(s: string): void { this.status.set(s); this.preview.set(null); this.load(); }
