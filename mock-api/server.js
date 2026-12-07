@@ -10,6 +10,7 @@ const createNotifications = require('./notifications');
 const createSalesAreas = require('./sales-areas');
 const createCheckIns = require('./check-ins');
 const createPharmacyStock = require('./pharmacy-stock');
+const createVisits = require('./visits');
 
 const PORT = Number(process.env.MOCK_PORT || 5131);
 const PASSWORD = 'Mock#123';
@@ -24,13 +25,14 @@ const ago = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 const MODULES = ['orders', 'warehouse', 'catalog', 'doctors', 'weekly_plans', 'visits'].map((code, i) => ({ code, nameEn: code[0].toUpperCase() + code.slice(1), nameAr: code, enabled: true, sortOrder: i }));
 const ALL_PERMS = ['orders.desk', 'orders.special_discount.decide', 'inventory.view', 'inventory.manage', 'catalog.manage', 'catalog.availability',
   'registrations.review', 'users.manage', 'roles.manage', 'modules.manage', 'pricing.manage', 'master_data.manage', 'audit.view',
-  'fulfilment.manage', 'doctors.view', 'doctors.manage', 'plans.review', 'sms.view', 'sms.resend', 'sales_areas.manage', 'deliveries.view', 'pharmacy_stock.view', 'pharmacy_stock.record'];
+  'fulfilment.manage', 'doctors.view', 'doctors.manage', 'plans.review', 'sms.view', 'sms.resend', 'sales_areas.manage', 'deliveries.view', 'pharmacy_stock.view', 'pharmacy_stock.record', 'field.manage'];
 const USERS = {
   'pharmacy@mock.test': { id: 'u-ph1', name: 'Mock Pharmacy One', roles: ['pharmacy'], perms: [] },
   'tele@mock.test': { id: 'u-ts1', name: 'Mock Tele Sales', roles: ['tele_sales'], perms: ['orders.desk'] },
   'sales.manager@mock.test': { id: 'u-sm1', name: 'Mock Sales Manager', roles: ['sales_manager'], perms: ['orders.special_discount.decide', 'orders.desk'] },
   'keeper@mock.test': { id: 'u-wk1', name: 'Mock Keeper', roles: ['warehouse'], perms: ['inventory.view', 'inventory.manage', 'fulfilment.manage'] },
   'district.manager@mock.test': { id: 'u-dm1', name: 'Mock District Manager', roles: ['district_manager'], perms: ['doctors.view', 'doctors.manage', 'plans.review'] },
+  'med.rep@mock.test': { id: 'u-mr1', name: 'Mock Medical Rep 1', roles: ['medical_rep'], perms: ['field.rep'] },
   'admin@mock.test': { id: 'u-ad1', name: 'Mock Admin', roles: ['admin'], perms: ALL_PERMS },
 };
 const PHARMACIES = { 'u-ph1': 'Mock Pharmacy One', 'u-ph2': 'Mock Pharmacy Two', 'u-ph3': 'Mock Pharmacy Three' };
@@ -162,6 +164,7 @@ const features = [
   createSalesAreas({ HttpError, need, page }),
   createCheckIns({ HttpError, need, page }),
   createPharmacyStock({ HttpError, need, products }),
+  createVisits({ HttpError, need, page }),
   field,
   admin,
 ];

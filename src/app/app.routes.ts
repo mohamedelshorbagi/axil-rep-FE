@@ -227,6 +227,12 @@ export const routes: Routes = [
         canActivate: [permissionGuard],
         data: { permission: 'deliveries.view' },
       },
+      {
+        path: 'visits',
+        loadComponent: () => import('./features/visits/visits').then((m) => m.Visits),
+        canActivate: [permissionGuard],
+        data: { anyPermission: ['field.manage', 'field.rep'] },
+      },
       { path: '**', component: NotFound },
     ],
   },
