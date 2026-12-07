@@ -167,6 +167,18 @@ export const routes: Routes = [
         data: { role: 'pharmacy' },
       },
       {
+        path: 'marketing',
+        loadComponent: () => import('./features/marketing/marketing-requests').then((m) => m.MarketingRequests),
+        canActivate: [permissionGuard],
+        data: { anyPermission: ['marketing.request', 'marketing.manage'] },
+      },
+      {
+        path: 'roi',
+        loadComponent: () => import('./features/marketing/roi').then((m) => m.Roi),
+        canActivate: [permissionGuard],
+        data: { permission: 'marketing.manage' },
+      },
+      {
         path: 'targets',
         loadComponent: () => import('./features/targets/targets').then((m) => m.Targets),
         canActivate: [permissionGuard],
