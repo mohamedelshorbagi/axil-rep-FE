@@ -1,11 +1,28 @@
-// Mock of the backend's /decks and /files upload. Clearly fake data; file bytes are not kept.
+// Mock of the backend's /decks and /files upload. Clearly fake data; file bytes are not kept: a preview shows a placeholder.
+// The usage figures are invented, to show the report.
 'use strict';
 const { randomUUID } = require('crypto');
+
+// A one-page PDF and a 1x1 PNG, so preview and download have something real to open.
+function placeholderPdf() {
+  const text = 'BT /F1 18 Tf 40 100 Td (Mock presentation: placeholder page) Tj ET';
+  const objects = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>',
+    '<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 220]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>',
+    `<</Length ${text.length}>>stream\n${text}\nendstream`, '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'];
+  let out = '%PDF-1.4\n';
+  const at = objects.map((o, i) => { const offset = out.length; out += `${i + 1} 0 obj${o}endobj\n`; return offset; });
+  const xref = out.length;
+  out += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n` + at.map((n) => `${String(n).padStart(10, '0')} 00000 n \n`).join('');
+  return Buffer.from(`${out}trailer<</Size ${objects.length + 1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
+}
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
 module.exports = function createDecks({ HttpError, need }) {
   const now = () => new Date().toISOString();
   const decks = [{ id: 'deck-1', title: 'Mock deck: Line A', lineId: 'l1', active: true, createdAt: now() }];
   const versions = [{ id: 'ver-1', deckId: 'deck-1', versionNo: 1, kind: 'pdf', fileId: 'file-deck-1', slideCount: 12, status: 'published', publishedAt: now(), note: 'First mock version', createdAt: now() }];
+  decks.push({ id: 'deck-2', title: 'Mock deck: new product', lineId: null, active: true, createdAt: now() });
+  versions.push({ id: 'ver-2', deckId: 'deck-2', versionNo: 1, kind: 'pptx', fileId: 'file-deck-2', slideCount: 9, status: 'draft', publishedAt: null, note: null, createdAt: now() });
   const view = (d) => {
     const mine = versions.filter((v) => v.deckId === d.id);
     const max = (s) => mine.filter((v) => v.status === s).reduce((m, v) => Math.max(m, v.versionNo), 0) || null;
@@ -15,6 +32,9 @@ module.exports = function createDecks({ HttpError, need }) {
 
   return function handle(method, path, q, body, c) {
     let m;
+    const content = /^\/files\/([^/]+)\/content$/.exec(path);
+    const held = content && versions.find((v) => v.fileId === content[1]);
+    if (held) { need(c); return held.kind === 'image' ? { __raw: PNG, type: 'image/png' } : { __raw: placeholderPdf(), type: 'application/pdf' }; }
     if (path === '/files' && method === 'POST') { need(c); return { id: randomUUID(), originalName: 'mock', contentType: 'application/pdf', sizeBytes: 1 }; }
     if (path !== '/decks' && !path.startsWith('/decks/')) return undefined;
     need(c, 'decks.manage');
@@ -36,6 +56,14 @@ module.exports = function createDecks({ HttpError, need }) {
       const v = { id: randomUUID(), deckId: d.id, versionNo: versions.filter((x) => x.deckId === d.id).reduce((n, x) => Math.max(n, x.versionNo), 0) + 1,
         kind: body.kind, fileId: body.fileId, slideCount: body.slideCount ?? null, status: 'draft', publishedAt: null, note: body.note ?? null, createdAt: now() };
       versions.push(v); return v;
+    }
+    if ((m = /^\/decks\/([^/]+)\/usage$/.exec(path))) {
+      const d = deckOr404(m[1]);
+      const shown = versions.filter((v) => v.deckId === d.id && v.status === 'published');
+      const count = Math.min(shown[0]?.slideCount ?? 0, 6);
+      const seconds = [38, 22, 71, 18, 30, 12];
+      return { deckId: d.id, versionNo: Number(q.get('version')) || null,
+        slides: Array.from({ length: count }, (_, i) => ({ slideNo: i + 1, views: 6 - i % 3, totalSeconds: seconds[i] * (6 - i % 3), averageSeconds: seconds[i] })) };
     }
     if ((m = /^\/decks\/([^/]+)$/.exec(path))) {
       const d = deckOr404(m[1]);
