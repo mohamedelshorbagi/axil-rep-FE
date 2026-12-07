@@ -32,6 +32,7 @@ describe('pharmacy SMS switches', () => {
   it('shows the three switches with Save disabled until one changes, then saves them', () => {
     const { ctrl, f, el } = open();
     expect(el.querySelectorAll('p-checkbox').length).toBe(3);
+    expect(q(el, 'sms-always')).not.toBeNull();
     const save = () => q(el, 'sms-save')!.querySelector('button') as HTMLButtonElement;
     expect(save().disabled).toBe(true);
     const card = f.debugElement.children[0].componentInstance as { set(k: string, on: boolean): void };
