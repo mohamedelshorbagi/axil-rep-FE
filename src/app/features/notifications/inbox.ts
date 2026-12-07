@@ -5,15 +5,18 @@ import { Message } from 'primeng/message';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { AppNotification, NotificationsApi } from '../../core/notifications/notifications.api';
+import { PushCard } from './push-card';
 
 const STEP = 20;
 
 /** The signed-in user's own inbox, newest first. */
 @Component({
   selector: 'app-inbox',
-  imports: [DatePipe, Button, Message, TPipe],
+  imports: [DatePipe, Button, Message, PushCard, TPipe],
   template: `
     <header class="page-head"><div><h1>{{ 'notifications.title' | t }}</h1><p class="muted">{{ 'notifications.subtitle' | t }}</p></div></header>
+
+    <app-push-card />
 
     <div class="bar">
       <p-button size="small" [severity]="unreadOnly() ? 'secondary' : 'primary'" [outlined]="unreadOnly()" [label]="'notifications.all' | t" (onClick)="setUnreadOnly(false)" data-testid="tab-all" />

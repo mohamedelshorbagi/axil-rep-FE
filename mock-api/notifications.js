@@ -1,5 +1,6 @@
 // Mock routes for the notification inbox and the SMS report, in the shapes axil-rep-BE returns. Clearly fake data.
 'use strict';
+const { createECDH } = require('crypto');
 
 const ago = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 // The backend sends the SMS status as its enum number.
@@ -21,9 +22,15 @@ module.exports = function createNotifications({ HttpError, need, page }) {
   }));
   const inRange = (q) => sms.filter((m) => (!q.get('from') || m.createdAt >= q.get('from')) && (!q.get('to') || m.createdAt <= q.get('to')));
 
+  // a throwaway public key made at start-up, so no key is stored in the repository
+  const vapid = createECDH('prime256v1');
+  vapid.generateKeys();
+
   /** Returns undefined when the path is not one of these routes. */
   return function handle(method, path, q, c) {
     let m;
+    if (path === '/devices/web-push/public-key') { need(c); return { publicKey: vapid.getPublicKey().toString('base64url') }; }
+    if (path === '/devices' && (method === 'PUT' || method === 'DELETE')) { need(c); return null; }
     if (path === '/notifications' || path.startsWith('/notifications/')) {
       need(c);
       const mine = inbox(c.id);
