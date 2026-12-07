@@ -20,6 +20,7 @@ import { PharmacySmsApi, PharmacySmsSwitches, SMS_SWITCH_KEYS, switchesChanged }
         @for (k of keys; track k) {
           <label class="sw"><p-checkbox [binary]="true" [ngModel]="v[k]" (ngModelChange)="set(k, $event)" [attr.data-testid]="'sw-' + k" /> {{ 'sms.sw.' + k | t }}</label>
         }
+        <p class="muted small" data-testid="sms-always">{{ 'sms.alwaysSent' | t }}</p>
         <p-button size="small" [label]="'common.save' | t" [disabled]="!dirty() || busy()" (onClick)="save()" data-testid="sms-save" />
       }
     </section>

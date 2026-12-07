@@ -640,6 +640,7 @@
   "sms.sw.specialDiscount": "Special discount answers",
   "sms.sw.offers": "Offers",
   "sms.sw.points": "Points",
+  "sms.alwaysSent": "Password reset links are always sent, whatever these switches say.",
   "sms.saved": "SMS switches saved.",
   "plans.empty": "No plans here.",
   "plans.status.submitted": "Waiting",

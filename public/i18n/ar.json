@@ -640,6 +640,7 @@
   "sms.sw.specialDiscount": "ردود الخصم الخاص",
   "sms.sw.offers": "العروض",
   "sms.sw.points": "النقاط",
+  "sms.alwaysSent": "روابط إعادة كلمة المرور تُرسل دائمًا مهما كانت هذه الإعدادات.",
   "sms.saved": "تم حفظ إعدادات الرسائل.",
   "plans.empty": "لا توجد خطط هنا.",
   "plans.status.submitted": "بانتظار القرار",
