@@ -11,6 +11,7 @@ import { Tag } from 'primeng/tag';
 import { Textarea } from 'primeng/textarea';
 import { DeskApi, DeskOrder, DeskOrderSummary, QuantityEdit, deskActions } from '../../core/orders/desk.api';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { PrintPageService } from '../../core/print/print-page.service';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { ORDER_STATUSES, OrderLine } from '../../core/orders/orders.api';
 import { serverMessage } from '../admin/user-form';
@@ -82,6 +83,7 @@ type Mode = 'edit' | 'reject' | 'cancel' | null;
             <span class="muted">{{ o.lineCount }} {{ 'orders.items' | t }}</span>
             <span class="ltr amount">{{ money(o.net) }}</span>
             <p-button severity="secondary" [text]="true" [label]="(openId() === o.id ? 'orders.hide' : 'orders.details') | t" (onClick)="toggle(o)" data-testid="toggle" />
+            <p-button severity="secondary" [text]="true" icon="pi pi-print" [label]="'orders.print' | t" (onClick)="print(o)" data-testid="print" />
           </div>
           @if (o.placedByRep) { <p class="muted small">{{ 'orders.byRep' | t }}</p> }
 
@@ -191,6 +193,7 @@ type Mode = 'edit' | 'reject' | 'cancel' | null;
 export class OrderDesk implements OnInit {
   private readonly api = inject(DeskApi);
   private readonly i18n = inject(I18nService);
+  private readonly printer = inject(PrintPageService);
 
   protected readonly pageSize = PAGE_SIZE;
   protected readonly maxReason = MAX_REASON;
@@ -249,6 +252,8 @@ export class OrderDesk implements OnInit {
     this.detail.set(null);
     this.mode.set(null);
   }
+
+  print(o: DeskOrderSummary): void { this.printer.open(this.printer.paths.deskOrder(o.id)).subscribe(); }
 
   toggle(o: DeskOrderSummary): void {
     if (this.openId() === o.id) return this.closeDetail();
