@@ -37,7 +37,7 @@ describe('visibleMenu', () => {
 
   it('shows the shop and my orders only to a pharmacy account and only while the orders module is on', () => {
     const shop = (role: boolean, mod = true) => visibleMenu(MENU, () => false, () => mod, (r) => role && r === 'pharmacy').map((i) => i.route).filter((r) => r !== '/notifications');
-    expect(shop(true)).toEqual(['/dashboard', '/shop', '/my-orders', '/my-returns']);
+    expect(shop(true)).toEqual(['/dashboard', '/shop', '/my-orders', '/my-returns', '/my-points']);
     expect(shop(false)).toEqual(['/dashboard']);
     expect(shop(true, false)).toEqual(['/dashboard']);
     expect(routes(['catalog.manage', 'users.manage'])).not.toContain('/shop');
@@ -50,6 +50,6 @@ describe('visibleMenu', () => {
   });
 
   it('shows everything to a user with every permission', () => {
-    expect(routes(['users.manage', 'roles.manage', 'modules.manage', 'audit.view', 'pricing.manage', 'master_data.manage', 'catalog.manage', 'registrations.review', 'orders.desk', 'orders.special_discount.decide', 'inventory.view', 'fulfilment.manage', 'doctors.manage', 'plans.review', 'sms.view', 'sales_areas.manage', 'check_ins.view', 'master_data.review', 'forecast.view', 'employee_sales.manage', 'reports.view']).length).toBe(MENU.length - 4);
+    expect(routes(['users.manage', 'roles.manage', 'modules.manage', 'audit.view', 'pricing.manage', 'master_data.manage', 'catalog.manage', 'registrations.review', 'orders.desk', 'orders.special_discount.decide', 'inventory.view', 'fulfilment.manage', 'doctors.manage', 'plans.review', 'sms.view', 'sales_areas.manage', 'check_ins.view', 'master_data.review', 'forecast.view', 'employee_sales.manage', 'reports.view', 'offers.manage']).length).toBe(MENU.length - 5);
   });
 });

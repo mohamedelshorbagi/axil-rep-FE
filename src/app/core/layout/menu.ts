@@ -28,6 +28,8 @@ export const MENU: readonly MenuItem[] = [
   { labelKey: 'menu.orders', route: '/my-orders', icon: 'history', group: 'pharmacy', role: 'pharmacy', module: 'orders' },
   { labelKey: 'menu.myReturns', route: '/my-returns', icon: 'repeat', group: 'pharmacy', role: 'pharmacy', module: 'orders' },
   { labelKey: 'menu.returnsDesk', route: '/desk/returns', icon: 'repeat', group: 'desk', permission: 'orders.desk', module: 'orders' },
+  { labelKey: 'menu.myPoints', route: '/my-points', icon: 'tag', group: 'pharmacy', role: 'pharmacy', module: 'offers' },
+  { labelKey: 'menu.offers', route: '/offers', icon: 'percent', group: 'desk', permission: 'offers.manage', module: 'offers' },
   { labelKey: 'menu.desk', route: '/desk', icon: 'clipboard', group: 'desk', permission: 'orders.desk', module: 'orders' },
   { labelKey: 'menu.specialDiscounts', route: '/special-discounts', icon: 'percent', group: 'desk', permission: 'orders.special_discount.decide', module: 'orders' },
   { labelKey: 'menu.salesAreas', route: '/sales-areas', icon: 'layers', group: 'desk', permission: 'sales_areas.manage' },
