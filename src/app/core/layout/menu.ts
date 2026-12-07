@@ -5,7 +5,7 @@ import type { IconName } from '../../shared/icon';
  * items without a permission are shown to every signed-in user. Feature tasks add their own items here
  * together with the matching route, so each persona only ever sees its own menu.
  */
-export type MenuGroup = 'overview' | 'rep' | 'pharmacy' | 'desk' | 'field' | 'warehouse' | 'catalog' | 'admin';
+export type MenuGroup = 'overview' | 'rep' | 'me' | 'more' | 'pharmacy' | 'desk' | 'field' | 'warehouse' | 'catalog' | 'admin';
 
 export interface MenuItem {
   labelKey: string;
@@ -24,14 +24,20 @@ export interface MenuItem {
 }
 
 export const MENU: readonly MenuItem[] = [
-  { labelKey: 'menu.dashboard', route: '/dashboard', icon: 'dashboard', group: 'overview' },
-  { labelKey: 'menu.notifications', route: '/notifications', icon: 'bell', group: 'overview' },
+  // a medical rep's home is "My day": they get no dashboard, and their own headings
+  { labelKey: 'menu.dashboard', route: '/dashboard', icon: 'dashboard', group: 'overview', notRole: 'medical_rep' },
+  { labelKey: 'menu.notifications', route: '/notifications', icon: 'bell', group: 'overview', notRole: 'medical_rep' },
   { labelKey: 'menu.today', route: '/rep/today', icon: 'clipboard', group: 'rep', permission: 'field.rep', module: 'visits' },
   { labelKey: 'menu.myPlan', route: '/rep/plan', icon: 'history', group: 'rep', permission: 'plans.edit', module: 'weekly_plans' },
   { labelKey: 'menu.myDoctors', route: '/rep/doctors', icon: 'users', group: 'rep', permission: 'field.rep', module: 'doctors' },
-  { labelKey: 'menu.mySamples', route: '/rep/samples', icon: 'box', group: 'rep', permission: 'field.rep', module: 'visits' },
-  { labelKey: 'menu.myExpenses', route: '/rep/expenses', icon: 'receipt', group: 'rep', permission: 'expenses.submit', module: 'targets' },
-  { labelKey: 'menu.products', route: '/rep/products', icon: 'pill', group: 'rep', permission: 'field.rep', module: 'catalog' },
+  { labelKey: 'menu.myVisits', route: '/rep/visits', icon: 'check', group: 'rep', permission: 'field.rep', module: 'visits' },
+  { labelKey: 'menu.myMarketing', route: '/marketing', icon: 'tag', group: 'rep', role: 'medical_rep', permission: 'marketing.request', module: 'marketing' },
+  { labelKey: 'menu.mySamples', route: '/rep/samples', icon: 'box', group: 'me', permission: 'field.rep', module: 'visits' },
+  { labelKey: 'menu.myExpenses', route: '/rep/expenses', icon: 'receipt', group: 'me', permission: 'expenses.submit', module: 'targets' },
+  { labelKey: 'menu.notifications', route: '/notifications', icon: 'bell', group: 'me', role: 'medical_rep' },
+  { labelKey: 'menu.products', route: '/rep/products', icon: 'pill', group: 'more', permission: 'field.rep', module: 'catalog' },
+  { labelKey: 'menu.pharmacyStock', route: '/pharmacy-stock', icon: 'grid', group: 'more', role: 'medical_rep', permission: 'pharmacy_stock.record', module: 'visits' },
+  { labelKey: 'menu.targets', route: '/targets', icon: 'dashboard', group: 'more', role: 'medical_rep', permission: 'targets.view', module: 'targets' },
   { labelKey: 'menu.shop', route: '/shop', icon: 'cart', group: 'pharmacy', role: 'pharmacy', module: 'orders' },
   { labelKey: 'menu.orders', route: '/my-orders', icon: 'history', group: 'pharmacy', role: 'pharmacy', module: 'orders' },
   { labelKey: 'menu.myReturns', route: '/my-returns', icon: 'repeat', group: 'pharmacy', role: 'pharmacy', module: 'orders' },
@@ -42,17 +48,17 @@ export const MENU: readonly MenuItem[] = [
   { labelKey: 'menu.specialDiscounts', route: '/special-discounts', icon: 'percent', group: 'desk', permission: 'orders.special_discount.decide', module: 'orders' },
   { labelKey: 'menu.salesAreas', route: '/sales-areas', icon: 'layers', group: 'desk', permission: 'sales_areas.manage' },
   { labelKey: 'menu.checkIns', route: '/check-ins', icon: 'truck', group: 'field', permission: 'deliveries.view' },
-  { labelKey: 'menu.visits', route: '/visits', icon: 'history', group: 'field', anyPermission: ['field.manage', 'field.rep'], module: 'visits' },
+  { labelKey: 'menu.visits', route: '/visits', icon: 'history', group: 'field', anyPermission: ['field.manage', 'field.rep'], module: 'visits', notRole: 'medical_rep' },
   { labelKey: 'menu.doctors', route: '/doctors', icon: 'users', group: 'field', anyPermission: ['doctors.view', 'doctors.manage'], module: 'doctors', notRole: 'medical_rep' },
   { labelKey: 'menu.territories', route: '/doctors/territories', icon: 'grid', group: 'field', permission: 'doctors.manage', module: 'doctors' },
   { labelKey: 'menu.suggestions', route: '/master-data/suggestions', icon: 'tag', group: 'field', permission: 'master_data.review', module: 'doctors' },
   { labelKey: 'menu.forecast', route: '/forecast', icon: 'grid', group: 'field', anyPermission: ['forecast.view', 'forecast.manage'], module: 'targets' },
   { labelKey: 'menu.employeeSales', route: '/employee-sales', icon: 'receipt', group: 'field', permission: 'employee_sales.manage', module: 'targets' },
   { labelKey: 'menu.reports', route: '/reports', icon: 'dashboard', group: 'overview', permission: 'reports.view', module: 'reports' },
-  { labelKey: 'menu.pharmacyStock', route: '/pharmacy-stock', icon: 'grid', group: 'field', anyPermission: ['pharmacy_stock.record', 'pharmacy_stock.view'], module: 'visits' },
-  { labelKey: 'menu.marketing', route: '/marketing', icon: 'receipt', group: 'field', anyPermission: ['marketing.request', 'marketing.manage'], module: 'marketing' },
+  { labelKey: 'menu.pharmacyStock', route: '/pharmacy-stock', icon: 'grid', group: 'field', anyPermission: ['pharmacy_stock.record', 'pharmacy_stock.view'], module: 'visits', notRole: 'medical_rep' },
+  { labelKey: 'menu.marketing', route: '/marketing', icon: 'receipt', group: 'field', anyPermission: ['marketing.request', 'marketing.manage'], module: 'marketing', notRole: 'medical_rep' },
   { labelKey: 'menu.roi', route: '/roi', icon: 'grid', group: 'field', permission: 'marketing.manage', module: 'marketing' },
-  { labelKey: 'menu.targets', route: '/targets', icon: 'grid', group: 'field', anyPermission: ['targets.view', 'targets.manage'], module: 'targets' },
+  { labelKey: 'menu.targets', route: '/targets', icon: 'grid', group: 'field', anyPermission: ['targets.view', 'targets.manage'], module: 'targets', notRole: 'medical_rep' },
   { labelKey: 'menu.expenses', route: '/expenses', icon: 'receipt', group: 'field', permission: 'expenses.approve', module: 'targets' },
   { labelKey: 'menu.plans', route: '/plans', icon: 'clipboard', group: 'field', permission: 'plans.review', module: 'weekly_plans' },
   { labelKey: 'menu.fulfilment', route: '/warehouse/orders', icon: 'truck', group: 'warehouse', permission: 'fulfilment.manage', module: 'warehouse' },

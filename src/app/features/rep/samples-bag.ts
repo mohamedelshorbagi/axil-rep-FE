@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
@@ -12,41 +12,59 @@ import { RepApi, SampleBalance, SampleMovement, serverMessage } from '../../core
   selector: 'app-rep-samples',
   imports: [DatePipe, FormsModule, Button, Message, TPipe],
   template: `
-    <header class="page-head"><div><h1>{{ 'rep.samples.title' | t }}</h1><p class="muted">{{ 'rep.samples.subtitle' | t }}</p></div></header>
+    <header class="page-head"><div>
+      <h1 data-testid="total">{{ total() }} {{ 'rep.samples.left' | t }}</h1><p class="muted">{{ 'rep.samples.subtitle' | t }}</p>
+    </div></header>
     @if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
-    <section class="rp-panel">
-      @for (b of bag(); track b.productId) {
-        <div class="rp-line" data-testid="balance">
-          <strong>{{ name(b) }}</strong><bdi class="muted" dir="ltr">{{ b.code }}</bdi><span class="rp-end"></span>
-          <bdi dir="ltr" data-testid="units">{{ b.units }}</bdi>
-        </div>
-      } @empty { <p class="muted" data-testid="empty">{{ 'rep.samples.empty' | t }}</p> }
-    </section>
+    <div class="rp-cols">
+      <div>
+        <section class="rp-card">
+          <header><h2>{{ 'rep.samples.bag' | t }}</h2></header>
+          @if (bag().length > 0) {
+            <div class="rp-scroll">
+              <table class="rp-table">
+                <thead><tr><th>{{ 'rep.col.product' | t }}</th><th>{{ 'rep.col.code' | t }}</th><th class="num">{{ 'rep.col.left' | t }}</th></tr></thead>
+                <tbody>
+                  @for (b of bag(); track b.productId) {
+                    <tr data-testid="balance">
+                      <td><strong>{{ name(b) }}</strong></td><td><bdi dir="ltr">{{ b.code }}</bdi></td>
+                      <td class="num"><bdi dir="ltr" data-testid="units">{{ b.units }}</bdi></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else { <p class="muted" data-testid="empty">{{ 'rep.samples.empty' | t }}</p> }
+        </section>
 
-    @if (bag().length > 0) {
-      <section class="rp-panel">
-        <h2>{{ 'rep.samples.return' | t }}</h2>
-        <div class="rp-row">
-          <select [(ngModel)]="productId" data-testid="return-product">
-            <option value="">—</option>
-            @for (b of bag(); track b.productId) { <option [value]="b.productId">{{ name(b) }}</option> }
-          </select>
-          <input type="number" min="1" step="1" dir="ltr" [(ngModel)]="units" [attr.aria-label]="'rep.samples.units' | t" data-testid="return-units" />
-          <input [(ngModel)]="note" maxlength="500" [placeholder]="'rep.samples.note' | t" />
-          <p-button size="small" [label]="'rep.samples.return' | t" [disabled]="busy() || !valid()" (onClick)="giveBack()" data-testid="return" />
-        </div>
-      </section>
-    }
+        @if (bag().length > 0) {
+          <section class="rp-card">
+            <header><h2>{{ 'rep.samples.return' | t }}</h2></header>
+            <p class="rp-row">
+              <select [(ngModel)]="productId" data-testid="return-product">
+                <option value="">—</option>
+                @for (b of bag(); track b.productId) { <option [value]="b.productId">{{ name(b) }}</option> }
+              </select>
+              <input type="number" min="1" step="1" dir="ltr" [(ngModel)]="units" [attr.aria-label]="'rep.samples.units' | t" data-testid="return-units" />
+              <input [(ngModel)]="note" maxlength="500" [placeholder]="'rep.samples.note' | t" />
+              <p-button size="small" [label]="'rep.samples.return' | t" [disabled]="busy() || !valid()" (onClick)="giveBack()" data-testid="return" />
+            </p>
+          </section>
+        }
+      </div>
 
-    <section class="rp-panel">
-      <h2>{{ 'rep.samples.movements' | t }}</h2>
-      @for (m of movements(); track m.id) {
-        <div class="rp-line" data-testid="movement">
-          <bdi dir="ltr">{{ m.createdAt | date: 'short' }}</bdi><span>{{ 'rep.movement.' + m.type | t }}</span><bdi dir="ltr">{{ m.productCode }}</bdi>
-          <span class="rp-end"></span><bdi dir="ltr">{{ m.units > 0 ? '+' + m.units : m.units }}</bdi>
-        </div>
-      } @empty { <p class="muted">{{ 'rep.samples.noMovements' | t }}</p> }
-    </section>
+      <div>
+        <section class="rp-card">
+          <header><h2>{{ 'rep.samples.movements' | t }}</h2></header>
+          @for (m of movements(); track m.id) {
+            <div class="rp-item" data-testid="movement">
+              <span><strong>{{ 'rep.movement.' + m.type | t }}</strong><small><bdi dir="ltr">{{ m.productCode }} · {{ m.createdAt | date: 'short' }}</bdi></small></span>
+              <bdi dir="ltr">{{ m.units > 0 ? '+' + m.units : m.units }}</bdi>
+            </div>
+          } @empty { <p class="muted">{{ 'rep.samples.noMovements' | t }}</p> }
+        </section>
+      </div>
+    </div>
   `,
 })
 export class RepSamples implements OnInit {
@@ -56,6 +74,7 @@ export class RepSamples implements OnInit {
   protected readonly movements = signal<SampleMovement[]>([]);
   protected readonly busy = signal(false);
   protected readonly notice = signal<{ severity: 'success' | 'error'; text: string } | null>(null);
+  protected readonly total = computed(() => this.bag().reduce((n, b) => n + b.units, 0));
   protected productId = '';
   protected units: number | null = null;
   protected note = '';
