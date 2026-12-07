@@ -5,7 +5,7 @@ import type { IconName } from '../../shared/icon';
  * items without a permission are shown to every signed-in user. Feature tasks add their own items here
  * together with the matching route, so each persona only ever sees its own menu.
  */
-export type MenuGroup = 'overview' | 'pharmacy' | 'desk' | 'field' | 'warehouse' | 'catalog' | 'admin';
+export type MenuGroup = 'overview' | 'rep' | 'pharmacy' | 'desk' | 'field' | 'warehouse' | 'catalog' | 'admin';
 
 export interface MenuItem {
   labelKey: string;
@@ -19,11 +19,19 @@ export interface MenuItem {
   module?: string;
   /** Shown only to accounts with this role (the pharmacy web has no permissions: a pharmacy account is recognised by its role). */
   role?: string;
+  /** Hidden from accounts with this role, which has a screen of its own for the same thing. */
+  notRole?: string;
 }
 
 export const MENU: readonly MenuItem[] = [
   { labelKey: 'menu.dashboard', route: '/dashboard', icon: 'dashboard', group: 'overview' },
   { labelKey: 'menu.notifications', route: '/notifications', icon: 'bell', group: 'overview' },
+  { labelKey: 'menu.today', route: '/rep/today', icon: 'clipboard', group: 'rep', permission: 'field.rep', module: 'visits' },
+  { labelKey: 'menu.myPlan', route: '/rep/plan', icon: 'history', group: 'rep', permission: 'plans.edit', module: 'weekly_plans' },
+  { labelKey: 'menu.myDoctors', route: '/rep/doctors', icon: 'users', group: 'rep', permission: 'field.rep', module: 'doctors' },
+  { labelKey: 'menu.mySamples', route: '/rep/samples', icon: 'box', group: 'rep', permission: 'field.rep', module: 'visits' },
+  { labelKey: 'menu.myExpenses', route: '/rep/expenses', icon: 'receipt', group: 'rep', permission: 'expenses.submit', module: 'targets' },
+  { labelKey: 'menu.products', route: '/rep/products', icon: 'pill', group: 'rep', permission: 'field.rep', module: 'catalog' },
   { labelKey: 'menu.shop', route: '/shop', icon: 'cart', group: 'pharmacy', role: 'pharmacy', module: 'orders' },
   { labelKey: 'menu.orders', route: '/my-orders', icon: 'history', group: 'pharmacy', role: 'pharmacy', module: 'orders' },
   { labelKey: 'menu.myReturns', route: '/my-returns', icon: 'repeat', group: 'pharmacy', role: 'pharmacy', module: 'orders' },
@@ -35,7 +43,7 @@ export const MENU: readonly MenuItem[] = [
   { labelKey: 'menu.salesAreas', route: '/sales-areas', icon: 'layers', group: 'desk', permission: 'sales_areas.manage' },
   { labelKey: 'menu.checkIns', route: '/check-ins', icon: 'truck', group: 'field', permission: 'deliveries.view' },
   { labelKey: 'menu.visits', route: '/visits', icon: 'history', group: 'field', anyPermission: ['field.manage', 'field.rep'], module: 'visits' },
-  { labelKey: 'menu.doctors', route: '/doctors', icon: 'users', group: 'field', anyPermission: ['doctors.view', 'doctors.manage'], module: 'doctors' },
+  { labelKey: 'menu.doctors', route: '/doctors', icon: 'users', group: 'field', anyPermission: ['doctors.view', 'doctors.manage'], module: 'doctors', notRole: 'medical_rep' },
   { labelKey: 'menu.territories', route: '/doctors/territories', icon: 'grid', group: 'field', permission: 'doctors.manage', module: 'doctors' },
   { labelKey: 'menu.suggestions', route: '/master-data/suggestions', icon: 'tag', group: 'field', permission: 'master_data.review', module: 'doctors' },
   { labelKey: 'menu.forecast', route: '/forecast', icon: 'grid', group: 'field', anyPermission: ['forecast.view', 'forecast.manage'], module: 'targets' },
@@ -72,6 +80,7 @@ export function visibleMenu(
     (i) =>
       (!i.module || moduleEnabled(i.module)) &&
       (!i.role || hasRole(i.role)) &&
+      (!i.notRole || !hasRole(i.notRole)) &&
       (i.permission ? has(i.permission) : i.anyPermission ? i.anyPermission.some(has) : true),
   );
 }

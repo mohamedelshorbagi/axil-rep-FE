@@ -233,6 +233,61 @@ export const routes: Routes = [
         canActivate: [permissionGuard],
         data: { anyPermission: ['field.manage', 'field.rep'] },
       },
+      // the medical rep's own screens
+      {
+        path: 'rep/today',
+        loadComponent: () => import('./features/rep/today').then((m) => m.RepToday),
+        canActivate: [permissionGuard],
+        data: { permission: 'field.rep' },
+      },
+      {
+        path: 'rep/check-in',
+        loadComponent: () => import('./features/rep/check-in').then((m) => m.RepCheckIn),
+        canActivate: [permissionGuard],
+        data: { permission: 'field.rep' },
+      },
+      {
+        path: 'rep/visits/:id',
+        loadComponent: () => import('./features/rep/visit').then((m) => m.RepVisitScreen),
+        canActivate: [permissionGuard],
+        data: { permission: 'field.rep' },
+      },
+      {
+        path: 'rep/plan',
+        loadComponent: () => import('./features/rep/my-plan').then((m) => m.RepPlan),
+        canActivate: [permissionGuard],
+        data: { permission: 'plans.edit' },
+      },
+      {
+        path: 'rep/doctors',
+        loadComponent: () => import('./features/rep/my-doctors').then((m) => m.RepDoctors),
+        canActivate: [permissionGuard],
+        data: { permission: 'field.rep' },
+      },
+      {
+        path: 'rep/doctors/:id',
+        loadComponent: () => import('./features/rep/doctor-profile').then((m) => m.RepDoctorProfile),
+        canActivate: [permissionGuard],
+        data: { permission: 'field.rep' },
+      },
+      {
+        path: 'rep/samples',
+        loadComponent: () => import('./features/rep/samples-bag').then((m) => m.RepSamples),
+        canActivate: [permissionGuard],
+        data: { permission: 'field.rep' },
+      },
+      {
+        path: 'rep/expenses',
+        loadComponent: () => import('./features/rep/my-expenses').then((m) => m.RepExpenses),
+        canActivate: [permissionGuard],
+        data: { permission: 'expenses.submit' },
+      },
+      {
+        path: 'rep/products',
+        loadComponent: () => import('./features/rep/rep-products').then((m) => m.RepProducts),
+        canActivate: [permissionGuard],
+        data: { permission: 'field.rep' },
+      },
       { path: 'decks', redirectTo: 'presentations' },
       {
         path: 'presentations',

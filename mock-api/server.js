@@ -12,6 +12,7 @@ const createCheckIns = require('./check-ins');
 const createPharmacyStock = require('./pharmacy-stock');
 const createVisits = require('./visits');
 const createDecks = require('./decks');
+const createRep = require('./rep');
 
 const PORT = Number(process.env.MOCK_PORT || 5131);
 const PASSWORD = 'Mock#123';
@@ -23,7 +24,7 @@ const now = () => new Date().toISOString();
 const ago = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 
 // ---------- seed data ----------
-const MODULES = ['orders', 'warehouse', 'catalog', 'doctors', 'weekly_plans', 'visits', 'decks'].map((code, i) => ({ code, nameEn: code[0].toUpperCase() + code.slice(1), nameAr: code, enabled: true, sortOrder: i }));
+const MODULES = ['orders', 'warehouse', 'catalog', 'doctors', 'weekly_plans', 'visits', 'decks', 'marketing', 'targets'].map((code, i) => ({ code, nameEn: code[0].toUpperCase() + code.slice(1), nameAr: code, enabled: true, sortOrder: i }));
 const ALL_PERMS = ['orders.desk', 'orders.special_discount.decide', 'inventory.view', 'inventory.manage', 'catalog.manage', 'catalog.availability',
   'registrations.review', 'users.manage', 'roles.manage', 'modules.manage', 'pricing.manage', 'master_data.manage', 'audit.view',
   'fulfilment.manage', 'doctors.view', 'doctors.manage', 'plans.review', 'sms.view', 'sms.resend', 'sales_areas.manage', 'deliveries.view', 'pharmacy_stock.view', 'pharmacy_stock.record', 'field.manage', 'decks.manage'];
@@ -33,7 +34,7 @@ const USERS = {
   'sales.manager@mock.test': { id: 'u-sm1', name: 'Mock Sales Manager', roles: ['sales_manager'], perms: ['orders.special_discount.decide', 'orders.desk'] },
   'keeper@mock.test': { id: 'u-wk1', name: 'Mock Keeper', roles: ['warehouse'], perms: ['inventory.view', 'inventory.manage', 'fulfilment.manage'] },
   'district.manager@mock.test': { id: 'u-dm1', name: 'Mock District Manager', roles: ['district_manager'], perms: ['doctors.view', 'doctors.manage', 'plans.review'] },
-  'med.rep@mock.test': { id: 'u-mr1', name: 'Mock Medical Rep 1', roles: ['medical_rep'], perms: ['field.rep'] },
+  'med.rep@mock.test': { id: 'u-mr1', name: 'Mock Medical Rep 1', roles: ['medical_rep'], perms: ['field.rep', 'doctors.view', 'plans.edit', 'marketing.request', 'expenses.submit', 'targets.view', 'pharmacy_stock.record'] },
   'admin@mock.test': { id: 'u-ad1', name: 'Mock Admin', roles: ['admin'], perms: ALL_PERMS },
 };
 const PHARMACIES = { 'u-ph1': 'Mock Pharmacy One', 'u-ph2': 'Mock Pharmacy Two', 'u-ph3': 'Mock Pharmacy Three' };
@@ -166,7 +167,8 @@ const features = [
   createCheckIns({ HttpError, need, page }),
   createPharmacyStock({ HttpError, need, products }),
   createDecks({ HttpError, need }), // before visits: it serves the content of presentation files
-  createVisits({ HttpError, need, page }),
+  createVisits({ HttpError, need, page, products }),
+  createRep({ HttpError, need, page }),
   field,
   admin,
 ];
@@ -362,7 +364,7 @@ http.createServer((req, res) => {
       } catch (e) {
         const status = e.status || 500;
         console.log(`${req.method} ${path} -> ${status} ${e.message}`);
-        send(status, { title: e.message, status });
+        send(status, { title: e.message, error: e.message, status });
       }
     }, 120);
   });
