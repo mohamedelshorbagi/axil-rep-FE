@@ -9,6 +9,7 @@ import { Paginator, PaginatorState } from 'primeng/paginator';
 import { Tag } from 'primeng/tag';
 import { Textarea } from 'primeng/textarea';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { PrintPageService } from '../../core/print/print-page.service';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { CartService } from '../../core/orders/cart.service';
 import { SpecialDiscountCard } from './special-discount-card';
@@ -61,6 +62,8 @@ export function validateReason(reason: string): string | null {
       </p-message>
     }
 
+    @if (printFailed()) { <p-message severity="error" data-testid="print-error">{{ 'orders.err.print' | t }}</p-message> }
+
     <div class="filters">
       <div class="fchips" role="group" [attr.aria-label]="'orders.all' | t" data-testid="status-filter">
         <button type="button" [attr.aria-pressed]="!status" (click)="status = null; reload()">{{ 'orders.all' | t }}</button>
@@ -92,6 +95,7 @@ export function validateReason(reason: string): string | null {
               (onClick)="toggle(o)"
               data-testid="toggle"
             />
+            <p-button severity="secondary" [text]="true" icon="pi pi-print" [label]="'orders.print' | t" (onClick)="print(o)" data-testid="print" />
           </div>
           @if (o.parentOrderId) { <p class="muted small">{{ preorderOf(o) }}</p> }
           @if (o.placedByRep) { <p class="muted small">{{ 'orders.byRep' | t }}</p> }
@@ -188,6 +192,7 @@ export function validateReason(reason: string): string | null {
 export class MyOrders implements OnInit {
   private readonly api = inject(OrdersApi);
   private readonly i18n = inject(I18nService);
+  private readonly printer = inject(PrintPageService);
   private readonly cart = inject(CartService);
   private readonly router = inject(Router);
 
@@ -223,6 +228,9 @@ export class MyOrders implements OnInit {
   protected severity = statusSeverity;
   protected money = (v: number) => v.toFixed(2);
   protected cancellable = (o: OrderSummary): boolean => canCancel(o.status);
+
+  protected readonly printFailed = signal(false);
+  protected print(o: OrderSummary): void { this.printFailed.set(false); this.printer.open(this.printer.paths.order(o.id)).subscribe({ error: () => this.printFailed.set(true) }); }
 
   protected preorderOf(o: OrderSummary): string {
     const parent = this.items().find((i) => i.id === o.parentOrderId);

@@ -364,6 +364,8 @@
   "orders.againEmpty": "None of these products can be ordered now.",
   "orders.goShop": "Go to the shop",
   "orders.err.conflict": "This order can no longer be cancelled. Its status has changed.",
+  "orders.print": "Print",
+  "orders.err.print": "Could not open the print page. Please try again.",
   "orders.err.failed": "Something went wrong. Please try again.",
   "orders.err.reasonLong": "The reason is limited to 500 characters.",
   "order.status.preorder": "Pre-order",

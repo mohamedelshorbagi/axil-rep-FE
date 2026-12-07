@@ -70,6 +70,7 @@ None.
 | AXILR-93 | Offers management and pharmacy web points/offers view | S9.2 | Backlog |
 | AXILR-95 | Notification inbox, badges and SMS report screen | S10.1 | Done (PR #19, merge 951c0ca; checked against the mock only) |
 | AXILR-98 | Reports screens with export and SMS report | S10.2 | Backlog |
+| AXILR-157 | Print buttons (order, order desk, picking slip) | G14 | Done in code: a Print button on My orders and the order desk, and the warehouse Print button now opens the server's A4 picking slip in the user's language (falls back to the old on-screen receipt if the page cannot be fetched). The page is fetched with the sign-in token and opened from a temporary address. Report print buttons wait for the reports screens (AXILR-98). Needs BE PR #40 in the deployed API. Checks run: ng test 224 passed; ng build OK. Not run in a browser. |
 
 ## Next recommended tasks
 Foundation first, after the scaffold/stack approval and `dev` exist: the tasks of story S1.1 for this repo (AXILR-43 Web shell: login, role-based navigation and route guards), then the rest in story order. Respect dependencies: a DB schema task precedes its BE task, which precedes its client tasks.

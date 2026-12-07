@@ -364,6 +364,8 @@
   "orders.againEmpty": "لا يمكن طلب أي من هذه المنتجات الآن.",
   "orders.goShop": "اذهب إلى المتجر",
   "orders.err.conflict": "لم يعد ممكنًا إلغاء هذا الطلب لأن حالته تغيرت.",
+  "orders.print": "طباعة",
+  "orders.err.print": "تعذّر فتح صفحة الطباعة. حاول مرة أخرى.",
   "orders.err.failed": "حدث خطأ. يرجى المحاولة مرة أخرى.",
   "orders.err.reasonLong": "السبب محدود بـ 500 حرف.",
   "order.status.preorder": "طلب مسبق",

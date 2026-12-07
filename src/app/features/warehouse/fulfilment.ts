@@ -10,6 +10,7 @@ import { Paginator, PaginatorState } from 'primeng/paginator';
 import { Tag } from 'primeng/tag';
 import { Textarea } from 'primeng/textarea';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { PrintPageService } from '../../core/print/print-page.service';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { DeskOrderSummary } from '../../core/orders/desk.api';
 import {
@@ -102,7 +103,7 @@ function apiMessage(e: unknown): string | null {
               @if (p.order.status === 'ontheway' || p.order.status === 'delivered') {
                 <p class="muted" data-testid="dispatched">{{ 'fulfil.dispatchedTo' | t }} {{ repName(p.deliveryRepId) }}</p>
               }
-              <p-button severity="secondary" [outlined]="true" icon="pi pi-print" [label]="'fulfil.print' | t" (onClick)="print()" data-testid="print" />
+              <p-button severity="secondary" [outlined]="true" icon="pi pi-print" [label]="'fulfil.print' | t" (onClick)="print(p)" data-testid="print" />
 
               <article class="receipt" data-testid="receipt">
                 <h2>{{ 'fulfil.receipt' | t }} #{{ p.order.orderNo }}</h2>
@@ -147,6 +148,7 @@ function apiMessage(e: unknown): string | null {
 export class Fulfilment implements OnInit {
   private readonly api = inject(FulfilmentApi);
   private readonly i18n = inject(I18nService);
+  private readonly printer = inject(PrintPageService);
 
   protected readonly statuses = WAREHOUSE_STATUSES;
   protected readonly pageSize = PAGE_SIZE;
@@ -260,8 +262,13 @@ export class Fulfilment implements OnInit {
     if (e instanceof HttpErrorResponse && e.status === 409) { this.close(); this.load(); }
   }
 
-  print(): void {
-    document.body.classList.add('printing-receipt');
-    try { window.print(); } finally { document.body.classList.remove('printing-receipt'); }
+  /** The server's picking slip (A4, in the user's language); the on-screen receipt prints as a fallback when it cannot be fetched. */
+  print(p: PickPlan): void {
+    this.printer.open(this.printer.paths.pickingSlip(p.order.id)).subscribe({
+      error: () => {
+        document.body.classList.add('printing-receipt');
+        try { window.print(); } finally { document.body.classList.remove('printing-receipt'); }
+      },
+    });
   }
 }
