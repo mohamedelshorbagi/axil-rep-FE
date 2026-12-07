@@ -167,6 +167,12 @@ export const routes: Routes = [
         data: { role: 'pharmacy' },
       },
       {
+        path: 'pharmacy-stock',
+        loadComponent: () => import('./features/pharmacy-stock/pharmacy-stock').then((m) => m.PharmacyStock),
+        canActivate: [permissionGuard],
+        data: { anyPermission: ['pharmacy_stock.record', 'pharmacy_stock.view'] },
+      },
+      {
         path: 'marketing',
         loadComponent: () => import('./features/marketing/marketing-requests').then((m) => m.MarketingRequests),
         canActivate: [permissionGuard],
