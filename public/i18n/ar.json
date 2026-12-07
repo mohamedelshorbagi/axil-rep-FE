@@ -613,6 +613,8 @@
   "plans.outside": "خارج المواعيد المعتادة",
   "plans.sentAt": "أُرسلت",
   "plans.review": "مراجعة",
+  "plans.calendar": "تقويم ثلاثة أسابيع",
+  "plans.noPlan": "لا توجد خطة",
   "plans.empty": "لا توجد خطط هنا.",
   "plans.status.submitted": "بانتظار القرار",
   "plans.status.approved": "معتمدة",
