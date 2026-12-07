@@ -1089,5 +1089,12 @@
   "decks.err.type": "This file type is not accepted.",
   "decks.err.slides": "Slides must be a whole number from 1 to 2000.",
   "decks.err.conflict": "That changed in the meantime. The list was reloaded.",
-  "decks.err.rejected": "The server rejected it. Check the file type and size."
+  "decks.err.rejected": "The server rejected it. Check the file type and size.",
+  "push.title": "Browser notifications",
+  "push.off": "Off in this browser.",
+  "push.on": "On in this browser. Signing out turns them off.",
+  "push.blocked": "Blocked by the browser. Allow notifications for this site in the browser settings.",
+  "push.enable": "Turn on",
+  "push.disable": "Turn off",
+  "push.err": "Browser notifications could not be changed."
 }

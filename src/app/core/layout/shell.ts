@@ -9,6 +9,7 @@ import { AppConfigService } from '../config/app-config.service';
 import { I18nService } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
 import { NotificationsApi } from '../notifications/notifications.api';
+import { WebPush } from '../notifications/web-push.service';
 import { MENU, MenuGroup, MenuItem, visibleMenu } from './menu';
 
 @Component({
@@ -66,6 +67,7 @@ import { MENU, MenuGroup, MenuItem, visibleMenu } from './menu';
 })
 export class Shell {
   protected readonly auth = inject(AuthService);
+  private readonly push = inject(WebPush);
   protected readonly i18n = inject(I18nService);
   private readonly appConfig = inject(AppConfigService);
   protected readonly config = this.appConfig.value;
@@ -94,6 +96,12 @@ export class Shell {
   );
 
   protected logout(): void {
-    this.auth.logout().subscribe(() => void this.router.navigate(['/login']));
+    const leave = () => void this.auth.logout().subscribe(() => void this.router.navigate(['/login']));
+    if (!this.push.supported) {
+      leave();
+      return;
+    }
+    // a shared browser must not keep receiving this user's messages; never hold the sign-out for more than a moment
+    void Promise.race([this.push.disable().catch(() => undefined), new Promise((done) => setTimeout(done, 3000))]).then(leave);
   }
 }
