@@ -47,7 +47,7 @@ describe('Offers screen', () => {
     const { ctrl, f } = setup(Offers);
     f.detectChanges();
     ctrl.expectOne((r) => r.url.endsWith('/desk/offers')).flush([offer(), offer({ id: 'o2', status: 'sent', titleEn: 'Sent one' })]);
-    ctrl.expectOne((r) => r.url.endsWith('/sales-areas')).flush([]);
+    ctrl.expectOne((r) => r.url.endsWith('/public/registrations/areas')).flush([]);
     f.detectChanges();
     return { ctrl, f, el: f.nativeElement as HTMLElement, cmp: f.componentInstance as unknown as { startNew(): void; save(): void; showPreview(o: Offer): void; send(o: Offer): void; form(): OfferDraft | null } };
   }
