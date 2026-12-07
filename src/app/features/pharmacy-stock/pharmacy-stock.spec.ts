@@ -60,6 +60,14 @@ describe('Pharmacy stock screen', () => {
     expect(q(el, 'record')).toBeNull();
   });
 
+  it('says why the pharmacy search failed instead of showing an empty list', () => {
+    const { ctrl, f, el, cmp } = open(['pharmacy_stock.view']);
+    cmp.pharmacySearch = 'x'; cmp.findPharmacies();
+    ctrl.expectOne((r) => r.url.endsWith('/sales/pharmacies')).flush({}, { status: 403, statusText: 'Forbidden' });
+    f.detectChanges();
+    expect(q(el, 'search-error')).not.toBeNull();
+  });
+
   it('shows the history of a product', () => {
     const { ctrl, f, el } = open(['pharmacy_stock.view']);
     (el.querySelector('[data-testid="history"] button') as HTMLButtonElement).click();
