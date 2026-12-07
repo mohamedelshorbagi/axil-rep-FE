@@ -6,7 +6,9 @@
   --p1: color-mix(in srgb, var(--p6) 20%, #fff);
   --p5: color-mix(in srgb, var(--p6) 55%, #fff);
   --p8: color-mix(in srgb, var(--p6) 62%, #000);
-  --side: color-mix(in srgb, var(--p6) 45%, #000);
+  /* from shade 500, so the sidebar stays dark when dark mode lightens the primary colour */
+  --side: color-mix(in srgb, var(--p-primary-500, #0f766e) 45%, #000);
+  --line3: #cbd5e1;
   --surf: #fff;
   --surf2: #f8fafc;
   --canvas: #f5f8f7;
@@ -17,6 +19,40 @@
   --line2: #eef2f4;
   --font: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
 }
+
+/* dark appearance (the values of the V1 prototype) */
+:root.app-dark {
+  color-scheme: dark;
+  --p0: color-mix(in srgb, var(--p6) 16%, #121a21);
+  --p1: color-mix(in srgb, var(--p6) 30%, #121a21);
+  --p8: color-mix(in srgb, var(--p6) 80%, #fff);
+  --surf: #121a21;
+  --surf2: #18222b;
+  --canvas: #0b1116;
+  --ink: #e7edf3;
+  --ink7: #c7d1db;
+  --ink6: #97a6b6;
+  --line: #24313c;
+  --line2: #1c2731;
+  --line3: #3a4856;
+}
+
+/* Animations switched off in Settings, or reduced motion asked for by the device. A tiny duration instead of
+   none, so that components waiting for the end of an animation still hear it. */
+:root[data-motion='off'] *, :root[data-motion='off'] *::before, :root[data-motion='off'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+.settings-drawer.p-drawer { inline-size: min(27rem, 100vw); }
 
 *, *::before, *::after { box-sizing: border-box; }
 

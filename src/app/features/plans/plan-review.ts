@@ -148,7 +148,7 @@ function apiMessage(e: unknown): string | null {
     .warn { color: var(--p-amber-600, #d97706); }
     .days { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
     .days button { display: flex; flex-direction: column; align-items: center; padding: 0.4rem 0.8rem; border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; background: transparent; color: inherit; cursor: pointer; min-width: 5.5rem; }
-    .days button[aria-pressed='true'] { border-color: var(--p-primary-color, #0f766e); background: var(--p-primary-50, #f0fdfa); }
+    .days button[aria-pressed='true'] { border-color: var(--p-primary-color, #0f766e); background: var(--p0); }
     .visits { list-style: none; margin: 0 0 0.75rem; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
     .visit { display: flex; gap: 0.75rem; align-items: flex-start; border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; padding: 0.5rem 0.75rem; }
     .time { min-width: 4.5rem; }

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Button } from 'primeng/button';
@@ -10,11 +10,14 @@ import { I18nService } from '../i18n/i18n.service';
 import { TPipe } from '../i18n/t.pipe';
 import { NotificationsApi } from '../notifications/notifications.api';
 import { WebPush } from '../notifications/web-push.service';
+import { GlobalSearch } from './global-search';
 import { MENU, MenuGroup, MenuItem, visibleMenu } from './menu';
+import { NotificationBell } from './notification-bell';
+import { SettingsPanel } from './settings-panel';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Button, Icon, TPipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Button, Icon, TPipe, GlobalSearch, NotificationBell, SettingsPanel],
   template: `
     <aside class="side">
       <div class="brand">
@@ -46,22 +49,26 @@ import { MENU, MenuGroup, MenuItem, visibleMenu } from './menu';
         }
       </nav>
       <div class="foot">
-        @if (i18n.canSwitch()) {
-          <p-button
-            [label]="i18n.lang() === 'en' ? 'العربية' : 'English'"
-            severity="secondary"
-            variant="text"
-            size="small"
-            (onClick)="i18n.toggle()"
-            data-testid="lang-toggle"
-          />
-        }
+        <button type="button" class="nav-item" (click)="settingsOpen.set(true)" data-testid="settings-link"><app-icon name="settings" /><span>{{ 'settings.title' | t }}</span></button>
         <p-button [label]="'common.logout' | t" severity="secondary" variant="text" size="small" (onClick)="logout()" data-testid="logout" />
       </div>
     </aside>
     <div class="main">
+      <header class="top">
+        <div class="crumb" data-testid="crumb">
+          @if (here(); as page) {
+            <span>{{ 'nav.group.' + (page.group ?? 'overview') | t }}</span>
+            <app-icon name="right" class="flip" />
+            <span class="current">{{ page.labelKey | t }}</span>
+          }
+        </div>
+        <app-global-search [menu]="menu()" />
+        <app-notification-bell />
+        <button type="button" class="iconbtn" [attr.aria-label]="'settings.title' | t" (click)="settingsOpen.set(true)" data-testid="settings-button"><app-icon name="settings" /></button>
+      </header>
       <main class="content app-content"><router-outlet /></main>
     </div>
+    <app-settings-panel [(open)]="settingsOpen" />
   `,
   styleUrl: './shell.scss',
 })
@@ -74,13 +81,27 @@ export class Shell {
   private readonly router = inject(Router);
   protected readonly notifications = inject(NotificationsApi);
 
+  protected readonly settingsOpen = signal(false);
+  private readonly url = signal(this.router.url);
+
   constructor() {
     // The badge is re-read on every page change and once a minute.
     const destroyed = inject(DestroyRef);
     merge(this.router.events.pipe(filter((e) => e instanceof NavigationEnd)), interval(60_000))
       .pipe(startWith(null), takeUntilDestroyed(destroyed))
-      .subscribe(() => this.notifications.refreshUnread());
+      .subscribe(() => {
+        this.url.set(this.router.url);
+        this.notifications.refreshUnread();
+      });
   }
+
+  /** The menu item of the current page: the one whose route is the longest match. */
+  protected readonly here = computed(() => {
+    const path = this.url().split(/[?#]/)[0];
+    return this.menu()
+      .filter((m) => path === m.route || path.startsWith(`${m.route}/`))
+      .sort((a, b) => b.route.length - a.route.length)[0];
+  });
 
   protected readonly menu = computed(() => visibleMenu(MENU, (p) => this.auth.hasPermission(p), (m) => this.appConfig.moduleEnabled(m), (r) => this.auth.hasRole(r)));
 

@@ -1,7 +1,9 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { Button } from 'primeng/button';
 import { Checkbox } from 'primeng/checkbox';
 import { Dialog } from 'primeng/dialog';
@@ -220,8 +222,20 @@ export class Doctors implements OnInit {
   protected repId = '';
   protected reason = '';
 
+  /** Optional so the screen also works outside the router. */
+  private readonly route = inject(ActivatedRoute, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
+
   ngOnInit(): void {
-    this.load();
+    if (this.route) {
+      // Emits at once, and again when the top bar search opens a result while this screen is already shown.
+      this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+        this.filters.search = params.get('search') ?? '';
+        this.reload();
+      });
+    } else {
+      this.load();
+    }
     this.admin.listMaster('areas', false).subscribe({ next: (r) => this.areas.set(r.filter((x) => x.active)), error: () => undefined });
     this.admin.listMaster('specialties', false).subscribe({ next: (r) => this.specialties.set(r.filter((x) => x.active)), error: () => undefined });
     this.admin.listMaster('classes', false).subscribe({ next: (r) => this.classes.set(r.filter((x) => x.active && x.kind === 'doctor')), error: () => undefined });

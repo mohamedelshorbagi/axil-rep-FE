@@ -1,7 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { Button } from 'primeng/button';
 import { InputNumber } from 'primeng/inputnumber';
 import { InputText } from 'primeng/inputtext';
@@ -223,8 +225,23 @@ export class OrderDesk implements OnInit {
   protected readonly statusOptions = computed(() => ORDER_STATUSES.map((s) => ({ value: s, label: this.i18n.t(`order.status.${s}`) })));
   protected readonly actions = computed(() => deskActions(this.detail()?.order.status ?? ''));
 
+  /** Optional so the screen also works outside the router. */
+  private readonly route = inject(ActivatedRoute, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
+
   ngOnInit(): void {
-    this.load();
+    if (this.route) {
+      // Emits at once, and again when the top bar search opens a result while this screen is already shown.
+      this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+        const wanted = Number(params.get('orderNo'));
+        this.orderNo = wanted > 0 ? wanted : null;
+        // a searched order may be in any status
+        this.status = this.orderNo ? null : 'requested';
+        this.reload();
+      });
+    } else {
+      this.load();
+    }
   }
 
   protected severity = statusSeverity;

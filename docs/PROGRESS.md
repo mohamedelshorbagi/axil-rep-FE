@@ -1,6 +1,6 @@
 # Progress — axil-rep-FE
 
-- Last updated: 2026-12-06
+- Last updated: 2026-12-07
 - Repository: axil-rep-FE (https://github.com/mohamedelshorbagi/axil-rep-FE)
 - Source of truth for tasks: Plane project `axil-rep` (identifier `AXILR`)
 - Status terms (identical in all five repos): Backlog, Ready for Development, In Progress, In Review, Changes Requested, Ready to Merge, Done, Blocked. A task is Completed only when its PR is merged into `dev`.
@@ -12,7 +12,7 @@ Angular 21 + PrimeNG 21 scaffold with login, guards, permission menu and EN/AR R
 None.
 
 ## In progress
-None.
+- Header and settings as in the V1 prototype (branch feature/header-search-settings, not committed; no Plane task yet): top bar with breadcrumb, search (menu pages, plus doctors, products and order numbers through the existing list endpoints), notification bell with the latest items, and a Settings drawer (theme colour, light/dark/device, language, animations, reset). Preferences are kept in this browser; the language switch moved from the sidebar into Settings. Checks run 2026-12-07: `ng build` OK; `ng test --watch=false` 331 passed; checked in the browser against the mock (EN, AR, dark, phone width). Pharmacies are not searched. Dark mode was checked on a few screens only.
 
 ## Waiting for review
 - AXILR-147 Web push: a card above the inbox (staff and pharmacy web) turns browser notifications on and off using the backend's `/devices` endpoints; `public/push-sw.js` shows messages and opens the inbox; signing out removes the subscription. No new dependency. Tested with the browser push features replaced by fakes: a real subscription and a real pushed message were NOT tried. The backend takes the subscription as a query parameter on removal, so it can appear in server access logs.

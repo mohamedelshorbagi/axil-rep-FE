@@ -1,6 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { Button } from 'primeng/button';
 import { Checkbox } from 'primeng/checkbox';
 import { Dialog } from 'primeng/dialog';
@@ -278,8 +280,20 @@ export class Products implements OnInit {
     { label: this.i18n.t('products.av.unavailable'), value: 'unavailable' },
   ]);
 
+  /** Optional so the screen also works outside the router. */
+  private readonly route = inject(ActivatedRoute, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
+
   ngOnInit(): void {
-    this.load();
+    if (this.route) {
+      // Emits at once, and again when the top bar search opens a result while this screen is already shown.
+      this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+        this.search = params.get('search') ?? '';
+        this.reload();
+      });
+    } else {
+      this.load();
+    }
     this.admin.listMaster('product-lines').subscribe({ next: (l) => this.lines.set(l), error: () => undefined });
   }
 
