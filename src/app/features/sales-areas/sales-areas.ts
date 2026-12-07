@@ -4,10 +4,11 @@ import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { Paginator, PaginatorState } from 'primeng/paginator';
+import { AuthService } from '../../core/auth/auth.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TPipe } from '../../core/i18n/t.pipe';
 import {
-  AssignmentFilters, PharmacyAssignment, SalesArea, SalesAreaInput, SalesAreasApi, SalesStaff, bulkBody, validateArea,
+  AssignmentFilters, PharmacyAssignment, SalesArea, SalesAreaInput, SalesAreasApi, SalesStaff, bulkSteps, validateArea,
 } from '../../core/sales-areas/sales-areas.api';
 
 const PAGE_SIZE = 20;
@@ -22,7 +23,7 @@ const PAGE_SIZE = 20;
       <p-button size="small" [severity]="tab() === 'pharmacies' ? 'primary' : 'secondary'" [outlined]="tab() !== 'pharmacies'" [label]="'salesAreas.pharmacies' | t" (onClick)="tab.set('pharmacies')" data-testid="tab-pharmacies" />
       <p-button size="small" [severity]="tab() === 'areas' ? 'primary' : 'secondary'" [outlined]="tab() !== 'areas'" [label]="'salesAreas.areas' | t" (onClick)="tab.set('areas')" data-testid="tab-areas" />
     </div>
-    @if (message(); as m) { <p-message [severity]="m.ok ? 'success' : 'error'" data-testid="message">{{ m.key | t }}</p-message> }
+    @if (message(); as m) { <p-message [severity]="m.ok ? 'success' : 'error'" data-testid="message">{{ m.key | t }} {{ m.detail }}</p-message> }
 
     @if (tab() === 'areas') {
       <div class="bar">
@@ -65,8 +66,10 @@ const PAGE_SIZE = 20;
       <div class="panel" data-testid="bulk">
         <strong>{{ 'salesAreas.selected' | t }}: {{ selected().size }}</strong>
         <select [(ngModel)]="toArea"><option value="">{{ 'salesAreas.keepArea' | t }}</option>@for (a of activeAreas(); track a.id) { <option [value]="a.id">{{ name(a) }}</option> }</select>
+        @if (canListStaff) {
         <select [(ngModel)]="toTele"><option value="">{{ 'salesAreas.keepTele' | t }}</option>@for (s of staff().teleSales; track s.id) { <option [value]="s.id">{{ s.fullName }}</option> }</select>
         <select [(ngModel)]="toRep"><option value="">{{ 'salesAreas.keepRep' | t }}</option>@for (s of staff().salesReps; track s.id) { <option [value]="s.id">{{ s.fullName }}</option> }</select>
+        } @else { <small class="muted" data-testid="no-staff">{{ 'salesAreas.noStaff' | t }}</small> }
         <p-button size="small" [label]="'salesAreas.assign' | t" [disabled]="busy() || selected().size === 0 || !(toArea || toTele || toRep)" (onClick)="assign()" data-testid="assign" />
       </div>
       @if (loaded() && rows().length === 0) { <p class="muted" data-testid="empty">{{ 'salesAreas.empty' | t }}</p> }
@@ -77,9 +80,9 @@ const PAGE_SIZE = 20;
             <th>{{ 'salesAreas.code' | t }}</th><th>{{ 'salesAreas.pharmacy' | t }}</th><th>{{ 'salesAreas.area' | t }}</th><th>{{ 'salesAreas.tele' | t }}</th><th>{{ 'salesAreas.rep' | t }}</th>
           </tr></thead>
           <tbody>
-            @for (p of rows(); track p.pharmacyId) {
+            @for (p of rows(); track p.id) {
               <tr data-testid="pharmacy">
-                <td><input type="checkbox" [checked]="selected().has(p.pharmacyId)" (change)="toggle(p.pharmacyId)" [attr.aria-label]="p.name" /></td>
+                <td><input type="checkbox" [checked]="selected().has(p.id)" (change)="toggle(p.id)" [attr.aria-label]="p.name" /></td>
                 <td><bdi dir="ltr">{{ p.systemCode }}</bdi></td><td>{{ p.name }}</td><td>{{ areaName(p.salesAreaId) }}</td><td>{{ p.teleSalesName ?? '—' }}</td><td>{{ p.salesRepName ?? '—' }}</td>
               </tr>
             }
@@ -105,6 +108,7 @@ export class SalesAreas implements OnInit {
   private readonly api = inject(SalesAreasApi);
   private readonly i18n = inject(I18nService);
   protected readonly pageSize = PAGE_SIZE;
+  protected readonly canListStaff = inject(AuthService).hasPermission('users.manage');
   protected readonly tab = signal<'pharmacies' | 'areas'>('pharmacies');
   protected readonly areas = signal<SalesArea[]>([]);
   protected readonly areaSearch = signal('');
@@ -119,22 +123,22 @@ export class SalesAreas implements OnInit {
   protected readonly first = signal(0);
   protected readonly loaded = signal(false);
   protected readonly selected = signal<ReadonlySet<string>>(new Set());
-  protected readonly allSelected = computed(() => this.rows().length > 0 && this.rows().every((r) => this.selected().has(r.pharmacyId)));
+  protected readonly allSelected = computed(() => this.rows().length > 0 && this.rows().every((r) => this.selected().has(r.id)));
   readonly form = signal<SalesAreaInput | null>(null);
   readonly formError = signal<string | null>(null);
-  protected readonly message = signal<{ ok: boolean; key: string } | null>(null);
+  protected readonly message = signal<{ ok: boolean; key: string; detail?: string } | null>(null);
   protected readonly busy = signal(false);
   private editingId: string | null = null;
   private request = 0;
 
   protected filters: AssignmentFilters = { search: '', salesAreaId: '', unassigned: false };
-  protected toArea = '';
+  toArea = '';
   toTele = '';
   protected toRep = '';
 
   ngOnInit(): void {
     this.loadAreas();
-    this.api.staff().subscribe({ next: (r) => this.staff.set(r), error: () => this.fail() });
+    if (this.canListStaff) this.api.staff().subscribe({ next: (r) => this.staff.set(r), error: () => this.fail() });
     this.load();
   }
 
@@ -187,24 +191,23 @@ export class SalesAreas implements OnInit {
   }
 
   toggleAll(): void {
-    this.selected.set(this.allSelected() ? new Set() : new Set(this.rows().map((r) => r.pharmacyId)));
+    this.selected.set(this.allSelected() ? new Set() : new Set(this.rows().map((r) => r.id)));
   }
 
   assign(): void {
-    const body = bulkBody([...this.selected()], this.toArea, this.toTele, this.toRep);
-    if (!body || this.busy()) return;
+    const steps = bulkSteps([...this.selected()], this.toArea, this.toTele, this.toRep);
+    if (steps.length === 0 || this.busy()) return;
     this.busy.set(true);
     this.message.set(null);
-    this.api.assign(body).subscribe({
-      next: () => {
+    this.api.assign(steps).subscribe({
+      next: ({ done, failed }) => {
         this.busy.set(false);
         this.toArea = this.toTele = this.toRep = '';
         this.selected.set(new Set());
-        this.message.set({ ok: true, key: 'salesAreas.assigned' });
+        this.message.set(failed === 0 ? { ok: true, key: 'salesAreas.assigned' } : { ok: false, key: 'salesAreas.partial', detail: `${done}/${done + failed}` });
         this.loadAreas();
         this.load();
       },
-      error: () => { this.busy.set(false); this.fail(); },
     });
   }
 

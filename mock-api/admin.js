@@ -47,6 +47,8 @@ module.exports = function createAdmin({ HttpError, need, page, products, lines, 
     mustSetPassword: false, managerId: null, lastLoginAt: ago(i), roles: [...u.roles], scopes: [{ type: 'global', ref: null }] }));
   staff.push({ id: 'u-wh1', fullName: 'Mock Warehouse Keeper', email: 'warehouse@mock.test', phone: '01000000009', locale: 'ar', isActive: false,
     mustSetPassword: true, managerId: null, lastLoginAt: null, roles: ['warehouse'], scopes: [] });
+  staff.push({ id: 'u-sr1', fullName: 'Mock Sales Rep 1', email: 'sales.rep@mock.test', phone: '01000000099', locale: 'en', isActive: true,
+    mustSetPassword: false, managerId: null, lastLoginAt: null, roles: ['sales_rep'], scopes: [] });
 
   const rules = [
     ['cash_discount_pct', 2, 'percent', 'Discount on cash orders'],

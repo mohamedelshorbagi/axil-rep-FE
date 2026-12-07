@@ -34,7 +34,7 @@ describe('pharmacy stock helpers', () => {
 
 describe('Pharmacy stock screen', () => {
   type Cmp = { pharmacySearch: string; productSearch: string; findPharmacies(): void; findProducts(): void; choose(p: unknown): void; add(p: unknown): void; save(): void; draft(): { quantity: number | null }[] };
-  const pharmacy = { pharmacyId: 'ph1', systemCode: 'P-1', name: 'Nile Pharmacy', salesAreaId: null, teleSalesId: null, teleSalesName: null, salesRepId: null, salesRepName: null };
+  const pharmacy = { id: 'ph1', systemCode: 'P-1', name: 'Nile Pharmacy', salesAreaId: null, teleSalesId: null, teleSalesName: null, salesRepId: null, salesRepName: null };
   const stock = [{ productId: 'p1', code: 'A1', nameEn: 'Aspirin', nameAr: 'أسبرين', quantity: 12, recordedAt: '2026-12-05T08:00:00Z', visitId: null }];
 
   function open(perms: string[]) {
@@ -45,7 +45,7 @@ describe('Pharmacy stock screen', () => {
     f.detectChanges();
     const cmp = f.componentInstance as unknown as Cmp;
     cmp.pharmacySearch = 'nile'; cmp.findPharmacies();
-    ctrl.expectOne((r) => r.url.endsWith('/sales-areas/pharmacies')).flush({ items: [pharmacy], total: 1 });
+    ctrl.expectOne((r) => r.url.endsWith('/sales/pharmacies')).flush({ items: [pharmacy], total: 1 });
     cmp.choose(pharmacy);
     ctrl.expectOne((r) => r.url.endsWith('/pharmacy-stock/ph1')).flush(stock);
     f.detectChanges();
