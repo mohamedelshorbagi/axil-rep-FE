@@ -155,6 +155,18 @@ export const routes: Routes = [
         data: { permission: 'reports.view' },
       },
       {
+        path: 'offers',
+        loadComponent: () => import('./features/offers/offers').then((m) => m.Offers),
+        canActivate: [permissionGuard],
+        data: { permission: 'offers.manage' },
+      },
+      {
+        path: 'my-points',
+        loadComponent: () => import('./features/offers/my-points').then((m) => m.MyPoints),
+        canActivate: [roleGuard],
+        data: { role: 'pharmacy' },
+      },
+      {
         path: 'plans',
         loadComponent: () => import('./features/plans/plans').then((m) => m.Plans),
         canActivate: [permissionGuard],
