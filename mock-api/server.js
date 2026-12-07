@@ -24,7 +24,7 @@ const ago = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 const MODULES = ['orders', 'warehouse', 'catalog', 'doctors', 'weekly_plans', 'visits'].map((code, i) => ({ code, nameEn: code[0].toUpperCase() + code.slice(1), nameAr: code, enabled: true, sortOrder: i }));
 const ALL_PERMS = ['orders.desk', 'orders.special_discount.decide', 'inventory.view', 'inventory.manage', 'catalog.manage', 'catalog.availability',
   'registrations.review', 'users.manage', 'roles.manage', 'modules.manage', 'pricing.manage', 'master_data.manage', 'audit.view',
-  'fulfilment.manage', 'doctors.view', 'doctors.manage', 'plans.review', 'sms.view', 'sms.resend', 'sales_areas.manage', 'check_ins.view', 'pharmacy_stock.view', 'pharmacy_stock.record'];
+  'fulfilment.manage', 'doctors.view', 'doctors.manage', 'plans.review', 'sms.view', 'sms.resend', 'sales_areas.manage', 'deliveries.view', 'pharmacy_stock.view', 'pharmacy_stock.record'];
 const USERS = {
   'pharmacy@mock.test': { id: 'u-ph1', name: 'Mock Pharmacy One', roles: ['pharmacy'], perms: [] },
   'tele@mock.test': { id: 'u-ts1', name: 'Mock Tele Sales', roles: ['tele_sales'], perms: ['orders.desk'] },
@@ -160,7 +160,7 @@ const notifications = createNotifications({ HttpError, need, page });
 const features = [
   (method, path, q, body, c) => notifications(method, path, q, c),
   createSalesAreas({ HttpError, need, page }),
-  createCheckIns({ need, page }),
+  createCheckIns({ HttpError, need, page }),
   createPharmacyStock({ HttpError, need, products }),
   field,
   admin,

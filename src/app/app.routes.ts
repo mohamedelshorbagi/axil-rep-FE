@@ -225,7 +225,7 @@ export const routes: Routes = [
         path: 'check-ins',
         loadComponent: () => import('./features/check-ins/check-ins').then((m) => m.CheckIns),
         canActivate: [permissionGuard],
-        data: { permission: 'check_ins.view' },
+        data: { permission: 'deliveries.view' },
       },
       { path: '**', component: NotFound },
     ],

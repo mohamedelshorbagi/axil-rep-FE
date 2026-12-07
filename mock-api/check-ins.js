@@ -1,22 +1,31 @@
-// Mock routes for the supervisor check-in report. The backend has no such API yet. Clearly fake data.
+// Mock of the backend's /deliveries read endpoints (supervisor check-in report). Clearly fake data.
 'use strict';
 
-module.exports = function createCheckIns({ need, page }) {
-  const reps = [{ id: 'sr1', fullName: 'Mock Sales Rep 1' }, { id: 'sr2', fullName: 'Mock Sales Rep 2' }];
+module.exports = function createCheckIns({ HttpError, need, page }) {
+  const reps = [{ id: 'u-sr1', name: 'Mock Sales Rep 1' }, { id: 'u-sr2', name: 'Mock Sales Rep 2' }];
   const ZONE_METERS = 50;
-  const rows = [12, 35, 180, 8, 64, 20, 410, 45].map((distanceMeters, i) => {
+  // null = assigned but not checked in yet
+  const rows = [12, 35, 180, 8, 64, 20, null, 410].map((distanceM, i) => {
     const rep = reps[i % 2];
-    const far = distanceMeters > ZONE_METERS;
-    return { id: `ci-${i}`, repId: rep.id, repName: rep.fullName, pharmacyName: `Mock Pharmacy ${i + 1}`, orderNo: 1001 + i, at: new Date(Date.now() - i * 5 * 3600e3).toISOString(),
-      distanceMeters, farFromPharmacy: far, mockLocation: i === 3, reason: far ? 'Mock: delivered at the back entrance' : null };
+    const at = new Date(Date.now() - i * 5 * 3600e3).toISOString();
+    const far = distanceM !== null && distanceM > ZONE_METERS;
+    const checkIns = distanceM === null ? [] : [{ id: `ci-${i}`, distanceM, withinZone: !far, reason: far ? 'Mock: delivered at the back entrance' : null, mockLocation: i === 3, createdAt: at }];
+    return { id: `d-${i}`, orderNo: 1001 + i, pharmacyName: `Mock Pharmacy ${i + 1}`, assignedTo: rep.id, repName: rep.name, status: checkIns.length ? 'checked_in' : 'assigned',
+      assignedAt: at, checkInCount: checkIns.length, flagged: checkIns.some((c) => !c.withinZone || c.mockLocation), checkIns };
   });
+  const view = ({ checkIns, ...d }) => d;
 
   return function handle(method, path, q, body, c) {
-    if (path !== '/check-ins' && path !== '/check-ins/reps') return undefined;
-    need(c, 'check_ins.view');
-    if (path === '/check-ins/reps') return reps;
-    const day = (r) => r.at.slice(0, 10);
-    return page(rows.filter((r) => (!q.get('repId') || r.repId === q.get('repId')) && (!q.get('from') || day(r) >= q.get('from')) && (!q.get('to') || day(r) <= q.get('to'))
-      && (q.get('flaggedOnly') !== 'true' || r.farFromPharmacy || r.mockLocation)), q);
+    if (path !== '/deliveries' && !path.startsWith('/deliveries/')) return undefined;
+    need(c, 'deliveries.view');
+    const id = path.split('/')[2];
+    if (id) {
+      const d = rows.find((r) => r.id === id);
+      if (!d) throw new HttpError(404, 'Delivery not found.');
+      return { delivery: view(d), checkIns: d.checkIns, photos: [] };
+    }
+    const day = (r) => r.assignedAt.slice(0, 10);
+    return page(rows.filter((r) => (!q.get('repId') || r.assignedTo === q.get('repId')) && (!q.get('from') || day(r) >= q.get('from')) && (!q.get('to') || day(r) <= q.get('to'))
+      && (q.get('flagged') !== 'true' || r.flagged)).map(view), q);
   };
 };

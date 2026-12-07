@@ -1027,17 +1027,17 @@
   "checkIns.to": "إلى",
   "checkIns.flaggedOnly": "المخالفة فقط",
   "checkIns.empty": "لا توجد تسجيلات مطابقة.",
-  "checkIns.time": "الوقت",
+  "checkIns.time": "تاريخ التكليف",
   "checkIns.rep": "المندوب",
   "checkIns.pharmacy": "الصيدلية",
   "checkIns.order": "الطلب",
-  "checkIns.distance": "المسافة",
   "checkIns.meters": "م",
-  "checkIns.flags": "التنبيهات",
-  "checkIns.reason": "السبب المذكور",
   "checkIns.far": "بعيد عن الصيدلية",
   "checkIns.mock": "موقع مزيف",
   "salesAreas.noStaff": "تغيير موظف المبيعات الهاتفية أو المندوب يتطلب صلاحية إدارة المستخدمين.",
   "salesAreas.partial": "فشلت بعض التغييرات. تم تطبيق:",
-  "pstock.err.search": "ليس لديك صلاحية البحث عن الصيدليات."
+  "pstock.err.search": "ليس لديك صلاحية البحث عن الصيدليات.",
+  "checkIns.checkIns": "تسجيلات الوصول",
+  "checkIns.show": "عرض التسجيلات",
+  "checkIns.none": "لم يتم تسجيل الوصول بعد"
 }
