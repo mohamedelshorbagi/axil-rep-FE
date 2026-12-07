@@ -15,6 +15,7 @@ None.
 None.
 
 ## Waiting for review
+- AXILR-85 Deck management (`/decks`, `decks.manage`, module `decks`): create, activate/deactivate, upload a version as a draft, publish, delete a draft, download. EN/AR. Built and tested against the mock only. NOT done from the task: Word and video uploads, which the backend's `/files` does not accept (PDF, PowerPoint and images only). A product line can be chosen only by users who also hold `master_data.manage`.
 - AXILR-83 Visit monitoring and rep web view (`/visits`, `field.manage` or `field.rep`, module `visits`): the backend's `GET /visits` and `/visits/{id}`; filters, flags, report, samples, voice notes and signature download. EN/AR. Built and tested against the mock only. NOT done from the task: an embedded map of check-ins (no map library is chosen in STACK.md); each check-in links to OpenStreetMap instead. The backend has no rep list, so the rep filter offers the reps seen in the results.
 - AXILR-70 fix: `/check-ins` now reads the backend's `/deliveries` (AXILR-69), permission `deliveries.view`. Flagged deliveries load their check-ins at once, others on request. Dates filter by assignment date. The backend has no list of delivery reps, so the rep filter offers those seen in the results. Not run against a live backend.
 - AXILR-159 fix: a failed pharmacy search is now shown (it looked like "no results"). The search itself was repaired with AXILR-128. It needs `sales_areas.view` or `sales_areas.manage` as well as the stock permission, and none of these is seeded yet. Mock routes added (`mock-api/pharmacy-stock.js`). Not run against a live backend.
@@ -68,7 +69,7 @@ None.
 | AXILR-78 | Doctors, territories and assignment management screens | S6.1 | Done: /doctors (search, area/specialty/class/rep/unassigned filters, manual add and edit, linked pharmacies, assign/move rep with history) and /doctors/territories (rep areas); en/ar; screens not run in a browser |
 | AXILR-80 | Weekly plan manager approval and review screens | S6.2 | Done: /plans (waiting first, status and week filters) and /plans/:id (summary strip, day tabs, visits with allowed window and outside-hours reason, edit times/remove/add then approve with changes, approve, send back with reason, history); en/ar; road distance and map omitted (no routing yet); plans.review permission not seeded yet; not run in a browser. Checks run: ng build OK; ng test 206 passed |
 | AXILR-83 | Visits monitoring and rep web view | S7.1 | In Review |
-| AXILR-85 | Deck management: upload, publish, versions | S7.2 | Backlog |
+| AXILR-85 | Deck management: upload, publish, versions | S7.2 | In Review |
 | AXILR-87 | Marketing activities and ROI screens | S8.1 | Backlog |
 | AXILR-89 | Targets management, bulk upload and expense approval screens | S8.2 | Backlog |
 | AXILR-91 | Returns desk and pharmacy web return request | S9.1 | Backlog |

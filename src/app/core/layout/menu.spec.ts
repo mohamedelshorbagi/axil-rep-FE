@@ -50,6 +50,6 @@ describe('visibleMenu', () => {
   });
 
   it('shows everything to a user with every permission', () => {
-    expect(routes(['users.manage', 'roles.manage', 'modules.manage', 'audit.view', 'pricing.manage', 'master_data.manage', 'catalog.manage', 'registrations.review', 'orders.desk', 'orders.special_discount.decide', 'inventory.view', 'fulfilment.manage', 'doctors.manage', 'plans.review', 'sms.view', 'sales_areas.manage', 'deliveries.view', 'master_data.review', 'forecast.view', 'employee_sales.manage', 'reports.view', 'offers.manage', 'targets.view', 'expenses.approve', 'marketing.request', 'marketing.manage', 'pharmacy_stock.record', 'pharmacy_stock.view', 'field.manage']).length).toBe(MENU.length - 5);
+    expect(routes(['users.manage', 'roles.manage', 'modules.manage', 'audit.view', 'pricing.manage', 'master_data.manage', 'catalog.manage', 'registrations.review', 'orders.desk', 'orders.special_discount.decide', 'inventory.view', 'fulfilment.manage', 'doctors.manage', 'plans.review', 'sms.view', 'sales_areas.manage', 'deliveries.view', 'master_data.review', 'forecast.view', 'employee_sales.manage', 'reports.view', 'offers.manage', 'targets.view', 'expenses.approve', 'marketing.request', 'marketing.manage', 'pharmacy_stock.record', 'pharmacy_stock.view', 'field.manage', 'decks.manage']).length).toBe(MENU.length - 5);
   });
 });

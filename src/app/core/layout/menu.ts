@@ -50,6 +50,7 @@ export const MENU: readonly MenuItem[] = [
   { labelKey: 'menu.fulfilment', route: '/warehouse/orders', icon: 'truck', group: 'warehouse', permission: 'fulfilment.manage', module: 'warehouse' },
   { labelKey: 'menu.stock', route: '/warehouse/stock', icon: 'box', group: 'warehouse', anyPermission: ['inventory.view', 'inventory.manage'], module: 'warehouse' },
   { labelKey: 'menu.stockMovements', route: '/warehouse/movements', icon: 'repeat', group: 'warehouse', anyPermission: ['inventory.view', 'inventory.manage'], module: 'warehouse' },
+  { labelKey: 'menu.decks', route: '/decks', icon: 'layers', group: 'catalog', permission: 'decks.manage', module: 'decks' },
   { labelKey: 'menu.products', route: '/catalog/products', icon: 'pill', group: 'catalog', anyPermission: ['catalog.manage', 'catalog.availability'], module: 'catalog' },
   { labelKey: 'menu.registrations', route: '/registrations', icon: 'store', group: 'desk', permission: 'registrations.review' },
   { labelKey: 'menu.users', route: '/admin/users', icon: 'users', group: 'admin', permission: 'users.manage' },
