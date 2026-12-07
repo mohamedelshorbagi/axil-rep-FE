@@ -149,6 +149,12 @@ export const routes: Routes = [
         data: { permission: 'orders.desk' },
       },
       {
+        path: 'reports',
+        loadComponent: () => import('./features/reports/reports').then((m) => m.Reports),
+        canActivate: [permissionGuard],
+        data: { permission: 'reports.view' },
+      },
+      {
         path: 'plans',
         loadComponent: () => import('./features/plans/plans').then((m) => m.Plans),
         canActivate: [permissionGuard],
