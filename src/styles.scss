@@ -157,3 +157,24 @@ main.app-content {
   body.printing-receipt .receipt, body.printing-receipt .receipt * { visibility: visible; }
   body.printing-receipt .receipt { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 100%; }
 }
+
+/* medical rep screens: panels that stack on a phone */
+main.app-content {
+  .rp-panel { background: var(--surf); border: 1px solid var(--line); border-radius: 14px; padding: 0.9rem 1rem; margin-block-end: 0.85rem; }
+  .rp-panel h2 { margin: 0 0 0.5rem; }
+  .rp-panel p { margin: 0.3rem 0; }
+  /* "Label: value" pairs */
+  .rp-panel p > .muted:first-child, .rp-row span > .muted:first-child { margin-inline-end: 0.35rem; }
+  .rp-warn { border-color: var(--p-amber-500, #f59e0b); }
+  .rp-row, .rp-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-block: 0.4rem; }
+  .rp-line { padding-block: 0.45rem; border-block-end: 1px solid var(--line2); margin-block: 0; }
+  .rp-line:last-child { border-block-end: 0; }
+  .rp-row h2 { margin: 0; }
+  .rp-end { flex: 1 1 auto; }
+  .rp-field { display: grid; gap: 0.25rem; margin-block: 0.5rem; max-inline-size: 36rem; }
+  .rp-row input, .rp-row select, .rp-line input, .rp-field input, .rp-field textarea {
+    font: inherit; color: var(--ink); background: var(--surf); border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem 0.6rem; max-inline-size: 100%;
+  }
+  .rp-link-btn { display: inline-block; border: 1px solid var(--p6); border-radius: 8px; padding: 0.35rem 0.8rem; text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+  p-message { display: block; margin-block-end: 0.75rem; }
+}

@@ -85,6 +85,59 @@ module.exports = function createField({ HttpError, need, page, orders, pharmacie
   }
   const planView = (p) => ({ ...p, stats: stats(p) });
 
+  // ---------- the rep's own plan ----------
+  const repOf = (c) => (c.id === 'u-mr1' ? 'mr1' : c.id);
+  const today = () => new Date().toISOString().slice(0, 10);
+  const thisWeek = () => addDays(today(), -new Date().getUTCDay());
+  // an approved plan for the current week, so Today has something to show
+  plans.push({ id: 'plan-now', repId: 'mr1', repName: repName('mr1'), weekStart: thisWeek(), status: 'approved', submittedAt: now(), decidedBy: 'Mock Admin', decidedAt: now(), rejectReason: null, events: [],
+    days: [0, 1, 2, 3, 4, 5, 6].map((n) => { const day = addDays(thisWeek(), n); return { day, dayType: 'field', note: null, items: [planItem(day, '10:30', 'd1', null), planItem(day, '12:00', 'd2', null), planItem(day, '13:30', null, 'ph-1')] }; }) });
+  const myDoctors = (c) => doctors.filter((d) => d.active && d.repId === repOf(c));
+  const planOptions = (c) => ({ dayTypes, pharmacies: pharmacyOptions.map(({ id, systemCode, name }) => ({ id, systemCode, name })),
+    doctors: myDoctors(c).map((d) => ({ id: d.id, name: d.fullName, classCode: classCode(d), visitDays: d.visitDays, visitFrom: d.visitFrom, visitTo: d.visitTo })) });
+  const myPlan = (c, week) => plans.find((p) => p.repId === repOf(c) && p.weekStart === week);
+  function storePlan(c, week, days) {
+    let p = myPlan(c, week);
+    if (p && (p.status === 'submitted' || p.status === 'approved')) throw new HttpError(409, 'A submitted plan cannot be changed. Wait for the decision');
+    if (!p) { p = { id: randomUUID(), repId: repOf(c), repName: c.name, weekStart: week, submittedAt: null, decidedBy: null, decidedAt: null, rejectReason: null, events: [] }; plans.push(p); }
+    p.status = 'draft';
+    p.days = days.map((d) => ({ day: d.day, dayType: d.dayType, note: d.note ?? null, items: d.items.map((i) => planItem(d.day, i.time, i.doctorId, i.pharmacyId, i.outsideReason)) }));
+    return p;
+  }
+  function mine(method, path, body, c) {
+    need(c, 'plans.edit');
+    let m;
+    if (path === '/plans/mine/options') return planOptions(c);
+    if (path === '/plans/mine/overview') return { weeks: [0, 7, 14].map((n) => { const weekStart = addDays(thisWeek(), n); const p = myPlan(c, weekStart); return { weekStart, plan: p ? planView(p) : null }; }) };
+    if ((m = /^\/plans\/mine\/([\d-]+)\/options$/.exec(path))) {
+      const route = (code, name, ids, metres) => ({ code, name, totalMetres: metres, dayMetres: [], outsideHours: 0,
+        content: { days: [0, 1, 2, 3, 4].map((n) => ({ day: addDays(m[1], n), dayType: 'field', note: null, items: [] })).map((d) => ({ ...d,
+          items: ids.filter((id) => !outside(find(doctors, id), d.day, '11:00')).map((id, i) => ({ time: `${11 + i}:00`, doctorId: id, pharmacyId: null, outsideReason: null })) })) } });
+      const ids = myDoctors(c).map((d) => d.id);
+      return { weekStart: m[1], distanceSource: 'mock', skipped: [], options: ids.length ? [route('A', 'Mock route A', ids, 42000), route('B', 'Mock route B', [...ids].reverse(), 51500)] : [] };
+    }
+    if ((m = /^\/plans\/mine\/([\d-]+)\/copy-from\/([\d-]+)$/.exec(path))) {
+      const source = myPlan(c, m[2]);
+      if (!source) throw new HttpError(400, 'That week has nothing to copy');
+      const shift = Math.round((Date.parse(m[1]) - Date.parse(m[2])) / 864e5);
+      return { plan: planView(storePlan(c, m[1], source.days.map((d) => ({ ...d, day: addDays(d.day, shift) })))), skipped: [] };
+    }
+    if ((m = /^\/plans\/mine\/([\d-]+)\/submit$/.exec(path))) {
+      const p = myPlan(c, m[1]);
+      if (!p || !items(p).length) throw new HttpError(400, 'Add at least one visit before sending the plan');
+      if (p.status === 'submitted' || p.status === 'approved') throw new HttpError(409, 'The plan was already sent');
+      Object.assign(p, { status: 'submitted', submittedAt: now() });
+      return planView(p);
+    }
+    if ((m = /^\/plans\/mine\/([\d-]+)$/.exec(path))) {
+      if (method === 'PUT') return planView(storePlan(c, m[1], body.days));
+      const p = myPlan(c, m[1]);
+      if (!p) throw new HttpError(404, 'No plan');
+      return planView(p);
+    }
+    throw new HttpError(404, 'Not found');
+  }
+
   // Orders the warehouse can work on, besides the one server.js already seeds as accepted.
   makeOrder('u-ph1', 'accepted', [{ productId: SHORT_PRODUCT, qty: 6 }, { productId: 'p2', qty: 4 }], 'credit', { createdAt: `${date(-1)}T08:00:00Z` });
   makeOrder('u-ph3', 'preparing', [{ productId: 'p3', qty: 8 }, { productId: 'p4', qty: 1 }], 'cash', { createdAt: `${date(-1)}T10:00:00Z` });
@@ -135,7 +188,8 @@ module.exports = function createField({ HttpError, need, page, orders, pharmacie
       const list = doctors.filter((d) => (q.get('includeInactive') === 'true' || d.active) && (!s || `${d.fullName} ${d.code}`.toLowerCase().includes(s))
         && same('areaId', d.areaId) && same('specialtyId', d.specialtyId) && same('classId', d.classId) && same('repId', d.repId)
         && (q.get('unassigned') !== 'true' || !d.repId));
-      return page(list.map(doctorView), q);
+      const own = c.perms.includes('field.rep') && !c.perms.includes('doctors.manage');
+      return page(list.filter((d) => !own || d.repId === repOf(c)).map(doctorView), q);
     }
     if (path === '/doctors' && method === 'POST') {
       need(c, 'doctors.manage');
@@ -151,6 +205,7 @@ module.exports = function createField({ HttpError, need, page, orders, pharmacie
       anyOf(c, ['doctors.view', 'doctors.manage']);
       const d = find(doctors, m[1]);
       if (method !== 'GET') need(c, 'doctors.manage');
+      if (method === 'GET' && !m[2]) return doctorView(d);
       if (method === 'PUT' && !m[2]) { Object.assign(d, body); return doctorView(d); }
       if (m[2] === 'pharmacies') {
         if (method === 'POST') links[d.id] = [...new Set([...(links[d.id] || []), find(pharmacyOptions, body.pharmacyId).id])];
@@ -170,6 +225,8 @@ module.exports = function createField({ HttpError, need, page, orders, pharmacie
       if (method === 'PUT') repAreas[m[1]] = body.areaIds;
       return repAreas[m[1]] || [];
     }
+
+    if (path.startsWith('/plans/mine/')) return mine(method, path, body, c);
 
     if (path === '/plans') {
       need(c, 'plans.review');

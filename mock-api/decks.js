@@ -37,6 +37,15 @@ module.exports = function createDecks({ HttpError, need }) {
     if (held) { need(c); return held.kind === 'image' ? { __raw: PNG, type: 'image/png' } : { __raw: placeholderPdf(), type: 'application/pdf' }; }
     if (path === '/files' && method === 'POST') { need(c); return { id: randomUUID(), originalName: 'mock', contentType: 'application/pdf', sizeBytes: 1 }; }
     if (path !== '/decks' && !path.startsWith('/decks/')) return undefined;
+    // what any signed-in rep reads and sends
+    if (path === '/decks/manifest') {
+      need(c);
+      return decks.filter((d) => d.active).flatMap((d) => {
+        const v = versions.filter((x) => x.deckId === d.id && x.status === 'published').sort((a, b) => b.versionNo - a.versionNo)[0];
+        return v ? [{ deckId: d.id, title: d.title, lineId: d.lineId, versionId: v.id, versionNo: v.versionNo, kind: v.kind, fileId: v.fileId, fileSizeBytes: 1, contentType: 'application/pdf', slideCount: v.slideCount, publishedAt: v.publishedAt }] : [];
+      });
+    }
+    if (path === '/decks/usage') { need(c); return { accepted: body.events.length, duplicates: 0, rejected: 0, items: [] }; }
     need(c, 'decks.manage');
     if (path === '/decks') {
       if (method === 'GET') return decks.map(view);

@@ -71,6 +71,7 @@ describe('menu and modules', () => {
   });
 
   it('keeps the admin menu intact', () => {
-    expect(visibleMenu(MENU, all, () => true, () => true).length).toBe(MENU.length);
+    // with every role at once, only the items a role replaces with its own screen are left out
+    expect(visibleMenu(MENU, all, () => true, () => true).length).toBe(MENU.filter((m) => !m.notRole).length);
   });
 });
