@@ -50,6 +50,6 @@ describe('visibleMenu', () => {
   });
 
   it('shows everything to a user with every permission', () => {
-    expect(routes(['users.manage', 'roles.manage', 'modules.manage', 'audit.view', 'pricing.manage', 'master_data.manage', 'catalog.manage', 'registrations.review', 'orders.desk', 'orders.special_discount.decide', 'inventory.view', 'fulfilment.manage', 'doctors.manage', 'plans.review', 'sms.view', 'sales_areas.manage', 'check_ins.view', 'master_data.review']).length).toBe(MENU.length - 3);
+    expect(routes(['users.manage', 'roles.manage', 'modules.manage', 'audit.view', 'pricing.manage', 'master_data.manage', 'catalog.manage', 'registrations.review', 'orders.desk', 'orders.special_discount.decide', 'inventory.view', 'fulfilment.manage', 'doctors.manage', 'plans.review', 'sms.view', 'sales_areas.manage', 'check_ins.view', 'master_data.review', 'forecast.view', 'employee_sales.manage']).length).toBe(MENU.length - 3);
   });
 });
