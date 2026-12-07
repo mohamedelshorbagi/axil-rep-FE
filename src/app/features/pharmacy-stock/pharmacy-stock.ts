@@ -19,6 +19,7 @@ import { PharmacyAssignment, SalesAreasApi } from '../../core/sales-areas/sales-
     <header class="page-head"><div><h1>{{ 'pstock.title' | t }}</h1><p class="muted">{{ 'pstock.subtitle' | t }}</p></div></header>
 
     <label>{{ 'pstock.pharmacy' | t }} <input pInputText [(ngModel)]="pharmacySearch" (ngModelChange)="findPharmacies()" class="ltr" data-testid="pharmacy-search" /></label>
+    @if (searchError(); as e) { <p-message severity="error" data-testid="search-error">{{ e | t }}</p-message> }
     <ul class="pick" data-testid="pharmacy-results">
       @for (p of pharmacies(); track p.id) {
         <li><button type="button" class="link" (click)="choose(p)" data-testid="pharmacy">{{ p.name }} <span class="muted ltr">{{ p.systemCode }}</span></button></li>
@@ -90,6 +91,7 @@ export class PharmacyStock {
   protected readonly maxQuantity = MAX_QUANTITY;
   protected readonly canRecord = () => this.auth.hasPermission('pharmacy_stock.record');
   protected readonly pharmacies = signal<PharmacyAssignment[]>([]);
+  protected readonly searchError = signal<string | null>(null);
   protected readonly products = signal<Product[]>([]);
   protected readonly chosen = signal<PharmacyAssignment | null>(null);
   protected readonly lines = signal<StockLine[]>([]);
@@ -105,8 +107,11 @@ export class PharmacyStock {
   protected productSearch = '';
 
   findPharmacies(): void {
+    this.searchError.set(null);
     if (!this.pharmacySearch.trim()) return this.pharmacies.set([]);
-    this.areas.pharmacies({ search: this.pharmacySearch, salesAreaId: '', unassigned: false }, 0, 10).subscribe({ next: (p) => this.pharmacies.set(p.items), error: () => this.pharmacies.set([]) });
+    this.areas.pharmacies({ search: this.pharmacySearch, salesAreaId: '', unassigned: false }, 0, 10).subscribe({ next: (p) => this.pharmacies.set(p.items),
+      error: (e: HttpErrorResponse) => { this.pharmacies.set([]); this.searchError.set(e.status === 403 ? 'pstock.err.search' : 'orders.err.failed'); },
+    });
   }
 
   choose(p: PharmacyAssignment): void {

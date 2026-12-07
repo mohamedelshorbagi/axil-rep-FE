@@ -1038,5 +1038,6 @@
   "checkIns.far": "Far from pharmacy",
   "checkIns.mock": "Mock location",
   "salesAreas.noStaff": "Changing tele sales or sales rep needs permission to manage users.",
-  "salesAreas.partial": "Some changes failed. Applied:"
+  "salesAreas.partial": "Some changes failed. Applied:",
+  "pstock.err.search": "You do not have permission to search pharmacies."
 }
