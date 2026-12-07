@@ -137,6 +137,18 @@ export const routes: Routes = [
         data: { permission: 'employee_sales.manage' },
       },
       {
+        path: 'my-returns',
+        loadComponent: () => import('./features/returns/my-returns').then((m) => m.MyReturns),
+        canActivate: [roleGuard],
+        data: { role: 'pharmacy' },
+      },
+      {
+        path: 'desk/returns',
+        loadComponent: () => import('./features/returns/returns-desk').then((m) => m.ReturnsDesk),
+        canActivate: [permissionGuard],
+        data: { permission: 'orders.desk' },
+      },
+      {
         path: 'plans',
         loadComponent: () => import('./features/plans/plans').then((m) => m.Plans),
         canActivate: [permissionGuard],
