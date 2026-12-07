@@ -165,8 +165,8 @@ const features = [
   createSalesAreas({ HttpError, need, page }),
   createCheckIns({ HttpError, need, page }),
   createPharmacyStock({ HttpError, need, products }),
+  createDecks({ HttpError, need }), // before visits: it serves the content of presentation files
   createVisits({ HttpError, need, page }),
-  createDecks({ HttpError, need }),
   field,
   admin,
 ];
@@ -346,6 +346,10 @@ http.createServer((req, res) => {
   req.on('end', () => {
     const body = readBody(raw, req.headers['content-type'] || '');
     const send = (status, data) => {
+      if (data && data.__raw) {
+        res.writeHead(status, { 'Content-Type': data.type, 'Access-Control-Allow-Origin': '*' });
+        return res.end(data.__raw);
+      }
       res.writeHead(status, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' });
       res.end(data === null || data === undefined ? '' : JSON.stringify(data));
     };

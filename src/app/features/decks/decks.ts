@@ -1,92 +1,121 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Button } from 'primeng/button';
+import { Dialog } from 'primeng/dialog';
 import { Message } from 'primeng/message';
 import { Tag } from 'primeng/tag';
-import { Observable, switchMap } from 'rxjs';
+import { catchError, forkJoin, map, of, switchMap, tap } from 'rxjs';
 import { AdminApi, MasterItem } from '../../core/admin/admin.api';
 import { AuthService } from '../../core/auth/auth.service';
-import { DECK_FILE_TYPES, Deck, DeckDetail, DeckVersion, DecksApi } from '../../core/decks/decks.api';
-import { FilesApi, saveBlob } from '../../core/files/files.api';
+import { DECK_FILE_TYPES, Deck, DeckDetail, DeckVersion, DecksApi, kindKey } from '../../core/decks/decks.api';
+import { FilesApi } from '../../core/files/files.api';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TPipe } from '../../core/i18n/t.pipe';
+import { Icon } from '../../shared/icon';
+import { DeckDetailView } from './deck-detail';
 
-/** Deck library management: create a deck, upload versions as drafts, publish them. */
+type Filter = 'all' | 'published' | 'draft' | 'inactive';
+
+interface Card { deck: Deck; draft: DeckVersion | null; shown: DeckVersion | null }
+
+/** Presentations (the e-detailing library): a card per presentation, uploading a new one, and its details. */
 @Component({
   selector: 'app-decks',
-  imports: [DatePipe, FormsModule, Button, Message, Tag, TPipe],
+  imports: [FormsModule, Button, Dialog, Message, Tag, TPipe, Icon, DeckDetailView],
   template: `
-    <header class="page-head"><div><h1>{{ 'decks.title' | t }}</h1><p class="muted">{{ 'decks.subtitle' | t }}</p></div></header>
+    <header class="page-head">
+      <div><h1>{{ 'decks.title' | t }}</h1><p class="muted">{{ 'decks.subtitle' | t }}</p></div>
+      <div class="head-actions"><p-button [label]="'decks.uploadNew' | t" (onClick)="openUpload()" data-testid="new" /></div>
+    </header>
     @if (error(); as e) { <p-message severity="error" data-testid="error">{{ e | t }}</p-message> }
+    @if (notice()) { <p-message severity="success" data-testid="notice">{{ notice()! | t }}</p-message> }
 
-    <form class="bar" (ngSubmit)="create()">
-      <input name="title" maxlength="200" [(ngModel)]="title" [placeholder]="'decks.newTitle' | t" data-testid="new-title" />
-      @if (lines().length) {
-        <select name="line" [(ngModel)]="lineId" data-testid="new-line">
-          <option value="">{{ 'decks.anyLine' | t }}</option>
-          @for (l of lines(); track l.id) { <option [value]="l.id">{{ ar() ? l.nameAr : l.nameEn }}</option> }
-        </select>
+    <div class="filters fchips">
+      @for (f of filters; track f) {
+        <button type="button" [attr.aria-pressed]="filter() === f" (click)="filter.set(f)" [attr.data-testid]="'filter-' + f">{{ 'decks.filter.' + f | t }}</button>
       }
-      <p-button type="submit" size="small" [label]="'decks.create' | t" [disabled]="!title.trim() || busy()" data-testid="create" />
-    </form>
+    </div>
 
-    @if (loaded() && decks().length === 0) { <p class="muted" data-testid="empty">{{ 'decks.empty' | t }}</p> }
-    <ul class="list">
-      @for (d of decks(); track d.id) {
-        <li class="item" data-testid="deck">
-          <div class="head">
-            <button type="button" class="link name" (click)="toggle(d)" data-testid="open">{{ d.title }}</button>
-            @if (!d.active) { <p-tag severity="secondary" [value]="'decks.inactive' | t" /> }
-            @if (d.latestPublished !== null) { <p-tag severity="success" [value]="('decks.published' | t) + ' v' + d.latestPublished" /> }
-            @if (d.draftVersion !== null) { <p-tag severity="warn" [value]="('decks.draft' | t) + ' v' + d.draftVersion" /> }
-            <button type="button" class="link end" (click)="setActive(d)" data-testid="active">{{ (d.active ? 'decks.deactivate' : 'decks.activate') | t }}</button>
+    @if (loaded() && shown().length === 0) { <p class="muted" data-testid="empty">{{ 'decks.empty' | t }}</p> }
+    <div class="gallery">
+      @for (c of shown(); track c.deck.id) {
+        <article class="deck" data-testid="deck">
+          <div class="cover" aria-hidden="true">
+            <app-icon name="layers" />
           </div>
-          @if (open(); as o) {
-            @if (o.deck.id === d.id) {
-              <div class="detail">
-                @if (o.versions.length === 0) { <p class="muted">{{ 'decks.noVersions' | t }}</p> }
-                @for (v of o.versions; track v.id) {
-                  <div class="version" data-testid="version">
-                    <b><bdi dir="ltr">v{{ v.versionNo }}</bdi></b>
-                    <span>{{ v.kind }}</span>
-                    @if (v.slideCount !== null) { <span>{{ v.slideCount }} {{ 'decks.slides' | t }}</span> }
-                    <span class="muted"><bdi dir="ltr">{{ v.publishedAt ?? v.createdAt | date: 'short' }}</bdi></span>
-                    @if (v.note) { <span class="muted">{{ v.note }}</span> }
-                    <button type="button" class="link end" (click)="download(o, v)" data-testid="download">{{ 'decks.download' | t }}</button>
-                    @if (v.status === 'draft') {
-                      <button type="button" class="link" [disabled]="busy()" (click)="publish(v)" data-testid="publish">{{ 'decks.publish' | t }}</button>
-                      <button type="button" class="link danger" [disabled]="busy()" (click)="remove(v)" data-testid="delete">{{ 'decks.delete' | t }}</button>
-                    } @else { <p-tag severity="success" [value]="'decks.published' | t" /> }
-                  </div>
-                }
-                <form class="bar" (ngSubmit)="upload()">
-                  <input #picker type="file" [accept]="accept" (change)="pick($event)" data-testid="file" />
-                  <input name="slides" type="number" min="1" max="2000" [(ngModel)]="slides" [placeholder]="'decks.slideCount' | t" />
-                  <input name="note" maxlength="500" [(ngModel)]="note" [placeholder]="'decks.note' | t" />
-                  <p-button type="submit" size="small" [label]="'decks.upload' | t" [loading]="busy()" [disabled]="!file() || busy()" data-testid="upload" />
-                </form>
-                <small class="muted">{{ 'decks.types' | t }}</small>
-              </div>
-            }
-          }
-        </li>
+          <div class="state">
+            @if (!c.deck.active) { <p-tag severity="secondary" [value]="'decks.inactive' | t" /> }
+            @if (c.deck.latestPublished !== null) { <p-tag severity="success" [value]="('decks.published' | t) + ' v' + c.deck.latestPublished" /> }
+            @if (c.deck.draftVersion !== null) { <p-tag severity="warn" [value]="('decks.draft' | t) + ' v' + c.deck.draftVersion" /> }
+          </div>
+          <div class="body">
+            <b>{{ c.deck.title }}</b>
+            <small class="muted">
+              @if (c.shown; as v) {
+                {{ kind(v.kind) | t }}@if (v.slideCount !== null) { · {{ v.slideCount }} {{ 'decks.slides' | t }} }
+              } @else { {{ 'decks.noVersions' | t }} }
+              @if (lineName(c.deck.lineId); as line) { · {{ line }} }
+            </small>
+            <div class="actions">
+              @if (c.draft; as d) { <p-button size="small" [label]="'decks.publish' | t" [disabled]="busy()" (onClick)="publish(d)" data-testid="card-publish" /> }
+              <p-button size="small" severity="secondary" [label]="'decks.manage' | t" (onClick)="openDetail(c.deck)" data-testid="open" />
+            </div>
+          </div>
+        </article>
       }
-    </ul>
+    </div>
+
+    <p-dialog [visible]="uploading()" (visibleChange)="uploading.set($event)" [modal]="true" [header]="'decks.uploadTitle' | t" [style]="{ width: '34rem', maxWidth: '95vw' }">
+      <form class="form" (ngSubmit)="create()" data-testid="upload-form">
+        <label class="drop" (dragover)="$event.preventDefault()" (drop)="drop($event)">
+          <app-icon name="layers" />
+          <b data-testid="file-name">{{ file()?.name ?? ('decks.chooseFile' | t) }}</b>
+          <small>{{ 'decks.types' | t }}</small>
+          <input type="file" [accept]="accept" (change)="pick($event)" data-testid="new-file" />
+        </label>
+        @if (formError(); as e) { <p-message severity="error" data-testid="form-error">{{ e | t }}</p-message> }
+        <label>{{ 'decks.name' | t }}<input name="title" maxlength="200" [(ngModel)]="title" data-testid="new-title" /></label>
+        @if (lines().length) {
+          <label>{{ 'decks.line' | t }}
+            <select name="line" [(ngModel)]="lineId" data-testid="new-line">
+              <option value="">{{ 'decks.anyLine' | t }}</option>
+              @for (l of lines(); track l.id) { <option [value]="l.id">{{ ar() ? l.nameAr : l.nameEn }}</option> }
+            </select>
+          </label>
+        }
+        <label>{{ 'decks.slideCount' | t }}<input name="slides" type="number" min="1" max="2000" [(ngModel)]="slides" /></label>
+        <label>{{ 'decks.note' | t }}<input name="note" maxlength="500" [(ngModel)]="note" /></label>
+        <div class="actions end">
+          <p-button type="button" severity="secondary" [label]="'decks.cancel' | t" (onClick)="uploading.set(false)" />
+          <p-button type="submit" [label]="'decks.uploadDraft' | t" [loading]="busy()" [disabled]="!title.trim() || !file() || busy()" data-testid="create" />
+        </div>
+      </form>
+    </p-dialog>
+
+    <p-dialog [visible]="openId() !== null" (visibleChange)="$event || openId.set(null)" [modal]="true" [header]="openTitle()" [style]="{ width: '52rem', maxWidth: '95vw' }">
+      @if (openId(); as id) { <app-deck-detail [deckId]="id" (changed)="load()" /> }
+    </p-dialog>
   `,
   styles: `
-    .bar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-block: 0.5rem; }
-    .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
-    .item { padding: 0.75rem 1rem; border: 1px solid var(--p-content-border-color, #ddd); border-radius: 12px; background: var(--p-content-background, #fff); }
-    .head, .version { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
-    .detail { margin-block-start: 0.5rem; }
-    input[type="number"] { inline-size: 11rem; }
-    .version { padding-block: 0.35rem; border-block-end: 1px solid var(--p-content-border-color, #eee); }
-    .end { margin-inline-start: auto; }
-    .name { font-weight: 600; }
-    .link { background: none; border: 0; padding: 0; cursor: pointer; color: var(--p-primary-color, #2563eb); }
-    .danger { color: var(--p-red-600, #dc2626); }
+    .muted { color: var(--ink6); }
+    p-message { display: block; margin-block-end: 0.75rem; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; }
+    .deck { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--surf); }
+    .cover { display: grid; place-items: center; aspect-ratio: 16 / 8; background: linear-gradient(135deg, var(--p1), var(--p0)); color: var(--p8); }
+    .cover app-icon { inline-size: 3rem; block-size: 3rem; }
+    .state { position: absolute; inset-block-start: 0.6rem; inset-inline-start: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .body { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.8rem 0.9rem 0.9rem; }
+    .body b { font-size: 1rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block-start: 0.25rem; }
+    .actions.end { justify-content: flex-end; }
+    .form { display: flex; flex-direction: column; gap: 0.75rem; }
+    .form label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.87rem; font-weight: 500; }
+    .form input:not([type='file']), .form select { padding: 0.5rem 0.65rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surf); color: var(--ink); }
+    .form label.drop { align-items: center; gap: 0.4rem; padding: 1.4rem; text-align: center; border: 2px dashed var(--line3); border-radius: 14px; color: var(--ink6); cursor: pointer; }
+    .drop app-icon { inline-size: 2rem; block-size: 2rem; }
+    .drop b { color: var(--ink); overflow-wrap: anywhere; }
+    .drop small { font-weight: 400; }
   `,
 })
 export class Decks implements OnInit {
@@ -95,127 +124,159 @@ export class Decks implements OnInit {
   private readonly i18n = inject(I18nService);
   private readonly auth = inject(AuthService);
   private readonly admin = inject(AdminApi);
-  private readonly picker = viewChild<ElementRef<HTMLInputElement>>('picker');
+
   protected readonly accept = Object.keys(DECK_FILE_TYPES).join(',');
-  protected readonly decks = signal<Deck[]>([]);
+  protected readonly kind = kindKey;
+  protected readonly filters: Filter[] = ['all', 'published', 'draft', 'inactive'];
+  protected readonly filter = signal<Filter>('all');
+  private readonly cards = signal<Card[]>([]);
   protected readonly lines = signal<MasterItem[]>([]);
-  protected readonly open = signal<DeckDetail | null>(null);
   protected readonly file = signal<File | null>(null);
   protected readonly loaded = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly notice = signal<string | null>(null);
+  protected readonly formError = signal<string | null>(null);
+  protected readonly uploading = signal(false);
+  protected readonly openId = signal<string | null>(null);
+
+  protected readonly shown = computed(() => {
+    const f = this.filter();
+    return this.cards().filter(({ deck }) =>
+      f === 'all' ? true : f === 'published' ? deck.latestPublished !== null : f === 'draft' ? deck.draftVersion !== null : !deck.active,
+    );
+  });
+  protected readonly openTitle = computed(() => this.cards().find((c) => c.deck.id === this.openId())?.deck.title ?? '');
+
   title = '';
   lineId = '';
   slides: number | null = null;
   note = '';
+  /** The presentation already made for this upload, so a failed file step is retried without making a second one. */
+  private made: Deck | null = null;
 
   protected ar(): boolean {
     return this.i18n.lang() === 'ar';
   }
 
+  protected lineName(id: string | null): string {
+    const l = this.lines().find((x) => x.id === id);
+    return l ? (this.ar() ? l.nameAr : l.nameEn) : '';
+  }
+
   ngOnInit(): void {
     this.load();
-    // product lines can only be listed with master_data.manage; without it a deck is created for no particular line
+    // product lines can only be listed with master_data.manage; without it a presentation is made for no particular line
     if (this.auth.hasPermission('master_data.manage')) {
       this.admin.listMaster('product-lines', false).subscribe({ next: (l) => this.lines.set(l), error: () => this.lines.set([]) });
     }
   }
 
-  toggle(d: Deck): void {
-    if (this.open()?.deck.id === d.id) {
-      this.open.set(null);
-      return;
-    }
-    this.resetUpload();
-    this.show(d.id);
+  openUpload(): void {
+    this.title = '';
+    this.lineId = '';
+    this.slides = null;
+    this.note = '';
+    this.made = null;
+    this.file.set(null);
+    this.formError.set(null);
+    this.notice.set(null);
+    this.uploading.set(true);
   }
 
-  create(): void {
-    const title = this.title.trim();
-    if (!title) return;
-    this.run(this.api.create(title, this.lineId || null), (d) => { this.title = ''; this.lineId = ''; this.load(); this.show(d.id); });
-  }
-
-  setActive(d: Deck): void {
-    this.run(this.api.update(d.id, { active: !d.active }), () => this.refresh());
+  openDetail(deck: Deck): void {
+    this.notice.set(null);
+    this.openId.set(deck.id);
   }
 
   pick(event: Event): void {
-    const f = (event.target as HTMLInputElement).files?.[0] ?? null;
-    const known = !!f && f.type in DECK_FILE_TYPES;
-    this.file.set(known ? f : null);
-    this.error.set(f && !known ? 'decks.err.type' : null);
+    this.choose((event.target as HTMLInputElement).files?.[0] ?? null);
   }
 
-  upload(): void {
-    const deck = this.open()?.deck;
-    const f = this.file();
-    if (!deck || !f) return;
+  drop(event: DragEvent): void {
+    event.preventDefault();
+    this.choose(event.dataTransfer?.files?.[0] ?? null);
+  }
+
+  /** Makes the presentation, uploads the file and adds it as a draft version. */
+  create(): void {
+    const title = this.title.trim();
+    const file = this.file();
+    if (!title || !file || this.busy()) return;
     const slides = this.slides;
     if (slides !== null && (!Number.isInteger(slides) || slides < 1 || slides > 2000)) {
-      this.error.set('decks.err.slides');
+      this.formError.set('decks.err.slides');
       return;
     }
-    this.run(
-      this.files.upload('deck_version', f).pipe(
-        switchMap((stored) => this.api.addVersion(deck.id, { kind: DECK_FILE_TYPES[f.type], fileId: stored.id, slideCount: slides, note: this.note.trim() || null })),
-      ),
-      () => { this.resetUpload(); this.refresh(); },
-    );
+    this.busy.set(true);
+    this.formError.set(null);
+    const deck$ = this.made ? of(this.made) : this.api.create(title, this.lineId || null).pipe(tap((d) => (this.made = d)));
+    deck$
+      .pipe(
+        switchMap((deck) =>
+          this.files.upload('deck_version', file).pipe(
+            switchMap((stored) => this.api.addVersion(deck.id, { kind: DECK_FILE_TYPES[file.type], fileId: stored.id, slideCount: slides, note: this.note.trim() || null })),
+          ),
+        ),
+      )
+      .subscribe({
+        next: () => {
+          this.busy.set(false);
+          this.uploading.set(false);
+          this.notice.set('decks.uploaded');
+          this.load();
+        },
+        error: (e: HttpErrorResponse) => {
+          this.busy.set(false);
+          this.formError.set(e.status === 400 ? 'decks.err.rejected' : 'orders.err.failed');
+          this.load();
+        },
+      });
   }
 
   publish(v: DeckVersion): void {
-    if (!window.confirm(this.i18n.t('decks.confirmPublish'))) return;
-    this.run(this.api.publish(v.id), () => this.refresh());
-  }
-
-  remove(v: DeckVersion): void {
-    if (!window.confirm(this.i18n.t('decks.confirmDelete'))) return;
-    this.run(this.api.deleteDraft(v.id), () => this.refresh());
-  }
-
-  download(o: DeckDetail, v: DeckVersion): void {
-    const ext = v.kind === 'image' ? '' : `.${v.kind}`;
-    this.files.content(v.fileId).subscribe({ next: (b) => saveBlob(b, `${o.deck.title}-v${v.versionNo}${ext}`), error: () => this.error.set('orders.err.failed') });
-  }
-
-  /** One change at a time; a refusal by the server is shown and the screen re-read. */
-  private run<T>(call: Observable<T>, done: (r: T) => void): void {
-    if (this.busy()) return;
+    if (this.busy() || !window.confirm(this.i18n.t('decks.confirmPublish'))) return;
     this.busy.set(true);
     this.error.set(null);
-    call.subscribe({
-      next: (r) => { this.busy.set(false); done(r); },
+    this.notice.set(null);
+    this.api.publish(v.id).subscribe({
+      next: () => { this.busy.set(false); this.notice.set('decks.publishedNotice'); this.load(); },
       error: (e: HttpErrorResponse) => {
         this.busy.set(false);
-        this.error.set(e.status === 409 ? 'decks.err.conflict' : e.status === 400 ? 'decks.err.rejected' : 'orders.err.failed');
-        this.refresh();
+        this.error.set(e.status === 409 ? 'decks.err.conflict' : 'orders.err.failed');
+        this.load();
       },
     });
   }
 
-  private resetUpload(): void {
-    this.file.set(null);
-    this.slides = null;
-    this.note = '';
-    const input = this.picker()?.nativeElement;
-    if (input) input.value = '';
+  /** The list does not say which file a presentation holds, so each one's versions are read as well. */
+  load(): void {
+    this.api
+      .list()
+      .pipe(
+        switchMap((decks) =>
+          decks.length
+            ? forkJoin(decks.map((deck) => this.api.detail(deck.id).pipe(catchError(() => of(null)), map((d) => card(deck, d)))))
+            : of([] as Card[]),
+        ),
+      )
+      .subscribe({
+        next: (c) => { this.cards.set(c); this.loaded.set(true); },
+        error: () => this.error.set('orders.err.failed'),
+      });
   }
 
-  private refresh(): void {
-    this.load();
-    const o = this.open();
-    if (o) this.show(o.deck.id);
+  private choose(f: File | null): void {
+    const known = !!f && f.type in DECK_FILE_TYPES;
+    this.file.set(known ? f : null);
+    this.formError.set(f && !known ? 'decks.err.type' : null);
+    // the file's name is a good first title; whatever was typed is kept
+    if (known && !this.title.trim()) this.title = f.name.replace(/\.[^.]+$/, '');
   }
+}
 
-  private show(id: string): void {
-    this.api.detail(id).subscribe({ next: (d) => this.open.set(d), error: () => this.error.set('orders.err.failed') });
-  }
-
-  private load(): void {
-    this.api.list().subscribe({
-      next: (d) => { this.decks.set(d); this.loaded.set(true); },
-      error: () => this.error.set('orders.err.failed'),
-    });
-  }
+function card(deck: Deck, detail: DeckDetail | null): Card {
+  const versions = detail?.versions ?? [];
+  const draft = versions.find((v) => v.status === 'draft') ?? null;
+  return { deck, draft, shown: versions.find((v) => v.status === 'published') ?? draft };
 }

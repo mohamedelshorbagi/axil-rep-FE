@@ -21,6 +21,12 @@ export interface DeckVersion {
   createdAt: string;
 }
 export interface DeckDetail { deck: Deck; versions: DeckVersion[] }
+export interface SlideUsage { slideNo: number; views: number; totalSeconds: number; averageSeconds: number }
+export interface UsageReport { deckId: string; versionNo: number | null; slides: SlideUsage[] }
+
+/** Translation key of a file kind; an unknown kind shows as itself. */
+export const kindKey = (kind: string): string => (['pdf', 'pptx', 'docx', 'image', 'video'].includes(kind) ? `decks.kind.${kind}` : kind);
+
 export interface VersionInput { kind: DeckKind; fileId: string; slideCount: number | null; note: string | null }
 
 /**
@@ -40,6 +46,10 @@ export class DecksApi {
   private readonly http = inject(HttpClient);
   private readonly root = `${inject(AppConfigService).value.apiBaseUrl}/decks`;
 
+  /** Time per slide as the reps' phones recorded it, for all published versions or one. */
+  usage(id: string, version: number | null): Observable<UsageReport> {
+    return this.http.get<UsageReport>(`${this.root}/${id}/usage`, version === null ? {} : { params: { version } });
+  }
   list(): Observable<Deck[]> { return this.http.get<Deck[]>(this.root); }
   detail(id: string): Observable<DeckDetail> { return this.http.get<DeckDetail>(`${this.root}/${id}`); }
   create(title: string, lineId: string | null): Observable<Deck> { return this.http.post<Deck>(this.root, { title, lineId }); }
