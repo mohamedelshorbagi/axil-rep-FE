@@ -15,6 +15,7 @@ None.
 None.
 
 ## Waiting for review
+- AXILR-70 fix: `/check-ins` now reads the backend's `/deliveries` (AXILR-69), permission `deliveries.view`. Flagged deliveries load their check-ins at once, others on request. Dates filter by assignment date. The backend has no list of delivery reps, so the rep filter offers those seen in the results. Not run against a live backend.
 - AXILR-159 fix: a failed pharmacy search is now shown (it looked like "no results"). The search itself was repaired with AXILR-128. It needs `sales_areas.view` or `sales_areas.manage` as well as the stock permission, and none of these is seeded yet. Mock routes added (`mock-api/pharmacy-stock.js`). Not run against a live backend.
 - AXILR-128 fix: the screen now uses the backend's `/sales/areas` and `/sales/pharmacies` (AXILR-127). Bulk reassign is one call per pharmacy and change and reports partial failure. The backend has no staff lookup, so tele sales and sales rep can be changed only with `users.manage`. `sales_areas.*` permissions are not seeded yet. The pharmacy search on `/pharmacy-stock` uses the same endpoint. Not run against a live backend.
 - AXILR-93 fix: the offer audience list now offers geographic areas (`GET /public/registrations/areas`, active only), which is what the backend's offer `areaId` refers to. It listed sales areas from an address the backend does not have. Not run against a live backend.

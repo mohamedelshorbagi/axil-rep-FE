@@ -1027,17 +1027,17 @@
   "checkIns.to": "To",
   "checkIns.flaggedOnly": "Flagged only",
   "checkIns.empty": "No check-ins match.",
-  "checkIns.time": "Time",
+  "checkIns.time": "Assigned",
   "checkIns.rep": "Rep",
   "checkIns.pharmacy": "Pharmacy",
   "checkIns.order": "Order",
-  "checkIns.distance": "Distance",
   "checkIns.meters": "m",
-  "checkIns.flags": "Flags",
-  "checkIns.reason": "Reason given",
   "checkIns.far": "Far from pharmacy",
   "checkIns.mock": "Mock location",
   "salesAreas.noStaff": "Changing tele sales or sales rep needs permission to manage users.",
   "salesAreas.partial": "Some changes failed. Applied:",
-  "pstock.err.search": "You do not have permission to search pharmacies."
+  "pstock.err.search": "You do not have permission to search pharmacies.",
+  "checkIns.checkIns": "Check-ins",
+  "checkIns.show": "Show check-ins",
+  "checkIns.none": "Not checked in yet"
 }

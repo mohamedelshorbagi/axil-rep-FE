@@ -33,7 +33,7 @@ export const MENU: readonly MenuItem[] = [
   { labelKey: 'menu.desk', route: '/desk', icon: 'clipboard', group: 'desk', permission: 'orders.desk', module: 'orders' },
   { labelKey: 'menu.specialDiscounts', route: '/special-discounts', icon: 'percent', group: 'desk', permission: 'orders.special_discount.decide', module: 'orders' },
   { labelKey: 'menu.salesAreas', route: '/sales-areas', icon: 'layers', group: 'desk', permission: 'sales_areas.manage' },
-  { labelKey: 'menu.checkIns', route: '/check-ins', icon: 'truck', group: 'field', permission: 'check_ins.view' },
+  { labelKey: 'menu.checkIns', route: '/check-ins', icon: 'truck', group: 'field', permission: 'deliveries.view' },
   { labelKey: 'menu.doctors', route: '/doctors', icon: 'users', group: 'field', anyPermission: ['doctors.view', 'doctors.manage'], module: 'doctors' },
   { labelKey: 'menu.territories', route: '/doctors/territories', icon: 'grid', group: 'field', permission: 'doctors.manage', module: 'doctors' },
   { labelKey: 'menu.suggestions', route: '/master-data/suggestions', icon: 'tag', group: 'field', permission: 'master_data.review', module: 'doctors' },
