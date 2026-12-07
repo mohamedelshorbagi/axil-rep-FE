@@ -10,6 +10,7 @@ import { Paginator, PaginatorState } from 'primeng/paginator';
 import { Tag } from 'primeng/tag';
 import { Textarea } from 'primeng/textarea';
 import { DeskApi, DeskOrder, DeskOrderSummary, QuantityEdit, deskActions } from '../../core/orders/desk.api';
+import { PharmacySmsCard } from './pharmacy-sms-card';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { PrintPageService } from '../../core/print/print-page.service';
 import { TPipe } from '../../core/i18n/t.pipe';
@@ -45,7 +46,7 @@ type Mode = 'edit' | 'reject' | 'cancel' | null;
 /** Tele sales: the queue of incoming orders, quantity changes, accept, reject and cancel. */
 @Component({
   selector: 'app-order-desk',
-  imports: [FormsModule, DatePipe, Button, InputNumber, InputText, Message, Paginator, Tag, Textarea, TPipe],
+  imports: [FormsModule, DatePipe, Button, PharmacySmsCard, InputNumber, InputText, Message, Paginator, Tag, Textarea, TPipe],
   template: `
     <header class="page-head">
       <div>
@@ -127,6 +128,7 @@ type Mode = 'edit' | 'reject' | 'cancel' | null;
                   <tr class="net"><th>{{ 'cart.net' | t }}</th><td class="ltr" data-testid="detail-net">{{ money(d.order.net) }}</td></tr>
                 </table>
                 @if (d.order.note) { <p class="muted">{{ d.order.note }}</p> }
+                <app-pharmacy-sms-card [pharmacyId]="d.order.pharmacyId" />
 
                 <h3>{{ 'orders.timeline' | t }}</h3>
                 <ol class="timeline" data-testid="timeline">
