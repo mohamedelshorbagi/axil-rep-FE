@@ -55,13 +55,17 @@ import { SettingsPanel } from './settings-panel';
     </aside>
     <div class="main">
       <header class="top">
-        <div class="crumb" data-testid="crumb">
+        <nav class="crumb" aria-label="Breadcrumb" data-testid="crumb">
           @if (here(); as page) {
-            <span>{{ 'nav.group.' + (page.group ?? 'overview') | t }}</span>
+            <a [routerLink]="groupRoute()" data-testid="crumb-group">{{ 'nav.group.' + (page.group ?? 'overview') | t }}</a>
             <app-icon name="right" class="flip" />
-            <span class="current">{{ page.labelKey | t }}</span>
+            <a [routerLink]="page.route" [class.current]="!below()" [attr.aria-current]="below() ? null : 'page'" data-testid="crumb-page">{{ page.labelKey | t }}</a>
+            @if (below()) {
+              <app-icon name="right" class="flip" />
+              <span class="current" aria-current="page" data-testid="crumb-detail">{{ 'crumb.detail' | t }}</span>
+            }
           }
-        </div>
+        </nav>
         <app-global-search [menu]="menu()" />
         <app-notification-bell />
         <button type="button" class="iconbtn" [attr.aria-label]="'settings.title' | t" (click)="settingsOpen.set(true)" data-testid="settings-button"><app-icon name="settings" /></button>
@@ -101,6 +105,18 @@ export class Shell {
     return this.menu()
       .filter((m) => path === m.route || path.startsWith(`${m.route}/`))
       .sort((a, b) => b.route.length - a.route.length)[0];
+  });
+
+  /** A heading has no page of its own: it opens the first screen the user has under it. */
+  protected readonly groupRoute = computed(() => {
+    const group = this.here()?.group ?? 'overview';
+    return this.menu().find((m) => (m.group ?? 'overview') === group)?.route;
+  });
+
+  /** True on a page below a menu screen, such as one weekly plan. */
+  protected readonly below = computed(() => {
+    const route = this.here()?.route;
+    return !!route && this.url().split(/[?#]/)[0] !== route;
   });
 
   protected readonly menu = computed(() => visibleMenu(MENU, (p) => this.auth.hasPermission(p), (m) => this.appConfig.moduleEnabled(m), (r) => this.auth.hasRole(r)));

@@ -1124,5 +1124,6 @@
   "bell.readAll": "Mark all as read",
   "bell.empty": "No notifications",
   "bell.failed": "Could not load notifications",
-  "bell.seeAll": "See all notifications"
+  "bell.seeAll": "See all notifications",
+  "crumb.detail": "Details"
 }
