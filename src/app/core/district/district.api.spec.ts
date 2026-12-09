@@ -1,4 +1,4 @@
-import { Allocation, DistrictDashboard, changedRows, forecast, forecastShare, laggingLine, overAllocated, parseUnits, pct, shareTone, syncStale, totalFor, validateDecision } from './district.api';
+import { Allocation, DistrictDashboard, changedRows, forecast, forecastShare, laggingLine, lowestDay, overAllocated, parseUnits, pct, previousMonth, quarterOf, shareTone, syncStale, totalFor, validateDecision, weakestClass, weekCounts } from './district.api';
 
 const allocation = (): Allocation => ({
   month: '2026-12',
@@ -68,5 +68,27 @@ describe('district helpers', () => {
     expect(syncStale('2026-12-10T08:00:00Z', now)).toBe(false);
     expect(syncStale('2026-12-08T08:00:00Z', now)).toBe(true);
     expect(syncStale(null, now)).toBe(true);
+  });
+});
+
+describe('district dashboard helpers', () => {
+  it('finds the quarter and the month before', () => {
+    expect(quarterOf('2026-12')).toBe(4);
+    expect(quarterOf('2026-01')).toBe(1);
+    expect(quarterOf('2026-07')).toBe(3);
+    expect(previousMonth('2026-12')).toBe('2026-11');
+    expect(previousMonth('2026-01')).toBe('2025-12');
+  });
+
+  it('counts a week of plans by status', () => {
+    const rows = [{ status: 'approved' }, { status: 'waiting' }, { status: 'waiting' }, { status: 'sent_back' }, { status: 'not_sent' }].map((r, i) => ({ repId: `r${i}`, repName: 'x', visits: 1, status: r.status as 'approved' }));
+    expect(weekCounts(rows)).toEqual({ approved: 1, waiting: 2, notSent: 1 });
+  });
+
+  it('finds the weakest day, leaving out the last one, and the weakest class', () => {
+    expect(lowestDay([{ done: 5 }, { done: 2 }, { done: 6 }, { done: 0 }])).toBe(1);
+    expect(lowestDay([{ done: 3 }])).toBe(-1);
+    expect(weakestClass([{ classCode: 'A', covered: 9, total: 10 }, { classCode: 'C', covered: 4, total: 10 }])).toEqual({ classCode: 'C', missed: 6, total: 10 });
+    expect(weakestClass([])).toBeNull();
   });
 });
