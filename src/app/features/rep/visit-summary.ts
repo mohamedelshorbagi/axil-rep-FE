@@ -29,14 +29,7 @@ export function slideBars(deck: VisitPresentation): Shown {
   selector: 'app-rep-visit-summary',
   imports: [DatePipe, DecimalPipe, RouterLink, Button, Tag, TPipe],
   templateUrl: './visit-summary.html',
-  styles: `
-    .bars { display: grid; gap: 0.6rem; padding: 0.9rem 1rem 0; }
-    .bar-row { display: grid; grid-template-columns: 5rem minmax(0, 1fr) 3.5rem; align-items: center; gap: 0.75rem; font-size: 0.9rem; }
-    .bar-row bdi { text-align: end; }
-    .track { block-size: 0.6rem; border-radius: 999px; background: var(--line2); overflow: hidden; }
-    .track i { display: block; block-size: 100%; border-radius: 999px; background: var(--p6); }
-    audio { max-inline-size: 14rem; block-size: 2.2rem; }
-  `,
+  styleUrl: './visit-summary.scss',
 })
 export class RepVisitSummary implements OnInit, OnDestroy {
   readonly detail = input.required<RepVisitDetail>();

@@ -29,27 +29,7 @@ type Mode = 'receive' | 'count' | 'writeoff';
   selector: 'app-stock',
   imports: [FormsModule, DatePipe, Button, Checkbox, Dialog, InputNumber, InputText, Message, Paginator, Tag, Textarea, TPipe],
   templateUrl: './stock.html',
-  styles: `
-    .head-actions { display: flex; gap: 0.5rem; }
-    .cards { display: flex; gap: 0.75rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
-    .card { border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; padding: 0.5rem 0.9rem; display: flex; flex-direction: column; min-width: 9rem; }
-    .card strong { font-size: 1.4rem; }
-    .card.warn { border-color: var(--p-orange-500, #f97316); }
-    .filters { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 0.75rem; }
-    .check { display: inline-flex; gap: 0.4rem; align-items: center; }
-    .products { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
-    .product { border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; padding: 0.6rem 0.75rem; min-width: 0; }
-    .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
-    .nums { margin-inline-start: auto; }
-    .detail { margin-top: 0.6rem; border-top: 1px solid var(--p-content-border-color, #ddd); padding-top: 0.5rem; }
-    .batches { width: 100%; border-collapse: collapse; margin: 0.5rem 0; }
-    .batches th, .batches td { padding: 0.25rem 0.4rem; text-align: start; }
-    .end { text-align: end !important; }
-    .moves { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; display: flex; flex-direction: column; gap: 0.2rem; }
-    .form { display: flex; flex-direction: column; gap: 0.4rem; }
-    .small { font-size: 0.9rem; margin: 0; }
-    .err { color: var(--p-red-500, #ef4444); }
-  `,
+  styleUrl: './stock.scss',
 })
 export class Stock implements OnInit {
   private readonly api = inject(InventoryApi);

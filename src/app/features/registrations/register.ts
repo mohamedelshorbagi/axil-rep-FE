@@ -54,24 +54,7 @@ export function validateRegistration(f: RegistrationForm, files: RegistrationFil
   selector: 'app-register',
   imports: [FormsModule, RouterLink, Button, InputNumber, InputText, Message, Select, ToggleSwitch, TPipe],
   templateUrl: './register.html',
-  styles: `
-    :host { display: block; }
-    .page { max-inline-size: 42rem; margin: 2rem auto; padding: 0 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
-    h1 { margin: 0; font-size: 1.4rem; }
-    h2 { margin: 0 0 0.5rem; font-size: 1.15rem; font-weight: 500; }
-    h3 { margin-block: 1.25rem 0.25rem; font-size: 1rem; }
-    .form { display: flex; flex-direction: column; gap: 0.35rem; }
-    .form label { font-weight: 500; margin-block-start: 0.5rem; }
-    .two, .three { display: grid; gap: 0.75rem; }
-    .two { grid-template-columns: 1fr 1fr; }
-    .three { grid-template-columns: 1fr 1fr 1fr; }
-    .two > div, .three > div { display: flex; flex-direction: column; gap: 0.35rem; }
-    .check { display: flex; align-items: center; gap: 0.5rem; margin-block: 0.5rem; }
-    .muted { color: var(--p-text-muted-color, #6b7280); margin: 0; }
-    .err { color: var(--p-red-600, #dc2626); }
-    .ltr { direction: ltr; unicode-bidi: plaintext; text-align: start; }
-    @media (max-width: 40rem) { .two, .three { grid-template-columns: 1fr; } }
-  `,
+  styleUrl: './register.scss',
 })
 export class Register implements OnInit {
   private readonly api = inject(RegistrationsApi);

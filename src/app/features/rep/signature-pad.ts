@@ -7,9 +7,7 @@ import { TPipe } from '../../core/i18n/t.pipe';
   selector: 'app-signature-pad',
   imports: [Button, TPipe],
   templateUrl: './signature-pad.html',
-  styles: `
-    canvas { inline-size: 100%; max-inline-size: 600px; aspect-ratio: 3 / 1; background: #fff; border: 1px dashed var(--line); border-radius: 10px; touch-action: none; display: block; margin-block-end: 0.4rem; }
-  `,
+  styleUrl: './signature-pad.scss',
 })
 export class SignaturePad {
   readonly changed = output<File | null>();

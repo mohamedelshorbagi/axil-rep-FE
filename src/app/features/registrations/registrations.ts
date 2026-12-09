@@ -44,16 +44,7 @@ export function validateNewCode(code: string): string | null {
   selector: 'app-registrations',
   imports: [FormsModule, Button, Dialog, InputText, Message, Paginator, RadioButton, Select, Tag, Textarea, ToggleSwitch, TPipe],
   templateUrl: './registrations.html',
-  styleUrl: '../admin/admin.scss',
-  styles: `
-    dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; margin: 0; }
-    dt { color: var(--p-text-muted-color, #6b7280); }
-    dd { margin: 0; }
-    h3 { margin-block: 1rem 0.5rem; font-size: 1rem; }
-    .docs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-    .match { display: flex; align-items: center; gap: 0.5rem; padding-block: 0.25rem; }
-    .detail { display: flex; flex-direction: column; }
-  `,
+  styleUrls: ['../admin/admin.scss', './registrations.scss'],
 })
 export class Registrations implements OnInit {
   private readonly api = inject(RegistrationsApi);

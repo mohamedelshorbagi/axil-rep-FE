@@ -13,11 +13,7 @@ import { TPipe } from '../../core/i18n/t.pipe';
   selector: 'app-territories',
   imports: [FormsModule, Button, Message, TPipe],
   templateUrl: './territories.html',
-  styles: `
-    .row { display: flex; gap: 0.6rem; align-items: center; margin-bottom: 0.75rem; }
-    .areas { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.4rem; }
-    .check { display: inline-flex; gap: 0.4rem; align-items: center; }
-  `,
+  styleUrl: './territories.scss',
 })
 export class Territories implements OnInit {
   private readonly api = inject(DoctorsApi);

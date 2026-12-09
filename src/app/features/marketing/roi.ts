@@ -14,18 +14,7 @@ import { MarketingApi, RoiLine, RoiReport, SALES_HEADER, SalesPreview, SalesRow,
   selector: 'app-roi',
   imports: [FormsModule, NgTemplateOutlet, Button, Message, Textarea, TPipe],
   templateUrl: './roi.html',
-  styles: `
-    .bar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin-bottom: 0.75rem; }
-    .scroll { overflow-x: auto; }
-    .tbl { width: 100%; border-collapse: collapse; }
-    .tbl th, .tbl td { padding: 0.35rem 0.5rem; text-align: start; border-bottom: 1px solid var(--p-content-border-color, #ddd); }
-    .tbl .r { text-align: end; }
-    .bad { color: var(--p-red-600, #dc2626); }
-    .up { display: grid; gap: 0.5rem; max-width: 46rem; margin-top: 1.5rem; }
-    .row { display: flex; gap: 0.6rem; }
-    .small { font-size: 0.85rem; }
-    textarea { width: 100%; }
-  `,
+  styleUrl: './roi.scss',
 })
 export class Roi {
   private readonly api = inject(MarketingApi);

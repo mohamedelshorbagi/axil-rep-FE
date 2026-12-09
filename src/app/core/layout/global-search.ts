@@ -31,19 +31,7 @@ const PER_SOURCE = 5;
   imports: [Icon, TPipe],
   host: { '(document:click)': 'onOutside($event)' },
   templateUrl: './global-search.html',
-  styles: `
-    :host { position: relative; display: block; inline-size: 22rem; max-inline-size: 100%; }
-    .box { display: flex; align-items: center; gap: 0.5rem; block-size: 38px; padding-inline: 0.75rem; border: 1px solid var(--line); border-radius: 9px; background: var(--canvas); color: var(--ink6); }
-    .box:focus-within { border-color: var(--p6); }
-    input { flex: 1; min-inline-size: 0; border: 0; outline: 0; background: none; color: var(--ink); font-size: 0.87rem; }
-    .panel { position: absolute; z-index: 40; inset-block-start: calc(100% + 6px); inset-inline-start: 0; inline-size: 100%; max-block-size: 70vh; overflow-y: auto; padding: 0.35rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surf); box-shadow: 0 16px 32px -12px rgb(15 23 42 / 0.3); }
-    small { display: block; padding: 0.45rem 0.55rem 0.2rem; font-size: 0.75rem; color: var(--ink6); }
-    button { display: flex; align-items: center; gap: 0.6rem; inline-size: 100%; padding: 0.45rem 0.55rem; text-align: start; border: 0; border-radius: 8px; background: none; color: var(--ink); font-size: 0.9rem; cursor: pointer; }
-    button.on, button:hover { background: var(--p0); }
-    .label { flex: 1; min-inline-size: 0; }
-    .hint { font-size: 0.78rem; color: var(--ink6); }
-    p { margin: 0; padding: 0.6rem; font-size: 0.85rem; color: var(--ink6); }
-  `,
+  styleUrl: './global-search.scss',
 })
 export class GlobalSearch {
   /** The menu items this user can see: they decide what may be searched. */

@@ -15,7 +15,7 @@ const PAGE_SIZE = 20;
 /** The rep's own visits (the server scopes the list), with the product ratings of the completed ones. */
 @Component({
   selector: 'app-rep-visits',
-  styles: `tr.open { cursor: pointer; }`,
+  styleUrl: './my-visits.scss',
   imports: [DatePipe, RouterLink, Message, Paginator, Tag, TPipe],
   templateUrl: './my-visits.html',
 })

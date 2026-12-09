@@ -21,25 +21,7 @@ const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
   selector: 'app-deck-detail',
   imports: [DatePipe, DecimalPipe, FormsModule, Button, Message, Tag, TPipe],
   templateUrl: './deck-detail.html',
-  styles: `
-    .bar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-block: 0.5rem; }
-    h3 { margin: 1.25rem 0 0.4rem; font-size: 0.95rem; }
-    .version { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; padding-block: 0.45rem; border-block-end: 1px solid var(--line); font-size: 0.9rem; }
-    .end { margin-inline-start: auto; }
-    .muted { color: var(--ink6); }
-    .short { inline-size: 9rem; }
-    input, select { padding: 0.4rem 0.55rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surf); color: var(--ink); }
-    .link { background: none; border: 0; padding: 0; cursor: pointer; color: var(--p6); }
-    .danger { color: var(--p-red-600, #dc2626); }
-    .viewer { margin-block-start: 0.75rem; }
-    iframe, img { display: block; inline-size: 100%; border: 1px solid var(--line); border-radius: 10px; }
-    iframe { block-size: 24rem; }
-    img { max-block-size: 24rem; object-fit: contain; }
-    .usage { list-style: none; margin: 0 0 0.4rem; padding: 0; display: grid; gap: 0.4rem; font-size: 0.87rem; }
-    .usage li { display: grid; grid-template-columns: 5rem minmax(0, 1fr) 4.5rem 5.5rem; gap: 0.6rem; align-items: center; }
-    .track { display: block; block-size: 8px; border-radius: 4px; background: var(--line2); }
-    .track i { display: block; block-size: 100%; border-radius: 4px; background: var(--p6); }
-  `,
+  styleUrl: './deck-detail.scss',
 })
 export class DeckDetailView implements OnInit {
   readonly deckId = input.required<string>();

@@ -15,15 +15,7 @@ const PAGE_SIZE = 20;
   selector: 'app-sms-report',
   imports: [FormsModule, DatePipe, Button, Message, Paginator, TPipe],
   templateUrl: './sms-report.html',
-  styles: `
-    .bar { display: flex; flex-wrap: wrap; gap: 1rem; margin-block-end: 0.75rem; }
-    .scroll { overflow-x: auto; }
-    .tbl { width: 100%; border-collapse: collapse; }
-    .tbl th, .tbl td { padding: 0.5rem 0.6rem; text-align: start; border-bottom: 1px solid var(--p-content-border-color, #ddd); }
-    .tbl .r { text-align: end; }
-    .bad { color: var(--p-red-600, #dc2626); font-weight: 600; }
-    h2 { margin-block: 1.5rem 0.5rem; font-size: 1.1rem; }
-  `,
+  styleUrl: './sms-report.scss',
 })
 export class SmsReport implements OnInit {
   private readonly api = inject(NotificationsApi);

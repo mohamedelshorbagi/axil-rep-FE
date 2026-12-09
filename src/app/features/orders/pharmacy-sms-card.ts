@@ -12,11 +12,7 @@ import { PharmacySmsApi, PharmacySmsSwitches, SMS_SWITCH_KEYS, switchesChanged }
   selector: 'app-pharmacy-sms-card',
   imports: [FormsModule, Button, Checkbox, Message, TPipe],
   templateUrl: './pharmacy-sms-card.html',
-  styles: `
-    .sms { margin-top: 0.75rem; border-top: 1px solid var(--p-content-border-color, #ddd); padding-top: 0.5rem; display: grid; gap: 0.4rem; justify-items: start; }
-    .sms h3 { font-size: 1rem; margin: 0; }
-    .sw { display: inline-flex; gap: 0.5rem; align-items: center; }
-  `,
+  styleUrl: './pharmacy-sms-card.scss',
 })
 export class PharmacySmsCard {
   private readonly api = inject(PharmacySmsApi);

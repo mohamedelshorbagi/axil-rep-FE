@@ -31,26 +31,7 @@ export function validateRejectReason(reason: string): string | null {
   selector: 'app-special-discounts',
   imports: [FormsModule, DatePipe, Button, InputNumber, Message, Paginator, Select, Tag, Textarea, TPipe],
   templateUrl: './special-discounts.html',
-  styles: `
-    .filters { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
-    .filters p-select { min-width: 14rem; }
-    .orders { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
-    .order { border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; padding: 0.6rem 0.75rem; min-width: 0; }
-    .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
-    .amount { margin-inline-start: auto; font-weight: 600; }
-    .small { font-size: 0.85rem; margin: 0.25rem 0 0; }
-    .detail { margin-top: 0.6rem; border-top: 1px solid var(--p-content-border-color, #ddd); padding-top: 0.5rem; }
-    .lines, .sum { width: 100%; border-collapse: collapse; }
-    .lines td { padding: 0.2rem 0.4rem; }
-    .end, .sum td { text-align: end; }
-    .sum th { text-align: start; font-weight: 400; }
-    .sum .net th, .sum .net td { font-weight: 700; border-top: 1px solid var(--p-content-border-color, #ddd); }
-    .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
-    .form { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.6rem; max-width: 28rem; }
-    .preview { margin: 0; }
-    .reason { font-style: italic; }
-    .err { color: var(--p-red-500, #ef4444); }
-  `,
+  styleUrl: './special-discounts.scss',
 })
 export class SpecialDiscounts implements OnInit {
   private readonly api = inject(SpecialDiscountApi);

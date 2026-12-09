@@ -12,15 +12,7 @@ import { NOT_VISITED_TYPES, REPORTS, ReportFilters, ReportKey, ReportTable, Repo
   selector: 'app-reports',
   imports: [FormsModule, Button, Message, TPipe],
   templateUrl: './reports.html',
-  styles: `
-    .tabs, .filters, .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: end; margin-bottom: 0.75rem; }
-    .row { align-items: center; }
-    .small { width: 6rem; }
-    .scroll { overflow-x: auto; }
-    .tbl { width: 100%; border-collapse: collapse; }
-    .tbl th, .tbl td { padding: 0.35rem 0.5rem; text-align: start; border-bottom: 1px solid var(--p-content-border-color, #ddd); }
-    .tbl .r { text-align: end; }
-  `,
+  styleUrl: './reports.scss',
 })
 export class Reports {
   private readonly api = inject(ReportsApi);

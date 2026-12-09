@@ -14,17 +14,7 @@ import { CSV_HEADER, ForecastApi, SalesImport, SalesPreview, checkCsv } from '..
   selector: 'app-employee-sales',
   imports: [FormsModule, DatePipe, Button, Message, Textarea, TPipe],
   templateUrl: './employee-sales.html',
-  styles: `
-    .up { display: grid; gap: 0.5rem; max-width: 46rem; margin-bottom: 1rem; }
-    textarea { width: 100%; }
-    .row { display: flex; gap: 0.6rem; }
-    .small { font-size: 0.85rem; }
-    .scroll { overflow-x: auto; }
-    .tbl { width: 100%; border-collapse: collapse; }
-    .tbl th, .tbl td { padding: 0.35rem 0.5rem; text-align: start; border-bottom: 1px solid var(--p-content-border-color, #ddd); }
-    .tbl .r { text-align: end; }
-    .bad td { color: var(--p-red-600, #dc2626); }
-  `,
+  styleUrl: './employee-sales.scss',
 })
 export class EmployeeSales implements OnInit {
   private readonly api = inject(ForecastApi);

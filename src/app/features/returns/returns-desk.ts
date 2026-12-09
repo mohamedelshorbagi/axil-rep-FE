@@ -20,17 +20,7 @@ const PAGE_SIZE = 20;
   selector: 'app-returns-desk',
   imports: [FormsModule, DatePipe, Button, Dialog, Message, Paginator, Tag, Textarea, TPipe],
   templateUrl: './returns-desk.html',
-  styles: `
-    .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
-    .list { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
-    .card { border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; padding: 0.6rem 0.75rem; }
-    .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
-    .tbl { width: 100%; border-collapse: collapse; margin: 0.5rem 0; }
-    .tbl th, .tbl td { padding: 0.3rem 0.5rem; text-align: start; border-bottom: 1px solid var(--p-content-border-color, #ddd); }
-    .tbl .r { text-align: end; }
-    .small { width: 6rem; }
-    textarea { width: 100%; }
-  `,
+  styleUrl: './returns-desk.scss',
 })
 export class ReturnsDesk implements OnInit {
   private readonly api = inject(ReturnsApi);

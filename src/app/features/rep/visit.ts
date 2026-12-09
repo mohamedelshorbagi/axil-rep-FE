@@ -27,10 +27,7 @@ import { Recording, VoiceRecorder } from './voice-recorder';
   selector: 'app-rep-visit',
   imports: [DatePipe, DecimalPipe, FormsModule, Button, Message, Tag, Textarea, TPipe, DeckPlayer, SignaturePad, VoiceRecorder, RepVisitSummary],
   templateUrl: './visit.html',
-  styles: `
-    .stars button { background: none; border: 0; cursor: pointer; font-size: 1.5rem; color: var(--line); padding: 0 0.1rem; }
-    .stars button.on { color: #f5a623; }
-  `,
+  styleUrl: './visit.scss',
 })
 export class RepVisitScreen implements OnInit {
   private readonly visitId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';

@@ -21,15 +21,7 @@ export function statusSeverity(s: string): 'info' | 'success' | 'danger' | 'seco
   selector: 'app-plans',
   imports: [FormsModule, DatePipe, RouterLink, Button, Message, Paginator, Tag, TPipe],
   templateUrl: './plans.html',
-  styles: `
-    .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
-    .week { margin-inline-start: auto; display: inline-flex; gap: 0.4rem; align-items: center; }
-    .scroll { overflow-x: auto; }
-    .tbl { width: 100%; border-collapse: collapse; }
-    .tbl th, .tbl td { padding: 0.5rem 0.6rem; text-align: start; border-bottom: 1px solid var(--p-content-border-color, #ddd); }
-    .tbl .r { text-align: end; }
-    .warn { color: var(--p-amber-600, #d97706); font-weight: 600; }
-  `,
+  styleUrl: './plans.scss',
 })
 export class Plans implements OnInit {
   private readonly api = inject(PlansApi);

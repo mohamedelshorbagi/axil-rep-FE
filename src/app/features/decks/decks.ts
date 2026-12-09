@@ -24,26 +24,7 @@ interface Card { deck: Deck; draft: DeckVersion | null; shown: DeckVersion | nul
   selector: 'app-decks',
   imports: [FormsModule, Button, Dialog, Message, Tag, TPipe, Icon, DeckDetailView],
   templateUrl: './decks.html',
-  styles: `
-    .muted { color: var(--ink6); }
-    p-message { display: block; margin-block-end: 0.75rem; }
-    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; }
-    .deck { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--surf); }
-    .cover { display: grid; place-items: center; aspect-ratio: 16 / 8; background: linear-gradient(135deg, var(--p1), var(--p0)); color: var(--p8); }
-    .cover app-icon { inline-size: 3rem; block-size: 3rem; }
-    .state { position: absolute; inset-block-start: 0.6rem; inset-inline-start: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
-    .body { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.8rem 0.9rem 0.9rem; }
-    .body b { font-size: 1rem; }
-    .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block-start: 0.25rem; }
-    .actions.end { justify-content: flex-end; }
-    .form { display: flex; flex-direction: column; gap: 0.75rem; }
-    .form label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.87rem; font-weight: 500; }
-    .form input:not([type='file']), .form select { padding: 0.5rem 0.65rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surf); color: var(--ink); }
-    .form label.drop { align-items: center; gap: 0.4rem; padding: 1.4rem; text-align: center; border: 2px dashed var(--line3); border-radius: 14px; color: var(--ink6); cursor: pointer; }
-    .drop app-icon { inline-size: 2rem; block-size: 2rem; }
-    .drop b { color: var(--ink); overflow-wrap: anywhere; }
-    .drop small { font-weight: 400; }
-  `,
+  styleUrl: './decks.scss',
 })
 export class Decks implements OnInit {
   private readonly api = inject(DecksApi);

@@ -48,27 +48,7 @@ export function validateReason(reason: string): string | null {
   selector: 'app-my-orders',
   imports: [FormsModule, DatePipe, Button, Message, Paginator, Tag, Textarea, TPipe, SpecialDiscountCard],
   templateUrl: './my-orders.html',
-  styles: `
-    .filters { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
-    .orders { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
-    .order { border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; padding: 0.6rem 0.75rem; min-width: 0; }
-    .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
-    .amount { margin-inline-start: auto; font-weight: 600; }
-    .small { font-size: 0.85rem; margin: 0.25rem 0 0; }
-    .detail { margin-top: 0.6rem; border-top: 1px solid var(--p-content-border-color, #ddd); padding-top: 0.5rem; }
-    .detail h3 { font-size: 1rem; margin: 0.6rem 0 0.3rem; }
-    .lines, .sum { width: 100%; border-collapse: collapse; }
-    .lines td { padding: 0.2rem 0.4rem; }
-    .end, .sum td { text-align: end; }
-    .sum th { text-align: start; font-weight: 400; }
-    .sum .net th, .sum .net td { font-weight: 700; border-top: 1px solid var(--p-content-border-color, #ddd); }
-    .timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
-    .timeline li { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-    .reason { font-style: italic; }
-    .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 0.75rem; }
-    .cancel-box { display: flex; flex-direction: column; gap: 0.35rem; width: 100%; max-width: 28rem; }
-    .err { color: var(--p-red-500, #ef4444); }
-  `,
+  styleUrl: './my-orders.scss',
 })
 export class MyOrders implements OnInit {
   private readonly api = inject(OrdersApi);

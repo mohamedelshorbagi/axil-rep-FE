@@ -14,15 +14,7 @@ import { ForecastApi, ForecastRow, firstOfMonth, parseForecastLines } from '../.
   selector: 'app-forecast',
   imports: [FormsModule, Button, Message, Textarea, TPipe],
   templateUrl: './forecast.html',
-  styles: `
-    .bar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin-bottom: 0.75rem; }
-    .month { margin-bottom: 1rem; }
-    .tbl { width: 100%; border-collapse: collapse; }
-    .tbl th, .tbl td { padding: 0.4rem 0.6rem; text-align: start; border-bottom: 1px solid var(--p-content-border-color, #ddd); }
-    .tbl .r { text-align: end; }
-    .set { display: grid; gap: 0.5rem; max-width: 32rem; margin-top: 1.5rem; }
-    textarea { width: 100%; }
-  `,
+  styleUrl: './forecast.scss',
 })
 export class Forecast implements OnInit {
   private readonly api = inject(ForecastApi);

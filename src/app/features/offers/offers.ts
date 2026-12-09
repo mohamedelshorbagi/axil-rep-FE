@@ -17,14 +17,7 @@ import { PublicArea, RegistrationsApi } from '../../core/registrations/registrat
   selector: 'app-offers',
   imports: [FormsModule, DatePipe, Button, Message, Tag, Textarea, TPipe],
   templateUrl: './offers.html',
-  styles: `
-    .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
-    .form { display: grid; gap: 0.5rem; max-width: 40rem; margin-bottom: 1rem; padding: 0.75rem; border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; }
-    .form label { display: grid; gap: 0.2rem; }
-    .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
-    .list { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
-    .card { border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; padding: 0.6rem 0.75rem; display: grid; gap: 0.4rem; }
-  `,
+  styleUrl: './offers.scss',
 })
 export class Offers implements OnInit {
   private readonly api = inject(OffersApi);

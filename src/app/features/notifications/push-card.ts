@@ -9,10 +9,7 @@ import { WebPush } from '../../core/notifications/web-push.service';
   selector: 'app-push-card',
   imports: [Button, Message, TPipe],
   templateUrl: './push-card.html',
-  styles: `
-    .card { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; margin-block-end: 0.75rem; border: 1px solid var(--p-content-border-color, #ddd); border-radius: 12px; background: var(--p-content-background, #fff); }
-    .card div { display: flex; flex-direction: column; gap: 0.2rem; }
-  `,
+  styleUrl: './push-card.scss',
 })
 export class PushCard implements OnInit {
   protected readonly push = inject(WebPush);

@@ -13,12 +13,7 @@ import { adminErrorKey, serverMessage } from './user-form';
   selector: 'app-admin-modules',
   imports: [FormsModule, Message, ToggleSwitch, TPipe],
   templateUrl: './modules.html',
-  styleUrl: './admin.scss',
-  styles: `
-    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.75rem; }
-    .card { background: var(--p-content-background, #fff); border: 1px solid var(--p-content-border-color, #e5e7eb); border-radius: 0.5rem; padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.35rem; }
-    .top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-  `,
+  styleUrls: ['./admin.scss', './modules.scss'],
 })
 export class AdminModules implements OnInit {
   private readonly api = inject(AdminApi);

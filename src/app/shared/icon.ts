@@ -36,10 +36,7 @@ export type IconName = keyof typeof ICONS;
 @Component({
   selector: 'app-icon',
   templateUrl: './icon.html',
-  styles: `
-    :host { display: inline-flex; inline-size: 1.125rem; block-size: 1.125rem; flex: none; }
-    svg { inline-size: 100%; block-size: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  `,
+  styleUrl: './icon.scss',
 })
 export class Icon {
   private readonly sanitizer = inject(DomSanitizer);

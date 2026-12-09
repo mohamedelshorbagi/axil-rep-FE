@@ -31,23 +31,7 @@ function apiMessage(e: unknown): string | null {
   selector: 'app-fulfilment',
   imports: [FormsModule, DatePipe, Button, InputNumber, Message, Paginator, Tag, Textarea, TPipe],
   templateUrl: './fulfilment.html',
-  styles: `
-    .tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
-    .orders { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
-    .order { border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; padding: 0.6rem 0.75rem; min-width: 0; }
-    .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
-    .end { margin-inline-start: auto; text-align: end; }
-    .detail { margin-top: 0.6rem; border-top: 1px solid var(--p-content-border-color, #ddd); padding-top: 0.5rem; display: flex; flex-direction: column; gap: 0.6rem; }
-    .pick, .receipt table { width: 100%; border-collapse: collapse; }
-    .pick th, .pick td, .receipt th, .receipt td { padding: 0.25rem 0.4rem; text-align: start; vertical-align: top; }
-    .pick th.end, .pick td.end, .receipt th.end, .receipt td.end { text-align: end; }
-    .part { display: block; }
-    .box { border: 1px dashed var(--p-content-border-color, #ddd); border-radius: 0.5rem; padding: 0.5rem; display: flex; flex-direction: column; gap: 0.4rem; }
-    .box.row { flex-direction: row; }
-    .err { color: var(--p-red-500, #ef4444); }
-    .receipt { display: none; }
-    @media print { .receipt { display: block; } }
-  `,
+  styleUrl: './fulfilment.scss',
 })
 export class Fulfilment implements OnInit {
   private readonly api = inject(FulfilmentApi);

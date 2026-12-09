@@ -14,7 +14,7 @@ import { DoctorRequest, RepApi, RepVisit } from '../../core/rep/rep.api';
   selector: 'app-rep-doctor',
   imports: [DatePipe, RouterLink, Message, Tag, TPipe],
   templateUrl: './doctor-profile.html',
-  styles: `.day { display: inline-block; margin-inline-end: 0.5rem; }`,
+  styleUrl: './doctor-profile.scss',
 })
 export class RepDoctorProfile implements OnInit {
   private readonly api = inject(RepApi);

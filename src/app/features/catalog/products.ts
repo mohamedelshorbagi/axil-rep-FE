@@ -48,13 +48,7 @@ export function validateProduct(f: ProductInput): Record<string, string> {
   selector: 'app-products',
   imports: [FormsModule, Button, Checkbox, Dialog, InputNumber, InputText, Message, Paginator, Select, Tag, Textarea, TPipe],
   templateUrl: './products.html',
-  styleUrl: '../admin/admin.scss',
-  styles: `
-    .avail { display: flex; align-items: center; gap: 0.5rem; }
-    .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; }
-    .three > div { display: flex; flex-direction: column; gap: 0.35rem; }
-    @media (max-width: 40rem) { .three { grid-template-columns: 1fr; } }
-  `,
+  styleUrls: ['../admin/admin.scss', './products.scss'],
 })
 export class Products implements OnInit {
   private readonly api = inject(CatalogApi);

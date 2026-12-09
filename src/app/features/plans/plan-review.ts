@@ -28,32 +28,7 @@ function apiMessage(e: unknown): string | null {
   selector: 'app-plan-review',
   imports: [FormsModule, DatePipe, RouterLink, Button, Dialog, InputText, Message, Tag, Textarea, TPipe],
   templateUrl: './plan-review.html',
-  styles: `
-    .actbar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; padding: 0.6rem 0.75rem; border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; margin-bottom: 0.75rem; }
-    .sp { flex: 1; }
-    .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.6rem; margin-bottom: 0.75rem; }
-    .strip div { border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; padding: 0.5rem 0.75rem; display: flex; flex-direction: column; }
-    .strip b { font-size: 1.4rem; }
-    .warn { color: var(--p-amber-600, #d97706); }
-    .days { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
-    .days button { display: flex; flex-direction: column; align-items: center; padding: 0.4rem 0.8rem; border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; background: transparent; color: inherit; cursor: pointer; min-width: 5.5rem; }
-    .days button[aria-pressed='true'] { border-color: var(--p-primary-color, #0f766e); background: var(--p0); }
-    .visits { list-style: none; margin: 0 0 0.75rem; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-    .visit { display: flex; gap: 0.75rem; align-items: flex-start; border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; padding: 0.5rem 0.75rem; }
-    .time { min-width: 4.5rem; }
-    .t { width: 7rem; }
-    .pin { width: 1.8rem; height: 1.8rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--p-primary-color, #0f766e); color: #fff; flex: none; }
-    .pin.out { background: var(--p-amber-500, #f59e0b); }
-    .grow { flex: 1; min-width: 0; }
-    .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-    .small { font-size: 0.85rem; }
-    .why { margin-top: 0.3rem; color: var(--p-amber-700, #b45309); display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
-    .reason { min-width: 14rem; }
-    .add { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
-    .plain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
-    .form { display: flex; flex-direction: column; gap: 0.5rem; }
-    .err { color: var(--p-red-500, #ef4444); }
-  `,
+  styleUrl: './plan-review.scss',
 })
 export class PlanReview implements OnInit {
   private readonly api = inject(PlansApi);

@@ -16,14 +16,7 @@ const SHOWN: Readonly<Record<string, string>> = { pdf: 'application/pdf', image:
   selector: 'app-deck-player',
   imports: [Button, TPipe],
   templateUrl: './deck-player.html',
-  styles: `
-    .back { position: fixed; inset: 0; z-index: 1200; background: var(--surf); display: grid; grid-template-rows: auto 1fr auto; gap: 0.5rem; padding: 0.75rem; }
-    .top { display: flex; align-items: center; gap: 0.75rem; }
-    .stage { min-block-size: 0; display: grid; place-items: center; background: var(--canvas); border-radius: 12px; overflow: hidden; }
-    iframe { inline-size: 100%; block-size: 100%; border: 0; }
-    img { max-inline-size: 100%; max-block-size: 100%; }
-    .note { text-align: center; padding: 1rem; }
-  `,
+  styleUrl: './deck-player.scss',
 })
 export class DeckPlayer implements OnInit, OnDestroy {
   readonly deck = input.required<ManifestItem>();

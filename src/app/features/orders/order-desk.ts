@@ -50,33 +50,7 @@ type Mode = 'edit' | 'reject' | 'cancel' | null;
   selector: 'app-order-desk',
   imports: [FormsModule, DatePipe, Button, PharmacySmsCard, InputNumber, InputText, Message, Paginator, Tag, Textarea, TPipe],
   templateUrl: './order-desk.html',
-  styles: `
-    .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; align-items: center; }
-    .filters input { width: 10rem; }
-    .orders { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
-    .order { border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; padding: 0.6rem 0.75rem; min-width: 0; }
-    .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
-    .amount { margin-inline-start: auto; font-weight: 600; }
-    .small { font-size: 0.85rem; margin: 0.25rem 0 0; }
-    .desk.open { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(22rem, 1fr); gap: 1rem; align-items: start; }
-    .order.sel { border-color: var(--p6) !important; background: var(--p0) !important; }
-    .detail { background: var(--surf); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; overflow-x: auto; }
-    @media (max-width: 70rem) { .desk.open { grid-template-columns: minmax(0, 1fr); } }
-    .detail h3 { font-size: 1rem; margin: 0.6rem 0 0.3rem; }
-    .lines, .sum { width: 100%; border-collapse: collapse; }
-    .lines th { text-align: start; font-weight: 600; padding: 0.2rem 0.4rem; }
-    .lines td { padding: 0.2rem 0.4rem; }
-    .lines ::ng-deep .p-inputnumber-input { width: 5rem; min-width: 0; }
-    .end, .sum td { text-align: end; }
-    .sum th { text-align: start; font-weight: 400; }
-    .sum .net th, .sum .net td { font-weight: 700; border-top: 1px solid var(--p-content-border-color, #ddd); }
-    .timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
-    .timeline li { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-    .reason { font-style: italic; }
-    .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
-    .reason-box { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.6rem; max-width: 28rem; }
-    .err { color: var(--p-red-500, #ef4444); }
-  `,
+  styleUrl: './order-desk.scss',
 })
 export class OrderDesk implements OnInit {
   private readonly api = inject(DeskApi);

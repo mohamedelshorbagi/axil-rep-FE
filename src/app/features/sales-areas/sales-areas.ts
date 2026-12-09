@@ -18,17 +18,7 @@ const PAGE_SIZE = 20;
   selector: 'app-sales-areas',
   imports: [FormsModule, Button, InputText, Message, Paginator, TPipe],
   templateUrl: './sales-areas.html',
-  styles: `
-    .bar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-block-end: 0.75rem; }
-    .panel { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; padding: 0.75rem 1rem; margin-block-end: 0.75rem; border: 1px solid var(--p-content-border-color, #ddd); border-radius: 12px; background: var(--p-content-background, #fff); }
-    .check { display: inline-flex; gap: 0.35rem; align-items: center; }
-    .scroll { overflow-x: auto; }
-    .tbl { width: 100%; border-collapse: collapse; }
-    .tbl th, .tbl td { padding: 0.5rem 0.6rem; text-align: start; border-bottom: 1px solid var(--p-content-border-color, #ddd); }
-    .tbl .r { text-align: end; }
-    .off { opacity: 0.55; }
-    .bad { color: var(--p-red-600, #dc2626); }
-  `,
+  styleUrl: './sales-areas.scss',
 })
 export class SalesAreas implements OnInit {
   private readonly api = inject(SalesAreasApi);

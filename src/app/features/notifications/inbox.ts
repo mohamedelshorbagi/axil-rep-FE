@@ -14,14 +14,7 @@ const STEP = 20;
   selector: 'app-inbox',
   imports: [DatePipe, Button, Message, PushCard, TPipe],
   templateUrl: './inbox.html',
-  styles: `
-    .bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block-end: 0.75rem; }
-    .end { margin-inline-start: auto; }
-    .list { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; gap: 0.5rem; }
-    .item { display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; border: 1px solid var(--p-content-border-color, #ddd); border-radius: 12px; background: var(--p-content-background, #fff); }
-    .item.unread { border-inline-start: 4px solid var(--p-primary-color); }
-    .text { display: flex; flex-direction: column; gap: 0.2rem; min-inline-size: 0; }
-  `,
+  styleUrl: './inbox.scss',
 })
 export class Inbox implements OnInit {
   protected readonly api = inject(NotificationsApi);

@@ -14,16 +14,7 @@ const PAGE_SIZE = 20;
   selector: 'app-check-ins',
   imports: [FormsModule, DatePipe, DecimalPipe, Message, Paginator, Tag, TPipe],
   templateUrl: './check-ins.html',
-  styles: `
-    .bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-block-end: 0.75rem; }
-    .check { display: inline-flex; gap: 0.35rem; align-items: center; }
-    .scroll { overflow-x: auto; }
-    .tbl { width: 100%; border-collapse: collapse; }
-    .tbl th, .tbl td { padding: 0.5rem 0.6rem; text-align: start; border-bottom: 1px solid var(--p-content-border-color, #ddd); }
-    .tbl .r { text-align: end; }
-    .link { background: none; border: 0; padding: 0; cursor: pointer; color: var(--p-primary-color, #2563eb); }
-    .flagged { background: color-mix(in srgb, var(--p-amber-500, #f59e0b) 14%, transparent); }
-  `,
+  styleUrl: './check-ins.scss',
 })
 export class CheckIns implements OnInit {
   private readonly api = inject(CheckInsApi);

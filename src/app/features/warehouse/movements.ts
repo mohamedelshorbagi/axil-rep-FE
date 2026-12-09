@@ -12,11 +12,7 @@ const PAGE_SIZE = 30;
   selector: 'app-stock-movements',
   imports: [DatePipe, Message, Paginator, TPipe],
   templateUrl: './movements.html',
-  styles: `
-    .moves { width: 100%; border-collapse: collapse; }
-    .moves th, .moves td { padding: 0.3rem 0.5rem; text-align: start; border-bottom: 1px solid var(--p-content-border-color, #ddd); }
-    .end { text-align: end !important; }
-  `,
+  styleUrl: './movements.scss',
 })
 export class StockMovements implements OnInit {
   private readonly api = inject(InventoryApi);

@@ -19,15 +19,7 @@ export function validateNote(note: string): string | null {
   selector: 'app-special-discount-card',
   imports: [FormsModule, DatePipe, Button, Message, Tag, Textarea, TPipe],
   templateUrl: './special-discount-card.html',
-  styles: `
-    .special { margin-top: 0.75rem; border-top: 1px solid var(--p-content-border-color, #ddd); padding-top: 0.5rem; }
-    .special h3 { font-size: 1rem; margin: 0 0 0.4rem; }
-    .box { display: flex; flex-direction: column; gap: 0.35rem; max-width: 28rem; }
-    .row { display: flex; gap: 0.6rem; align-items: center; }
-    .small { font-size: 0.85rem; }
-    .err { color: var(--p-red-500, #ef4444); }
-    .reason { font-style: italic; }
-  `,
+  styleUrl: './special-discount-card.scss',
 })
 export class SpecialDiscountCard {
   private readonly api = inject(SpecialDiscountApi);

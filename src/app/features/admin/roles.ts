@@ -13,16 +13,7 @@ import { adminErrorKey, serverMessage } from './user-form';
   selector: 'app-admin-roles',
   imports: [FormsModule, Button, Checkbox, Message, TPipe],
   templateUrl: './roles.html',
-  styleUrl: './admin.scss',
-  styles: `
-    .roles { display: grid; grid-template-columns: 16rem 1fr; gap: 1.5rem; align-items: start; }
-    .role-list { display: flex; flex-direction: column; gap: 0.35rem; }
-    .role { text-align: start; padding: 0.6rem 0.75rem; border: 1px solid var(--p-content-border-color, #e5e7eb); border-radius: 0.5rem; background: var(--p-content-background, #fff); cursor: pointer; display: flex; flex-direction: column; }
-    .role.on { border-color: var(--p-primary-color, #10b981); box-shadow: 0 0 0 1px var(--p-primary-color, #10b981); }
-    .perms { background: var(--p-content-background, #fff); padding: 1rem; border-radius: 0.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
-    .perms h2 { margin: 0; font-size: 1.15rem; }
-    @media (max-width: 48rem) { .roles { grid-template-columns: 1fr; } }
-  `,
+  styleUrls: ['./admin.scss', './roles.scss'],
 })
 export class AdminRoles implements OnInit {
   private readonly api = inject(AdminApi);

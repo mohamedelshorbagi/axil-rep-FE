@@ -14,7 +14,7 @@ import { DeckPlayer } from './deck-player';
   selector: 'app-rep-products',
   imports: [FormsModule, Button, Message, Tag, TPipe, DeckPlayer],
   templateUrl: './rep-products.html',
-  styles: `.name { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: inherit; cursor: pointer; }`,
+  styleUrl: './rep-products.scss',
 })
 export class RepProducts implements OnInit {
   private readonly api = inject(RepApi);

@@ -18,13 +18,7 @@ const PAGE_SIZE = 20;
   selector: 'app-expenses-approval',
   imports: [FormsModule, Button, Dialog, Message, Paginator, Tag, Textarea, TPipe],
   templateUrl: './expenses-approval.html',
-  styles: `
-    .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
-    .list { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
-    .card { border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; padding: 0.6rem 0.75rem; display: grid; gap: 0.4rem; }
-    .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
-    textarea { width: 100%; }
-  `,
+  styleUrl: './expenses-approval.scss',
 })
 export class ExpensesApproval implements OnInit {
   private readonly api = inject(TargetsApi);

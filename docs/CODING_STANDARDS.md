@@ -8,6 +8,7 @@ Language/framework style follows the official conventions of the approved stack 
 
 ## Quality
 - Component templates live in a `.html` file beside the component (`templateUrl`), never inline in the `.ts` file. Test host components in spec files may keep a tiny inline template.
+- Component styles live in a `.scss` file beside the component (`styleUrl`), never inline in the `.ts` file.
 - Keep functions small and single-purpose; keep business rules out of UI/controllers where the architecture says they belong.
 - Handle errors explicitly: return clear, non-leaky error messages; never swallow exceptions; log with context but without personal data or secrets.
 - All user-visible text goes through i18n (English and Arabic); never hard-code strings, company names or colours.

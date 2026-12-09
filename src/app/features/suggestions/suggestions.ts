@@ -19,18 +19,7 @@ const PAGE_SIZE = 20;
   selector: 'app-suggestions',
   imports: [FormsModule, DatePipe, Button, Dialog, Message, Paginator, Tag, Textarea, TPipe],
   templateUrl: './suggestions.html',
-  styles: `
-    .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-bottom: 0.75rem; }
-    .sep { width: 1px; height: 1.5rem; background: var(--p-content-border-color, #ddd); margin: 0 0.4rem; }
-    .list { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
-    .card { border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; padding: 0.75rem; display: grid; gap: 0.5rem; }
-    .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-    .chg { width: 100%; border-collapse: collapse; }
-    .chg th, .chg td { padding: 0.35rem 0.5rem; text-align: start; border-bottom: 1px solid var(--p-content-border-color, #ddd); }
-    .old { color: var(--p-red-600, #dc2626); text-decoration: line-through; }
-    .new { color: var(--p-green-700, #15803d); font-weight: 600; }
-    textarea { width: 100%; }
-  `,
+  styleUrl: './suggestions.scss',
 })
 export class Suggestions implements OnInit {
   private readonly api = inject(SuggestionsApi);
