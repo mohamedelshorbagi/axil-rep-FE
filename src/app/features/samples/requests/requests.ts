@@ -10,13 +10,14 @@ import { Textarea } from 'primeng/textarea';
 import { DistrictApi, MAX_REASON, REQUEST_STATUSES, SampleRequest, validateDecision } from '../../../core/district/district.api';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TPipe } from '../../../core/i18n/t.pipe';
+import { InitialsPipe } from '../../../shared/initials.pipe';
 
 const PAGE_SIZE = 20;
 
 /** Reps ask for extra samples when they run low. Approving adds the units to the rep's bag; rejecting needs a reason the rep will see. */
 @Component({
   selector: 'app-sample-requests',
-  imports: [FormsModule, Button, Dialog, Message, Paginator, Tag, Textarea, TPipe],
+  imports: [InitialsPipe, FormsModule, Button, Dialog, Message, Paginator, Tag, Textarea, TPipe],
   templateUrl: './requests.html',
   styleUrl: './requests.scss',
 })

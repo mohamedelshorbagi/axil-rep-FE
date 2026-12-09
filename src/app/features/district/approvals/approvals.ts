@@ -12,6 +12,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { DistrictApi, MAX_REASON, validateDecision } from '../../../core/district/district.api';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TPipe } from '../../../core/i18n/t.pipe';
+import { InitialsPipe } from '../../../shared/initials.pipe';
 import { MarketingApi } from '../../../core/marketing/marketing.api';
 import { PlansApi } from '../../../core/plans/plans.api';
 import { TargetsApi } from '../../../core/targets/targets.api';
@@ -39,7 +40,7 @@ const PAGE = 50;
  */
 @Component({
   selector: 'app-approvals',
-  imports: [FormsModule, RouterLink, Button, Dialog, Message, Textarea, TPipe],
+  imports: [InitialsPipe, FormsModule, RouterLink, Button, Dialog, Message, Textarea, TPipe],
   templateUrl: './approvals.html',
   styleUrl: './approvals.scss',
 })

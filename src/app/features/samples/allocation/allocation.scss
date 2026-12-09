@@ -9,3 +9,5 @@ td input.bad { border-color: var(--red, #b91c1c); background: var(--redBg, #fee2
 tfoot td { font-weight: 500; border-block-start: 1px solid var(--line); background: var(--surf2); }
 .over { color: var(--red, #b91c1c); }
 p-message { display: block; margin-block-end: 0.75rem; }
+
+.chip { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 99px; background: #fef3c7; color: #92400e; font-size: 0.78rem; font-weight: 600; }

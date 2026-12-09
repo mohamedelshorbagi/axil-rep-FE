@@ -242,3 +242,7 @@ main.app-content {
   .rp-stars { color: var(--p-amber-500, #f59e0b); letter-spacing: 0.05em; white-space: nowrap; }
   .rp-product { display: inline-block; margin-inline-end: 0.8rem; white-space: nowrap; }
 }
+
+/* A round avatar with a person's initials, used beside rep names in tables. */
+.who { display: inline-flex; align-items: center; gap: 0.6rem; }
+.av { display: inline-flex; align-items: center; justify-content: center; inline-size: 1.9rem; block-size: 1.9rem; border-radius: 50%; background: var(--p1); color: var(--p8); font-size: 0.72rem; font-weight: 700; flex: none; }

@@ -1544,5 +1544,22 @@
   "district.dash.repsIn": "المندوبون في",
   "district.dash.lowestFirst": "الأقل التزامًا أولًا",
   "district.dash.print": "طباعة",
-  "district.dash.line": "خط المنتجات"
+  "district.dash.line": "خط المنتجات",
+  "district.pharm.add": "إضافة صيدلية",
+  "district.pharm.addTitle": "إضافة صيدلية",
+  "district.pharm.addNote": "تحصل على كود من النظام الآن حتى لو لم تسجل في التطبيق.",
+  "district.pharm.address": "العنوان",
+  "district.pharm.optional": "اختياري",
+  "district.pharm.addConfirm": "إضافة الصيدلية",
+  "district.pharm.added": "تمت إضافة الصيدلية بالكود {code}.",
+  "district.pharm.addedBy": "أضافها",
+  "district.pharm.errName": "اكتب اسم الصيدلية (حتى 120 حرفًا).",
+  "district.pharm.errArea": "اختر المنطقة.",
+  "district.pharm.errAddress": "اكتب العنوان (حتى 200 حرف).",
+  "district.pharm.errPhone": "رقم الهاتف غير صحيح.",
+  "district.pharm.salesOf": "مبيعات {month}",
+  "district.report.titleTop": "{product} الأكثر توزيعًا",
+  "district.alloc.titleOf": "توزيع عينات {month}",
+  "district.alloc.assumed": "من يوزع: مفترض مدير المنطقة",
+  "district.alloc.saveAllocation": "حفظ التوزيع"
 }

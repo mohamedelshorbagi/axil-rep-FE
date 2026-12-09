@@ -6,13 +6,14 @@ import { Message } from 'primeng/message';
 import { Allocation, AllocationRep, DistrictApi, SampleProduct, changedRows, parseUnits } from '../../../core/district/district.api';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TPipe } from '../../../core/i18n/t.pipe';
+import { InitialsPipe } from '../../../shared/initials.pipe';
 
 const thisMonth = (): string => new Date().toISOString().slice(0, 7);
 
 /** Units per rep and product for a month. Batch and expiry come from the warehouse receipt; the server refuses more than the warehouse holds. */
 @Component({
   selector: 'app-sample-allocation',
-  imports: [FormsModule, Button, Message, TPipe],
+  imports: [InitialsPipe, FormsModule, Button, Message, TPipe],
   templateUrl: './allocation.html',
   styleUrl: './allocation.scss',
 })
@@ -20,6 +21,7 @@ export class SampleAllocation implements OnInit {
   private readonly api = inject(DistrictApi);
   private readonly i18n = inject(I18nService);
   protected readonly month = signal(thisMonth());
+  protected readonly title = computed(() => this.i18n.t('district.alloc.titleOf').replace('{month}', new Intl.DateTimeFormat(this.i18n.lang() === 'ar' ? 'ar-EG' : 'en-GB', { month: 'long' }).format(new Date(`${this.month()}-01T00:00:00`))));
   protected readonly alloc = signal<Allocation | null>(null);
   /** What the manager typed, by rep and product, as text so a half-typed value can be shown as wrong. */
   protected readonly cells = signal<Record<string, Record<string, string>>>({});

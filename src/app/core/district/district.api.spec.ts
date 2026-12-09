@@ -1,4 +1,4 @@
-import { Allocation, DistrictDashboard, changedRows, forecast, forecastShare, laggingLine, lowestDay, overAllocated, parseUnits, pct, previousMonth, quarterOf, shareTone, syncStale, totalFor, validateDecision, weakestClass, weekCounts } from './district.api';
+import { Allocation, DistrictDashboard, changedRows, forecast, forecastShare, laggingLine, lowestDay, overAllocated, parseUnits, pct, previousMonth, quarterOf, shareTone, syncStale, totalFor, validateDecision, validatePharmacy, weakestClass, weekCounts } from './district.api';
 
 const allocation = (): Allocation => ({
   month: '2026-12',
@@ -90,5 +90,20 @@ describe('district dashboard helpers', () => {
     expect(lowestDay([{ done: 3 }])).toBe(-1);
     expect(weakestClass([{ classCode: 'A', covered: 9, total: 10 }, { classCode: 'C', covered: 4, total: 10 }])).toEqual({ classCode: 'C', missed: 6, total: 10 });
     expect(weakestClass([])).toBeNull();
+  });
+});
+
+describe('validatePharmacy', () => {
+  const ok = { name: 'Al Salam', areaId: 'a1', address: '9 Street', phone: '' };
+  it('accepts a complete form, with or without a phone', () => {
+    expect(validatePharmacy(ok)).toBeNull();
+    expect(validatePharmacy({ ...ok, phone: '+20 100 000 0001' })).toBeNull();
+  });
+  it('names what is missing or wrong', () => {
+    expect(validatePharmacy({ ...ok, name: ' ' })).toBe('district.pharm.errName');
+    expect(validatePharmacy({ ...ok, name: 'x'.repeat(121) })).toBe('district.pharm.errName');
+    expect(validatePharmacy({ ...ok, areaId: '' })).toBe('district.pharm.errArea');
+    expect(validatePharmacy({ ...ok, address: '' })).toBe('district.pharm.errAddress');
+    expect(validatePharmacy({ ...ok, phone: 'call me' })).toBe('district.pharm.errPhone');
   });
 });

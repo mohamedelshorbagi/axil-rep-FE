@@ -19,7 +19,7 @@
     <tbody>
       @for (r of items(); track r.id) {
         <tr data-testid="request">
-          <td>{{ r.repName }}</td>
+          <td><span class="who"><span class="av">{{ r.repName | initials }}</span>{{ r.repName }}</span></td>
           <td>{{ r.productName }}</td>
           <td class="num ltr">{{ r.units }}</td>
           <td>{{ r.reason || '–' }}@if (r.status === 'rejected' && r.rejectReason) { <div class="muted" data-testid="why">{{ 'returns.rejectedFor' | t }}: {{ r.rejectReason }}</div> }</td>
