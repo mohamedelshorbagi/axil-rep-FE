@@ -4,3 +4,7 @@
 .filters input { padding: 0.5rem 0.7rem; border: 1px solid var(--line); border-radius: 10px; min-inline-size: 16rem; font: inherit; }
 .num { text-align: end; }
 p-message { display: block; margin-block-end: 0.75rem; }
+.small { font-size: 0.78rem; }
+.chip { display: inline-block; margin-inline-start: 0.5rem; padding: 0.1rem 0.55rem; border-radius: 99px; background: #fef3c7; color: #92400e; font-size: 0.72rem; font-weight: 600; }
+.field { display: flex; flex-direction: column; gap: 0.3rem; margin-block-end: 0.75rem; font-size: 0.9rem; }
+.field input, .field select { padding: 0.5rem 0.7rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: var(--surf); color: inherit; }

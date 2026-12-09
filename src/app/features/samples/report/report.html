@@ -1,6 +1,9 @@
-<header class="page-head">
-  <h1>{{ 'district.report.title' | t }}</h1>
-  <p class="muted">{{ 'district.report.subtitle' | t }}</p>
+<header class="page-head head-actions">
+  <div>
+    <h1 data-testid="headline">{{ title() }}</h1>
+    <p class="muted">{{ 'district.report.subtitle' | t }}</p>
+  </div>
+  <p-button severity="secondary" [outlined]="true" icon="pi pi-download" label="Excel" [disabled]="!data()" (onClick)="exportXls()" data-testid="export" />
 </header>
 
 <div class="filters">
@@ -14,7 +17,6 @@
 @if (!loaded() && !rangeError()) { <p class="muted">{{ 'common.loading' | t }}</p> }
 
 @if (data(); as d) {
-  @if (top(); as t) { <p class="headline" data-testid="headline">{{ 'district.report.top' | t }}: <strong>{{ t.name }}</strong> <span class="ltr">{{ number(t.units) }}</span></p> }
   <div class="two">
     <section class="panel">
       <h2>{{ 'district.report.byProduct' | t }} <small class="muted ltr">{{ number(totalUnits()) }}</small></h2>
@@ -32,7 +34,7 @@
         <thead><tr><th>{{ 'district.dash.rep' | t }}</th><th class="num">{{ 'district.reqs.units' | t }}</th><th class="num">{{ 'district.joint.doctor' | t }}</th><th class="num">{{ 'district.report.signed' | t }}</th></tr></thead>
         <tbody>
           @for (r of d.byRep; track r.repId) {
-            <tr data-testid="rep"><td>{{ r.repName }}</td><td class="num ltr">{{ number(r.units) }}</td><td class="num ltr">{{ r.doctors }}</td><td class="num ltr">{{ r.signedPct }}%</td></tr>
+            <tr data-testid="rep"><td><span class="who"><span class="av">{{ r.repName | initials }}</span>{{ r.repName }}</span></td><td class="num ltr">{{ number(r.units) }}</td><td class="num ltr">{{ r.doctors }}</td><td class="num ltr">{{ r.signedPct }}%</td></tr>
           }
         </tbody>
       </table>

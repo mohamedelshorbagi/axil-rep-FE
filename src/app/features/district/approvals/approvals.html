@@ -20,7 +20,7 @@
     <tbody>
       @for (a of shown(); track a.key) {
         <tr data-testid="item">
-          <td>{{ a.from }}</td>
+          <td><span class="who"><span class="av">{{ a.from | initials }}</span>{{ a.from }}</span></td>
           <td>{{ a.text }}</td>
           <td><span class="chip">{{ 'district.appr.kind.' + a.kind | t }}</span></td>
           <td class="row-actions">

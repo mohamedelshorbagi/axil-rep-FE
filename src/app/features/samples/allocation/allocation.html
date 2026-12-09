@@ -1,11 +1,12 @@
 <header class="page-head head-actions">
   <div>
-    <h1>{{ 'district.alloc.title' | t }}</h1>
+    <h1>{{ title() }}</h1>
     <p class="muted">{{ 'district.alloc.subtitle' | t }}</p>
   </div>
   <div class="head-controls">
     <label class="month">{{ 'district.dash.month' | t }} <input type="month" [ngModel]="month()" (ngModelChange)="setMonth($event)" data-testid="month" /></label>
-    <p-button [label]="'common.save' | t" [disabled]="!canSave()" (onClick)="save()" data-testid="save" />
+    <span class="chip" data-testid="assumed">{{ 'district.alloc.assumed' | t }}</span>
+    <p-button icon="pi pi-check" [label]="'district.alloc.saveAllocation' | t" [disabled]="!canSave()" (onClick)="save()" data-testid="save" />
   </div>
 </header>
 
@@ -29,7 +30,7 @@
     <tbody>
       @for (r of a.reps; track r.repId) {
         <tr data-testid="rep">
-          <td>{{ r.repName }}</td>
+          <td><span class="who"><span class="av">{{ r.repName | initials }}</span>{{ r.repName }}</span></td>
           @for (p of a.products; track p.id) {
             <td class="num">
               <input inputmode="numeric" [class.bad]="bad(r, p)" [ngModel]="cell(r, p)" (ngModelChange)="setCell(r, p, $event)" [attr.aria-label]="r.repName + ' – ' + p.name" [attr.data-testid]="'cell-' + r.repId + '-' + p.id" />

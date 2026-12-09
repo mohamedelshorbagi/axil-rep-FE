@@ -9,6 +9,7 @@ import { Tag } from 'primeng/tag';
 import { DistrictApi, JOINT_STATUSES, JointVisit } from '../../../core/district/district.api';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TPipe } from '../../../core/i18n/t.pipe';
+import { InitialsPipe } from '../../../shared/initials.pipe';
 
 const PAGE_SIZE = 20;
 
@@ -21,7 +22,7 @@ export function validProposal(value: string, now: number = Date.now()): boolean 
 /** Doctors ask for the manager through the rep. Confirming adds the visit to both plans; the manager can also propose another time. */
 @Component({
   selector: 'app-joint-visits',
-  imports: [FormsModule, Button, Dialog, Message, Paginator, Tag, TPipe],
+  imports: [InitialsPipe, FormsModule, Button, Dialog, Message, Paginator, Tag, TPipe],
   templateUrl: './joint-visits.html',
   styleUrl: './joint-visits.scss',
 })

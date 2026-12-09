@@ -19,7 +19,7 @@
     <tbody>
       @for (j of items(); track j.id) {
         <tr data-testid="joint">
-          <td>{{ j.repName }}</td>
+          <td><span class="who"><span class="av">{{ j.repName | initials }}</span>{{ j.repName }}</span></td>
           <td>{{ j.doctorName }}</td>
           <td class="ltr">{{ when(j.requestedFor) }}@if (j.proposedFor) { <div class="muted" data-testid="proposed">{{ 'district.joint.proposedFor' | t }} {{ when(j.proposedFor) }}</div> }</td>
           <td>{{ j.reason || '–' }}</td>

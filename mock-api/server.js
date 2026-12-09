@@ -34,7 +34,7 @@ const USERS = {
   'tele@mock.test': { id: 'u-ts1', name: 'Mock Tele Sales', roles: ['tele_sales'], perms: ['orders.desk'] },
   'sales.manager@mock.test': { id: 'u-sm1', name: 'Mock Sales Manager', roles: ['sales_manager'], perms: ['orders.special_discount.decide', 'orders.desk'] },
   'keeper@mock.test': { id: 'u-wk1', name: 'Mock Keeper', roles: ['warehouse'], perms: ['inventory.view', 'inventory.manage', 'fulfilment.manage'] },
-  'district.manager@mock.test': { id: 'u-dm1', name: 'Mock District Manager', roles: ['district_manager'], perms: ['doctors.view', 'doctors.manage', 'plans.review', 'district.view', 'joint_visits.manage', 'samples.manage', 'pharmacies.view', 'field.manage', 'reports.view', 'targets.view', 'targets.manage', 'expenses.approve', 'marketing.manage'] },
+  'district.manager@mock.test': { id: 'u-dm1', name: 'Mock District Manager', roles: ['district_manager'], perms: ['doctors.view', 'doctors.manage', 'plans.review', 'district.view', 'joint_visits.manage', 'samples.manage', 'pharmacies.view','pharmacies.manage', 'field.manage', 'reports.view', 'targets.view', 'targets.manage', 'expenses.approve', 'marketing.manage'] },
   'med.rep@mock.test': { id: 'u-mr1', name: 'Mock Medical Rep 1', roles: ['medical_rep'], perms: ['field.rep', 'doctors.view', 'plans.edit', 'marketing.request', 'expenses.submit', 'targets.view', 'pharmacy_stock.record'] },
   'admin@mock.test': { id: 'u-ad1', name: 'Mock Admin', roles: ['admin'], perms: ALL_PERMS },
 };

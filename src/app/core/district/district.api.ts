@@ -47,7 +47,19 @@ export interface SamplesReport {
   byRep: { repId: string; repName: string; units: number; doctors: number; signedPct: number }[];
 }
 
-export interface LinkedPharmacy { id: string; systemCode: string; name: string; areaName: string | null; phone: string | null; appRegistered: boolean; doctors: string[]; lastMonthSales: number | null }
+export interface LinkedPharmacy { id: string; systemCode: string; name: string; areaName: string | null; governorate: string | null; address: string | null; addedBy: string | null; phone: string | null; appRegistered: boolean; doctors: string[]; lastMonthSales: number | null }
+export interface PharmacyArea { id: string; name: string; governorate: string }
+export interface NewPharmacy { name: string; areaId: string; address: string; phone: string | null }
+
+/** What is wrong with a new pharmacy form, as an i18n key, or null when it can be sent. */
+export function validatePharmacy(p: { name: string; areaId: string; address: string; phone: string }): string | null {
+  if (!p.name.trim() || p.name.trim().length > 120) return 'district.pharm.errName';
+  if (!p.areaId) return 'district.pharm.errArea';
+  if (!p.address.trim() || p.address.trim().length > 200) return 'district.pharm.errAddress';
+  if (p.phone.trim() && !/^[0-9+ -]{7,20}$/.test(p.phone.trim())) return 'district.pharm.errPhone';
+  return null;
+}
+
 export interface LinkedPharmacyPage { items: LinkedPharmacy[]; total: number }
 
 /** Whole-number percentage, or null when there is nothing to divide by. */
@@ -166,6 +178,9 @@ export class DistrictApi {
     return this.http.post<SampleRequest>(`${this.base}/samples/requests/${id}/decision`, { approve, reason: reason.trim() || null });
   }
   samplesReport(from: string, to: string): Observable<SamplesReport> { return this.http.get<SamplesReport>(`${this.base}/samples/report`, { params: new HttpParams().set('from', from).set('to', to) }); }
+
+  pharmacyAreas(): Observable<PharmacyArea[]> { return this.http.get<PharmacyArea[]>(`${this.base}/pharmacies/areas`); }
+  addPharmacy(p: NewPharmacy): Observable<LinkedPharmacy> { return this.http.post<LinkedPharmacy>(`${this.base}/pharmacies/linked`, p); }
 
   linkedPharmacies(search: string, skip: number, take: number): Observable<LinkedPharmacyPage> {
     let p = new HttpParams().set('skip', skip).set('take', take);

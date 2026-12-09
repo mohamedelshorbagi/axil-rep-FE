@@ -1,7 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { providePrimeNG } from 'primeng/config';
+import en from '../../../../../public/i18n/en.json';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { SamplesReport } from '../../../core/district/district.api';
 import { SamplesReportPage } from './report';
 
@@ -16,7 +19,7 @@ type Cmp = { from: string; to: string; load(): void };
 
 function open() {
   globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
-  TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), providePrimeNG()] });
+  TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), providePrimeNG(), { provide: I18nService, useValue: { lang: signal('en'), t: (k: string) => (en as Record<string, string>)[k] ?? k } }] });
   const ctrl = TestBed.inject(HttpTestingController);
   const f = TestBed.createComponent(SamplesReportPage);
   f.detectChanges();
@@ -34,8 +37,7 @@ describe('Samples report screen', () => {
     expect(el.querySelectorAll('[data-testid="product"]').length).toBe(2);
     expect(el.querySelectorAll('[data-testid="rep"]').length).toBe(2);
     expect(q(el, 'headline')?.textContent).toContain('Mock Product 2');
-    expect(q(el, 'headline')?.textContent).toContain('612');
-  });
+      });
 
   it('scales the bars to the biggest product', () => {
     const { f, el, first } = open();
@@ -59,5 +61,16 @@ describe('Samples report screen', () => {
     first.flush({ error: 'x' }, { status: 500, statusText: 'Server Error' });
     f.detectChanges();
     expect(q(el, 'load-error')).not.toBeNull();
+  });
+
+  it('downloads the report for Excel', () => {
+    const { f, first } = open();
+    first.flush(report());
+    f.detectChanges();
+    const names: string[] = [];
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x');
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { names.push(this.download); });
+    (f.componentInstance as unknown as { exportXls(): void }).exportXls();
+    expect(names).toEqual(['samples-2026-12-01-2026-12-10.csv']);
   });
 });

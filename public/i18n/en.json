@@ -1544,5 +1544,22 @@
   "district.dash.repsIn": "Reps in",
   "district.dash.lowestFirst": "lowest adherence first",
   "district.dash.print": "Print",
-  "district.dash.line": "Product line"
+  "district.dash.line": "Product line",
+  "district.pharm.add": "Add pharmacy",
+  "district.pharm.addTitle": "Add a pharmacy",
+  "district.pharm.addNote": "It gets a system code now, even if it never registers in the app.",
+  "district.pharm.address": "Address",
+  "district.pharm.optional": "optional",
+  "district.pharm.addConfirm": "Add pharmacy",
+  "district.pharm.added": "Pharmacy added with code {code}.",
+  "district.pharm.addedBy": "Added by",
+  "district.pharm.errName": "Write the pharmacy name (up to 120 characters).",
+  "district.pharm.errArea": "Choose an area.",
+  "district.pharm.errAddress": "Write the address (up to 200 characters).",
+  "district.pharm.errPhone": "The phone number is not valid.",
+  "district.pharm.salesOf": "{month} sales",
+  "district.report.titleTop": "{product} is the most handed-out sample",
+  "district.alloc.titleOf": "{month} sample allocation",
+  "district.alloc.assumed": "Who allocates: assumed district manager",
+  "district.alloc.saveAllocation": "Save allocation"
 }

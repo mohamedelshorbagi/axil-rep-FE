@@ -62,9 +62,10 @@ module.exports = function createDistrict({ HttpError, need, page }) {
     { id: 'sr-3', repId: 'u-mr1', repName: reps[0].name, productId: 'p2', productName: prods[1].name, units: 20, reason: 'Mock: conference.', leftInBag: 12, status: 'approved', decidedAt: new Date().toISOString(), rejectReason: null },
   ];
 
+  const areas = [{ id: 'a1', name: 'Mock Area 1', governorate: 'Mock Governorate' }, { id: 'a2', name: 'Mock Area 2', governorate: 'Mock Governorate' }];
   const pharmacies = [1, 2, 3, 4, 5].map((n) => ({
     id: `ph-${n}`, systemCode: `PH-${20400 + n}`, name: `Mock Pharmacy ${n}`, areaName: n % 2 ? 'Mock Area 1' : 'Mock Area 2', phone: n === 4 ? null : `0100000000${n}`,
-    appRegistered: n <= 3, doctors: [`Dr Mock ${n}`, ...(n === 1 ? ['Dr Mock 3'] : [])], lastMonthSales: n === 5 ? null : n * 12_500,
+    governorate: 'Mock Governorate', address: `${n} Mock Street`, addedBy: n === 5 ? 'Mock Medical Rep 1' : null, appRegistered: n <= 3, doctors: [`Dr Mock ${n}`, ...(n === 1 ? ['Dr Mock 3'] : [])], lastMonthSales: n === 5 ? null : n * 12_500,
   }));
 
   return function handle(method, path, q, body, c) {
@@ -132,6 +133,20 @@ module.exports = function createDistrict({ HttpError, need, page }) {
       };
     }
 
+    if (method === 'GET' && path === '/pharmacies/areas') { need(c, 'pharmacies.view'); return areas; }
+    if (method === 'POST' && path === '/pharmacies/linked') {
+      need(c, 'pharmacies.manage');
+      const name = String(body?.name || '').trim(), address = String(body?.address || '').trim(), area = areas.find((a) => a.id === body?.areaId);
+      if (!name || name.length > 120) throw new HttpError(400, 'Write the pharmacy name (up to 120 characters).');
+      if (!address || address.length > 200) throw new HttpError(400, 'Write the address (up to 200 characters).');
+      if (!area) throw new HttpError(400, 'Choose an area.');
+      const phone = body?.phone ? String(body.phone).trim() : null;
+      if (phone && !/^[0-9+ -]{7,20}$/.test(phone)) throw new HttpError(400, 'The phone number is not valid.');
+      const n = pharmacies.length + 1;
+      const row = { id: `ph-${n}`, systemCode: `PH-${20400 + n}`, name, areaName: area.name, governorate: area.governorate, address, phone, addedBy: 'Mock District Manager', appRegistered: false, doctors: [], lastMonthSales: null };
+      pharmacies.push(row);
+      return row;
+    }
     if (method === 'GET' && path === '/pharmacies/linked') {
       need(c, 'pharmacies.view');
       const s = (q.get('search') || '').toLowerCase();
