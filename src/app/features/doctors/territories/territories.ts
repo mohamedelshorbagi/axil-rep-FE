@@ -1,0 +1,60 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Button } from 'primeng/button';
+import { Message } from 'primeng/message';
+import { AdminApi, MasterItem } from '../../../core/admin/admin.api';
+import { DoctorsApi, RepOption } from '../../../core/doctors/doctors.api';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TPipe } from '../../../core/i18n/t.pipe';
+
+/** The areas each medical rep covers. */
+@Component({
+  selector: 'app-territories',
+  imports: [FormsModule, Button, Message, TPipe],
+  templateUrl: './territories.html',
+  styleUrl: './territories.scss',
+})
+export class Territories implements OnInit {
+  private readonly api = inject(DoctorsApi);
+  private readonly admin = inject(AdminApi);
+  private readonly i18n = inject(I18nService);
+
+  protected readonly lang = this.i18n.lang;
+  protected readonly reps = signal<RepOption[]>([]);
+  protected readonly areas = signal<MasterItem[]>([]);
+  protected readonly repId = signal('');
+  protected readonly chosen = signal<Set<string>>(new Set());
+  protected readonly busy = signal(false);
+  protected readonly notice = signal<{ severity: 'success' | 'error'; text: string } | null>(null);
+
+  ngOnInit(): void {
+    this.api.reps().subscribe({ next: (r) => this.reps.set(r), error: () => this.notice.set({ severity: 'error', text: this.i18n.t('orders.err.failed') }) });
+    this.admin.listMaster('areas', false).subscribe({ next: (r) => this.areas.set(r.filter((x) => x.active)), error: () => undefined });
+  }
+
+  pick(id: string): void {
+    this.repId.set(id);
+    this.chosen.set(new Set());
+    this.notice.set(null);
+    if (id) this.api.repAreas(id).subscribe({ next: (a) => { if (this.repId() === id) this.chosen.set(new Set(a)); }, error: () => undefined });
+  }
+
+  toggle(areaId: string): void {
+    this.chosen.update((s) => { const n = new Set(s); if (n.has(areaId)) n.delete(areaId); else n.add(areaId); return n; });
+  }
+
+  save(): void {
+    const id = this.repId();
+    if (!id || this.busy()) return;
+    this.busy.set(true);
+    this.api.setRepAreas(id, [...this.chosen()]).subscribe({
+      next: (a) => { this.busy.set(false); this.chosen.set(new Set(a)); this.notice.set({ severity: 'success', text: this.i18n.t('territories.savedOk') }); },
+      error: (e: unknown) => {
+        this.busy.set(false);
+        const m = e instanceof HttpErrorResponse && [400, 403, 404].includes(e.status) ? (e.error as { error?: unknown } | null)?.error : null;
+        this.notice.set({ severity: 'error', text: typeof m === 'string' ? m : this.i18n.t('orders.err.failed') });
+      },
+    });
+  }
+}

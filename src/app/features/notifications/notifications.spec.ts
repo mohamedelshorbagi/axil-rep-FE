@@ -6,8 +6,8 @@ import { AuthService } from '../../core/auth/auth.service';
 import { AppConfigService } from '../../core/config/app-config.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { NotificationsApi, dayRange, reportRows, smsStatus } from '../../core/notifications/notifications.api';
-import { Inbox } from './inbox';
-import { SmsReport } from './sms-report';
+import { Inbox } from './inbox/inbox';
+import { SmsReport } from './sms-report/sms-report';
 
 function setup(permissions: string[] = [], lang: 'en' | 'ar' = 'en') {
   TestBed.configureTestingModule({

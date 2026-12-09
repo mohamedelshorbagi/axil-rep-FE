@@ -1,0 +1,14 @@
+:host { position: relative; display: block; }
+.iconbtn { position: relative; display: grid; place-items: center; inline-size: 38px; block-size: 38px; border: 1px solid var(--line); border-radius: 9px; background: var(--surf); color: var(--ink7); cursor: pointer; }
+.dot { position: absolute; inset-block-start: 7px; inset-inline-end: 8px; inline-size: 9px; block-size: 9px; border: 2px solid var(--surf); border-radius: 50%; background: #e11d48; }
+.panel { position: absolute; z-index: 40; inset-block-start: calc(100% + 6px); inset-inline-end: 0; inline-size: min(22rem, 90vw); max-block-size: 70vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surf); box-shadow: 0 16px 32px -12px rgb(15 23 42 / 0.3); }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.7rem 0.85rem; border-block-end: 1px solid var(--line); }
+.link { border: 0; background: none; color: var(--p6); font-size: 0.8rem; cursor: pointer; }
+.item { display: flex; flex-direction: column; gap: 0.15rem; inline-size: 100%; padding: 0.6rem 0.85rem; text-align: start; border: 0; border-block-end: 1px solid var(--line2); background: none; color: var(--ink); font-size: 0.87rem; cursor: pointer; }
+.item b { font-weight: 500; }
+.item span { color: var(--ink6); font-size: 0.82rem; }
+.item time { color: var(--ink6); font-size: 0.74rem; }
+.item.unread { background: var(--p0); }
+.item.unread b { font-weight: 600; }
+p { margin: 0; padding: 0.85rem; font-size: 0.85rem; color: var(--ink6); }
+a { display: block; padding: 0.65rem; text-align: center; color: var(--p6); font-size: 0.85rem; font-weight: 500; text-decoration: none; }

@@ -4,18 +4,13 @@ import { AuthService } from '../../core/auth/auth.service';
 import { AppConfigService } from '../../core/config/app-config.service';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { MENU, visibleMenu } from '../../core/layout/menu';
-import { Icon } from '../../shared/icon';
+import { Icon } from '../../shared/icon/icon';
 
 @Component({
   selector: 'app-dashboard',
   imports: [RouterLink, Icon, TPipe],
   templateUrl: './dashboard.html',
-  styles: `
-    .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.9rem; }
-    .tile { display: flex; align-items: center; gap: 0.75rem; padding: 1rem 1.1rem; background: var(--surf); border: 1px solid var(--line); border-radius: 14px; color: inherit; text-decoration: none; font-weight: 500; }
-    .tile:hover { border-color: var(--p6); }
-    .ico { display: grid; place-items: center; inline-size: 2.4rem; block-size: 2.4rem; border-radius: 10px; background: var(--p0); color: var(--p8); }
-  `,
+  styleUrl: './dashboard.scss',
 })
 export class Dashboard {
   protected readonly auth = inject(AuthService);

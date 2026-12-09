@@ -1,0 +1,7 @@
+.special { margin-top: 0.75rem; border-top: 1px solid var(--p-content-border-color, #ddd); padding-top: 0.5rem; }
+.special h3 { font-size: 1rem; margin: 0 0 0.4rem; }
+.box { display: flex; flex-direction: column; gap: 0.35rem; max-width: 28rem; }
+.row { display: flex; gap: 0.6rem; align-items: center; }
+.small { font-size: 0.85rem; }
+.err { color: var(--p-red-500, #ef4444); }
+.reason { font-style: italic; }

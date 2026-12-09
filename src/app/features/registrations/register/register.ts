@@ -1,0 +1,141 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { Button } from 'primeng/button';
+import { InputNumber } from 'primeng/inputnumber';
+import { InputText } from 'primeng/inputtext';
+import { Message } from 'primeng/message';
+import { Select } from 'primeng/select';
+import { ToggleSwitch } from 'primeng/toggleswitch';
+import { AppConfigService } from '../../../core/config/app-config.service';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TPipe } from '../../../core/i18n/t.pipe';
+import { PublicArea, RegistrationFiles, RegistrationForm, RegistrationStatusView, RegistrationsApi } from '../../../core/registrations/registrations.api';
+
+export const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const ACCEPTED = ['image/jpeg', 'image/png', 'application/pdf'];
+
+/** The file rules the server enforces by content; the form checks type and size early so the user is not told after a slow upload. */
+export function validateFile(f: File | null, required: boolean): string | null {
+  if (!f) return required ? 'register.err.fileRequired' : null;
+  if (!ACCEPTED.includes(f.type)) return 'register.err.fileType';
+  if (f.size > MAX_FILE_BYTES) return 'register.err.fileSize';
+  if (f.size === 0) return 'register.err.fileType';
+  return null;
+}
+
+/** Translation keys of the errors in the form; an empty object means it can be sent. */
+export function validateRegistration(f: RegistrationForm, files: RegistrationFiles): Record<string, string> {
+  const e: Record<string, string> = {};
+  const digits = f.phone.replace(/\D/g, '').length;
+  if (digits < 8 || digits > 15) e['phone'] = 'register.err.phone';
+  if (f.requestedCode.trim()) return e;
+  const text = (k: 'name' | 'ownerName' | 'licenseNo' | 'commercialRegister' | 'taxNo' | 'address', max: number) => {
+    const v = f[k].trim();
+    if (!v) e[k] = 'register.err.required';
+    else if (v.length > max) e[k] = 'register.err.long';
+  };
+  text('name', 200); text('ownerName', 200); text('licenseNo', 50); text('commercialRegister', 50); text('taxNo', 50); text('address', 500);
+  if (!f.areaId) e['areaId'] = 'register.err.area';
+  if ((f.latitude === null) !== (f.longitude === null) || (f.latitude !== null && (f.latitude < -90 || f.latitude > 90)) || (f.longitude !== null && (f.longitude < -180 || f.longitude > 180)))
+    e['location'] = 'register.err.location';
+  for (const [k, file] of [['license', files.license], ['commercialRegister', files.commercialRegister], ['taxCard', files.taxCard]] as const) {
+    const err = validateFile(file, true);
+    if (err) e[k] = err;
+  }
+  if (files.other.length > 3) e['other'] = 'register.err.otherCount';
+  else for (const f2 of files.other) { const err = validateFile(f2, false); if (err) { e['other'] = err; break; } }
+  return e;
+}
+
+/** P-02 / P-19 on the web: a pharmacy applies for an account and checks the answer. Public, no sign-in. */
+@Component({
+  selector: 'app-register',
+  imports: [FormsModule, RouterLink, Button, InputNumber, InputText, Message, Select, ToggleSwitch, TPipe],
+  templateUrl: './register.html',
+  styleUrl: './register.scss',
+})
+export class Register implements OnInit {
+  private readonly api = inject(RegistrationsApi);
+  private readonly i18n = inject(I18nService);
+  protected readonly company = inject(AppConfigService).value.companyName ?? '';
+
+  protected readonly areas = signal<PublicArea[]>([]);
+  protected readonly errors = signal<Record<string, string>>({});
+  protected readonly formError = signal<string | null>(null);
+  protected readonly sending = signal(false);
+  protected readonly submitted = signal<RegistrationStatusView | null>(null);
+  protected readonly status = signal<RegistrationStatusView | null>(null);
+  protected readonly statusError = signal<string | null>(null);
+  protected readonly areaLabel = computed(() => (this.i18n.lang() === 'ar' ? 'nameAr' : 'nameEn'));
+  protected hasCode = false;
+  protected statusId = '';
+  protected statusPhone = '';
+  protected form: RegistrationForm = { phone: '', requestedCode: '', name: '', ownerName: '', licenseNo: '', commercialRegister: '', taxNo: '', areaId: '', address: '', latitude: null, longitude: null };
+  protected files: RegistrationFiles = { license: null, commercialRegister: null, taxCard: null, other: [] };
+  protected readonly slots = [
+    { key: 'license', label: 'register.doc.license' },
+    { key: 'commercialRegister', label: 'register.doc.commercial_register' },
+    { key: 'taxCard', label: 'register.doc.tax_card' },
+  ] as const;
+
+  ngOnInit(): void {
+    this.api.areas().subscribe({ next: (a) => this.areas.set(a), error: () => undefined });
+  }
+
+  protected pick(key: 'license' | 'commercialRegister' | 'taxCard' | 'other', ev: Event): void {
+    const list = Array.from((ev.target as HTMLInputElement).files ?? []);
+    if (key === 'other') this.files.other = list;
+    else this.files[key] = list[0] ?? null;
+    if (Object.keys(this.errors()).length) this.errors.set(this.validate());
+  }
+
+  private validate(): Record<string, string> {
+    return validateRegistration(this.hasCode ? { ...this.form, requestedCode: this.form.requestedCode.trim() || ' ' } : { ...this.form, requestedCode: '' }, this.files);
+  }
+
+  protected send(): void {
+    this.formError.set(null);
+    const errs = this.validate();
+    if (this.hasCode && !this.form.requestedCode.trim()) errs['requestedCode'] = 'register.err.required';
+    this.errors.set(errs);
+    if (Object.keys(errs).length) return;
+    const form = this.hasCode ? this.form : { ...this.form, requestedCode: '' };
+    this.sending.set(true);
+    this.api.submit(form, this.files).subscribe({
+      next: (r) => {
+        this.sending.set(false);
+        this.submitted.set(r);
+        this.statusId = r.id;
+        this.statusPhone = this.form.phone;
+      },
+      error: (e) => {
+        this.sending.set(false);
+        this.formError.set(this.errorText(e));
+      },
+    });
+  }
+
+  protected check(): void {
+    this.status.set(null);
+    this.statusError.set(null);
+    if (!this.statusId.trim() || !this.statusPhone.trim()) {
+      this.statusError.set(this.i18n.t('register.err.statusFields'));
+      return;
+    }
+    this.api.status(this.statusId.trim(), this.statusPhone.trim()).subscribe({
+      next: (s) => this.status.set(s),
+      error: () => this.statusError.set(this.i18n.t('register.err.notFound')),
+    });
+  }
+
+  private errorText(e: unknown): string {
+    if (e instanceof HttpErrorResponse) {
+      const m = (e.error as { error?: unknown } | null)?.error;
+      if (typeof m === 'string' && (e.status === 400 || e.status === 409)) return m;
+      if (e.status === 429) return this.i18n.t('register.err.tooMany');
+    }
+    return this.i18n.t('admin.err.failed');
+  }
+}

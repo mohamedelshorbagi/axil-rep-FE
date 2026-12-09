@@ -4,8 +4,8 @@ import { TestBed } from '@angular/core/testing';
 import { providePrimeNG } from 'primeng/config';
 import { AuthService } from '../../core/auth/auth.service';
 import { MarketingRequest, emptyDraft, isMoney, parseSalesCsv, requestActions, roiText, validateDecision, validateDraft, validateRange, validateSpend } from '../../core/marketing/marketing.api';
-import { MarketingRequests } from './marketing-requests';
-import { Roi } from './roi';
+import { MarketingRequests } from './marketing-requests/marketing-requests';
+import { Roi } from './roi/roi';
 
 const q = (el: HTMLElement, id: string) => el.querySelector(`[data-testid="${id}"]`) as HTMLElement | null;
 const req = (over: Partial<MarketingRequest> = {}): MarketingRequest => ({

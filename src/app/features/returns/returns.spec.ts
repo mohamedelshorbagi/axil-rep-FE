@@ -3,8 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { providePrimeNG } from 'primeng/config';
 import { DraftReturnLine, ReturnView, replacementChoices, toInputs, validateRejection, validateReplacements, validateReturn } from '../../core/returns/returns.api';
-import { MyReturns } from './my-returns';
-import { ReturnsDesk } from './returns-desk';
+import { MyReturns } from './my-returns/my-returns';
+import { ReturnsDesk } from './returns-desk/returns-desk';
 
 const line = (over: Partial<DraftReturnLine> = {}): DraftReturnLine => ({ productId: 'p1', code: 'A', name: 'A', quantity: 3, expiryDate: '2026-11-30', batchNo: 'B1', ...over });
 const view = (status = 'submitted'): ReturnView => ({

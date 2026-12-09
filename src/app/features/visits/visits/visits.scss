@@ -1,0 +1,8 @@
+.bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-block-end: 0.75rem; }
+.check { display: inline-flex; gap: 0.35rem; align-items: center; }
+.scroll { overflow-x: auto; }
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th, .tbl td { padding: 0.5rem 0.6rem; text-align: start; border-bottom: 1px solid var(--p-content-border-color, #ddd); }
+.link { background: none; border: 0; padding: 0; cursor: pointer; color: var(--p-primary-color, #2563eb); }
+.flagged { background: color-mix(in srgb, var(--p-amber-500, #f59e0b) 14%, transparent); }
+.detail h3 { margin: 0.25rem 0; font-size: 0.95rem; }

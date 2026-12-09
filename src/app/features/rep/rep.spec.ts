@@ -9,13 +9,13 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { MENU, visibleMenu } from '../../core/layout/menu';
 import { GeoService } from '../../core/rep/geo.service';
 import { localDay, weekOf } from '../../core/rep/rep.api';
-import { RepCheckIn } from './check-in';
-import { DeckPlayer } from './deck-player';
-import { RepExpenses } from './my-expenses';
-import { RepPlan, draftWeek } from './my-plan';
-import { RepSamples } from './samples-bag';
-import { RepToday } from './today';
-import { RepVisitScreen } from './visit';
+import { RepCheckIn } from './check-in/check-in';
+import { DeckPlayer } from './deck-player/deck-player';
+import { RepExpenses } from './my-expenses/my-expenses';
+import { RepPlan, draftWeek } from './my-plan/my-plan';
+import { RepSamples } from './samples-bag/samples-bag';
+import { RepToday } from './today/today';
+import { RepVisitScreen } from './visit/visit';
 
 const position = { latitude: 30.001, longitude: 31.001, accuracyM: 10 };
 
