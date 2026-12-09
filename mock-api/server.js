@@ -161,13 +161,14 @@ const admin = createAdmin({ HttpError, need, page, products, lines: LINES, modul
 const field = createField({ HttpError, need, page, orders, pharmacies: PHARMACIES, move, recompute, makeOrder, clean, deskSummary });
 const notifications = createNotifications({ HttpError, need, page });
 // Tried in order; each answers undefined for a path that is not its own (null is a real, empty answer).
+const decksMock = createDecks({ HttpError, need });
 const features = [
   (method, path, q, body, c) => notifications(method, path, q, c),
   createSalesAreas({ HttpError, need, page }),
   createCheckIns({ HttpError, need, page }),
   createPharmacyStock({ HttpError, need, products }),
-  createDecks({ HttpError, need }), // before visits: it serves the content of presentation files
-  createVisits({ HttpError, need, page, products }),
+  decksMock, // before visits: it serves the content of presentation files
+  createVisits({ HttpError, need, page, products, presentationsOf: decksMock.presentationsOf }),
   createRep({ HttpError, need, page }),
   field,
   admin,

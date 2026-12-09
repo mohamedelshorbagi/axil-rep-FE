@@ -1379,5 +1379,19 @@
   "rep.visits.flagged": "عليها ملاحظة",
   "rep.samples.left": "وحدة عينات متبقية",
   "rep.samples.bag": "في حقيبتك",
-  "rep.expenses.cancel": "إلغاء"
+  "rep.expenses.cancel": "إلغاء",
+  "rep.detail.happened": "ما حدث",
+  "rep.detail.products": "المنتجات المعروضة",
+  "rep.detail.requests": "الطلبات",
+  "rep.detail.signed": "موقّع",
+  "rep.detail.play": "تشغيل",
+  "rep.detail.verified": "موقع مؤكد",
+  "rep.detail.minutes": "دقيقة في الزيارة",
+  "rep.detail.edetailing": "العرض الرقمي",
+  "rep.detail.slides": "شرائح",
+  "rep.detail.slide": "شريحة",
+  "rep.detail.total": "إجمالي الوقت",
+  "rep.detail.longest": "أطول وقت على الشريحة",
+  "rep.detail.noPresentation": "لم يُعرض أي عرض تقديمي في هذه الزيارة.",
+  "rep.detail.unavailable": "أوقات الشرائح غير متاحة من الخادم بعد."
 }

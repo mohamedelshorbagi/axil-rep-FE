@@ -148,13 +148,24 @@ describe('Visit', () => {
   it('shows a completed visit as a summary only', () => {
     const t = open(RepVisitScreen, { path: { id: 'v1' } });
     t.one('/api/visits/v1').flush({ visit: visit({ status: 'completed' }), report: { notes: 'Fine', nextAction: null, nextVisitDate: null }, samples: [sample], voiceNotes: [] });
-    t.one('/api/catalog/products').flush({ items: [], total: 0 });
-    t.one('/api/decks/manifest').flush([]);
-    t.one('/api/doctor-requests').flush({ items: [], total: 0 });
+    t.f.detectChanges();
+    t.one('/api/visits/v1/presentations').flush([{ deckId: 'd', title: 'Launch', versionNo: 1, slideCount: 4, slides: [{ slideNo: 1, seconds: 38 }, { slideNo: 3, seconds: 71 }, { slideNo: 3, seconds: 5 }] }]);
     t.f.detectChanges();
     expect(t.all('summary').length).toBe(1);
+    expect(t.all('notes')[0].textContent).toContain('Fine');
+    expect(t.all('slide').map((s) => s.querySelector('bdi')!.textContent)).toEqual(['38 s', '0 s', '76 s', '0 s']);
+    expect(t.all('total')[0].textContent).toContain('114 s');
     expect(t.all('finish').length).toBe(0);
     t.http.expectNone('/api/samples');
+  });
+
+  it('says so when the server cannot give the slide times', () => {
+    const t = open(RepVisitScreen, { path: { id: 'v1' } });
+    t.one('/api/visits/v1').flush({ visit: visit({ status: 'completed' }), report: null, samples: [], voiceNotes: [] });
+    t.f.detectChanges();
+    t.one('/api/visits/v1/presentations').flush(null, { status: 404, statusText: 'Not Found' });
+    t.f.detectChanges();
+    expect(t.all('no-presentation')[0].textContent).toContain('rep.detail.unavailable');
   });
 });
 
