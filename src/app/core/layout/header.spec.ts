@@ -6,10 +6,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppConfigService } from '../config/app-config.service';
 import { I18nService } from '../i18n/i18n.service';
 import { PreferencesService } from '../preferences/preferences.service';
-import { GlobalSearch } from './global-search';
+import { GlobalSearch } from './global-search/global-search';
 import { MENU, MenuItem } from './menu';
-import { NotificationBell } from './notification-bell';
-import { SettingsPanel } from './settings-panel';
+import { NotificationBell } from './notification-bell/notification-bell';
+import { SettingsPanel } from './settings-panel/settings-panel';
 
 const use = vi.fn().mockResolvedValue(undefined);
 

@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { providePrimeNG } from 'primeng/config';
 import { PlanSummary, calendarRows, threeWeeks, weekStartOf } from '../../core/plans/plans.api';
-import { Plans } from './plans';
+import { Plans } from './plans/plans';
 
 const plan = (id: string, repId: string, repName: string, weekStart: string, status = 'approved', visits = 10): PlanSummary =>
   ({ id, repId, repName, weekStart, status, submittedAt: null, visits, outsideHours: 0 });

@@ -3,8 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { providePrimeNG } from 'primeng/config';
 import { MasterItem } from '../../core/admin/admin.api';
-import { AdminMasterData, validateMaster } from './master-data';
-import { AdminPricingRules, validateRule } from './pricing-rules';
+import { AdminMasterData, validateMaster } from './master-data/master-data';
+import { AdminPricingRules, validateRule } from './pricing-rules/pricing-rules';
 
 function setup() {
   localStorage.clear();

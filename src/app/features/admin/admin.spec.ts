@@ -4,11 +4,11 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { providePrimeNG } from 'primeng/config';
 import { AdminApi, RoleInfo, UserSummary } from '../../core/admin/admin.api';
-import { AdminAudit } from './audit';
-import { AdminModules } from './modules';
-import { AdminRoles } from './roles';
+import { AdminAudit } from './audit/audit';
+import { AdminModules } from './modules/modules';
+import { AdminRoles } from './roles/roles';
 import { adminErrorKey, serverMessage, validateUser } from './user-form';
-import { AdminUsers } from './users';
+import { AdminUsers } from './users/users';
 
 const user = (over: Partial<UserSummary> = {}): UserSummary => ({
   id: 'u1', fullName: 'Mona Ali', email: 'mona@x.com', phone: '+201000000001', locale: 'en', isActive: true,

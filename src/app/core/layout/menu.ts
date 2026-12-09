@@ -1,4 +1,4 @@
-import type { IconName } from '../../shared/icon';
+import type { IconName } from '../../shared/icon/icon';
 
 /**
  * Navigation items. An item is shown only when the user holds its permission (or any of `anyPermission`);

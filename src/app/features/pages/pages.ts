@@ -4,7 +4,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { AppConfigService } from '../../core/config/app-config.service';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { MENU, visibleMenu } from '../../core/layout/menu';
-import { Icon } from '../../shared/icon';
+import { Icon } from '../../shared/icon/icon';
 
 @Component({
   selector: 'app-dashboard',
