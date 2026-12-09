@@ -5,7 +5,7 @@ import type { IconName } from '../../shared/icon/icon';
  * items without a permission are shown to every signed-in user. Feature tasks add their own items here
  * together with the matching route, so each persona only ever sees its own menu.
  */
-export type MenuGroup = 'overview' | 'rep' | 'me' | 'more' | 'pharmacy' | 'desk' | 'field' | 'warehouse' | 'catalog' | 'admin';
+export type MenuGroup = 'overview' | 'rep' | 'me' | 'more' | 'pharmacy' | 'desk' | 'field' | 'warehouse' | 'catalog' | 'admin' | 'samples' | 'team';
 
 export interface MenuItem {
   labelKey: string;
@@ -20,12 +20,14 @@ export interface MenuItem {
   /** Shown only to accounts with this role (the pharmacy web has no permissions: a pharmacy account is recognised by its role). */
   role?: string;
   /** Hidden from accounts with this role, which has a screen of its own for the same thing. */
-  notRole?: string;
+  notRole?: string | readonly string[];
 }
 
 export const MENU: readonly MenuItem[] = [
   // a medical rep's home is "My day": they get no dashboard, and their own headings
-  { labelKey: 'menu.dashboard', route: '/dashboard', icon: 'dashboard', group: 'overview', notRole: 'medical_rep' },
+  { labelKey: 'menu.dashboard', route: '/dashboard', icon: 'dashboard', group: 'overview', notRole: ['medical_rep', 'district_manager'] },
+  { labelKey: 'menu.districtDashboard', route: '/district', icon: 'dashboard', group: 'overview', permission: 'district.view' },
+  { labelKey: 'menu.approvals', route: '/approvals', icon: 'check', group: 'overview', anyPermission: ['plans.review', 'expenses.approve', 'marketing.manage', 'samples.manage', 'joint_visits.manage'] },
   { labelKey: 'menu.notifications', route: '/notifications', icon: 'bell', group: 'overview', notRole: 'medical_rep' },
   { labelKey: 'menu.today', route: '/rep/today', icon: 'clipboard', group: 'rep', permission: 'field.rep', module: 'visits' },
   { labelKey: 'menu.myPlan', route: '/rep/plan', icon: 'history', group: 'rep', permission: 'plans.edit', module: 'weekly_plans' },
@@ -54,13 +56,18 @@ export const MENU: readonly MenuItem[] = [
   { labelKey: 'menu.suggestions', route: '/master-data/suggestions', icon: 'tag', group: 'field', permission: 'master_data.review', module: 'doctors' },
   { labelKey: 'menu.forecast', route: '/forecast', icon: 'grid', group: 'field', anyPermission: ['forecast.view', 'forecast.manage'], module: 'targets' },
   { labelKey: 'menu.employeeSales', route: '/employee-sales', icon: 'receipt', group: 'field', permission: 'employee_sales.manage', module: 'targets' },
-  { labelKey: 'menu.reports', route: '/reports', icon: 'dashboard', group: 'overview', permission: 'reports.view', module: 'reports' },
   { labelKey: 'menu.pharmacyStock', route: '/pharmacy-stock', icon: 'grid', group: 'field', anyPermission: ['pharmacy_stock.record', 'pharmacy_stock.view'], module: 'visits', notRole: 'medical_rep' },
   { labelKey: 'menu.marketing', route: '/marketing', icon: 'receipt', group: 'field', anyPermission: ['marketing.request', 'marketing.manage'], module: 'marketing', notRole: 'medical_rep' },
   { labelKey: 'menu.roi', route: '/roi', icon: 'grid', group: 'field', permission: 'marketing.manage', module: 'marketing' },
-  { labelKey: 'menu.targets', route: '/targets', icon: 'grid', group: 'field', anyPermission: ['targets.view', 'targets.manage'], module: 'targets', notRole: 'medical_rep' },
-  { labelKey: 'menu.expenses', route: '/expenses', icon: 'receipt', group: 'field', permission: 'expenses.approve', module: 'targets' },
   { labelKey: 'menu.plans', route: '/plans', icon: 'clipboard', group: 'field', permission: 'plans.review', module: 'weekly_plans' },
+  { labelKey: 'menu.jointVisits', route: '/joint-visits', icon: 'users', group: 'field', permission: 'joint_visits.manage', module: 'visits' },
+  { labelKey: 'menu.nearbyPharmacies', route: '/pharmacies', icon: 'store', group: 'field', permission: 'pharmacies.view', module: 'visits' },
+  { labelKey: 'menu.sampleAllocation', route: '/samples/allocation', icon: 'box', group: 'samples', permission: 'samples.manage', module: 'visits' },
+  { labelKey: 'menu.sampleRequests', route: '/samples/requests', icon: 'repeat', group: 'samples', permission: 'samples.manage', module: 'visits' },
+  { labelKey: 'menu.samplesReport', route: '/samples/report', icon: 'dashboard', group: 'samples', permission: 'samples.manage', module: 'visits' },
+  { labelKey: 'menu.targets', route: '/targets', icon: 'grid', group: 'team', anyPermission: ['targets.view', 'targets.manage'], module: 'targets', notRole: 'medical_rep' },
+  { labelKey: 'menu.expenses', route: '/expenses', icon: 'receipt', group: 'team', permission: 'expenses.approve', module: 'targets' },
+  { labelKey: 'menu.reports', route: '/reports', icon: 'dashboard', group: 'team', permission: 'reports.view', module: 'reports' },
   { labelKey: 'menu.fulfilment', route: '/warehouse/orders', icon: 'truck', group: 'warehouse', permission: 'fulfilment.manage', module: 'warehouse' },
   { labelKey: 'menu.stock', route: '/warehouse/stock', icon: 'box', group: 'warehouse', anyPermission: ['inventory.view', 'inventory.manage'], module: 'warehouse' },
   { labelKey: 'menu.stockMovements', route: '/warehouse/movements', icon: 'repeat', group: 'warehouse', anyPermission: ['inventory.view', 'inventory.manage'], module: 'warehouse' },
@@ -86,7 +93,7 @@ export function visibleMenu(
     (i) =>
       (!i.module || moduleEnabled(i.module)) &&
       (!i.role || hasRole(i.role)) &&
-      (!i.notRole || !hasRole(i.notRole)) &&
+      (!i.notRole || ![i.notRole].flat().some(hasRole)) &&
       (i.permission ? has(i.permission) : i.anyPermission ? i.anyPermission.some(has) : true),
   );
 }

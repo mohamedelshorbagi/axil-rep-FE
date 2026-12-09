@@ -1,0 +1,13 @@
+:host { display: block; }
+.ltr { direction: ltr; unicode-bidi: plaintext; text-align: start; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-block-end: 1rem; }
+.headline { font-size: 1.05rem; margin: 0 0 1rem; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.panel { background: var(--surf); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.panel h2 { margin: 0; }
+.hbar { display: grid; grid-template-columns: 9rem minmax(0, 1fr) 4rem; gap: 0.75rem; align-items: center; font-size: 0.9rem; }
+.track { block-size: 0.6rem; border-radius: 99px; background: var(--line2); overflow: hidden; display: block; }
+.track i { display: block; block-size: 100%; background: var(--p6); }
+.num { text-align: end; }
+p-message { display: block; margin-block-end: 0.75rem; }
+@media (max-width: 56rem) { .two { grid-template-columns: 1fr; } }

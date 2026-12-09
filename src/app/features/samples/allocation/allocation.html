@@ -1,0 +1,60 @@
+<header class="page-head head-actions">
+  <div>
+    <h1>{{ 'district.alloc.title' | t }}</h1>
+    <p class="muted">{{ 'district.alloc.subtitle' | t }}</p>
+  </div>
+  <div class="head-controls">
+    <label class="month">{{ 'district.dash.month' | t }} <input type="month" [ngModel]="month()" (ngModelChange)="setMonth($event)" data-testid="month" /></label>
+    <p-button [label]="'common.save' | t" [disabled]="!canSave()" (onClick)="save()" data-testid="save" />
+  </div>
+</header>
+
+@if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
+@if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (invalid()) { <p-message severity="error" data-testid="invalid">{{ 'district.alloc.errUnits' | t }}</p-message> }
+@if (over().length > 0) {
+  <p-message severity="warn" data-testid="over">{{ 'district.alloc.over' | t }}: @for (id of over(); track id) { <strong>{{ productName(id) }}</strong>{{ $last ? '' : ', ' }} }</p-message>
+}
+@if (!loaded()) { <p class="muted">{{ 'common.loading' | t }}</p> }
+
+@if (alloc(); as a) {
+  <table class="grid" data-testid="table">
+    <thead>
+      <tr>
+        <th>{{ 'district.dash.rep' | t }}</th>
+        @for (p of a.products; track p.id) { <th class="num">{{ p.name }}</th> }
+        <th class="num">{{ 'district.alloc.total' | t }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of a.reps; track r.repId) {
+        <tr data-testid="rep">
+          <td>{{ r.repName }}</td>
+          @for (p of a.products; track p.id) {
+            <td class="num">
+              <input inputmode="numeric" [class.bad]="bad(r, p)" [ngModel]="cell(r, p)" (ngModelChange)="setCell(r, p, $event)" [attr.aria-label]="r.repName + ' – ' + p.name" [attr.data-testid]="'cell-' + r.repId + '-' + p.id" />
+            </td>
+          }
+          <td class="num ltr"><strong data-testid="row-total">{{ rowTotal(r) }}</strong></td>
+        </tr>
+      }
+    </tbody>
+    <tfoot>
+      <tr>
+        <td>{{ 'district.alloc.allocated' | t }} / {{ 'district.alloc.inWarehouse' | t }}</td>
+        @for (p of a.products; track p.id) { <td class="num ltr" [class.over]="isOver(p)" data-testid="col-total">{{ colTotal(p) }} / {{ available(p) }}</td> }
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <h2>{{ 'district.alloc.batches' | t }}</h2>
+  <table class="grid" data-testid="batches">
+    <thead><tr><th>{{ 'district.alloc.product' | t }}</th><th>{{ 'district.alloc.batch' | t }}</th><th>{{ 'district.alloc.expiry' | t }}</th><th class="num">{{ 'district.alloc.available' | t }}</th></tr></thead>
+    <tbody>
+      @for (b of a.batches; track b.productId) {
+        <tr><td>{{ productName(b.productId) }}</td><td class="ltr">{{ b.batch }}</td><td class="ltr">{{ b.expiry }}</td><td class="num ltr">{{ b.available }}</td></tr>
+      }
+    </tbody>
+  </table>
+}

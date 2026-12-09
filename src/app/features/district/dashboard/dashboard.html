@@ -1,0 +1,114 @@
+<header class="page-head head-actions">
+  <div>
+    <h1>{{ 'district.dash.title' | t }}</h1>
+    @if (data(); as d) {
+      <p class="muted" data-testid="scope">{{ d.repCount }} {{ 'district.dash.reps' | t }} · {{ d.doctorCount }} {{ 'district.dash.doctors' | t }}</p>
+    }
+  </div>
+  <label class="month">{{ 'district.dash.month' | t }}
+    <input type="month" [ngModel]="month()" (ngModelChange)="setMonth($event)" data-testid="month" />
+  </label>
+</header>
+
+@if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (!loaded()) { <p class="muted">{{ 'common.loading' | t }}</p> }
+
+@if (data(); as d) {
+  @if (lagging(); as l) {
+    <p class="headline" data-testid="headline">{{ 'district.dash.lagging' | t }}: <strong>{{ l.name }}</strong> <span class="ltr">{{ (l.share * 100).toFixed(0) }}%</span></p>
+  }
+
+  <section class="kpis">
+    <div class="kpi" data-testid="kpi-adherence">
+      <small>{{ 'district.dash.adherence' | t }}</small>
+      <strong class="ltr">{{ pctText(adherence()) }}</strong>
+      <span class="muted"><span class="ltr">{{ d.adherence.done }} / {{ d.adherence.planned }}</span> {{ 'district.dash.plannedVisits' | t }}</span>
+      @if (adherenceDelta(); as dl) { <span [class]="dl >= 0 ? 'up' : 'dn'" data-testid="delta"><span class="ltr">{{ dl > 0 ? '+' : '' }}{{ dl }}</span> {{ 'district.dash.pts' | t }}</span> }
+    </div>
+    <div class="kpi" data-testid="kpi-coverage">
+      <small>{{ 'district.dash.coverage' | t }}</small>
+      <strong class="ltr">{{ pctText(coverage()) }}</strong>
+      <span class="muted"><span class="ltr">{{ d.coverage.covered }} / {{ d.coverage.total }}</span> {{ 'district.dash.doctorsVisited' | t }}</span>
+    </div>
+    <div class="kpi" data-testid="kpi-off">
+      <small>{{ 'district.dash.offSchedule' | t }}</small>
+      <strong class="ltr">{{ d.offSchedule.count }}</strong>
+      <span class="muted"><span class="ltr">{{ pctText(offShare()) }}</span> {{ 'district.dash.ofVisits' | t }}</span>
+    </div>
+    <div class="kpi" data-testid="kpi-samples">
+      <small>{{ 'district.dash.samples' | t }}</small>
+      <strong class="ltr">{{ money(d.samplesGiven.units) }}</strong>
+      <span class="muted"><span class="ltr">{{ d.samplesGiven.products }}</span> {{ 'district.dash.products' | t }}</span>
+    </div>
+    <div class="kpi" data-testid="kpi-forecast">
+      <small>{{ 'district.dash.forecast' | t }}</small>
+      <strong class="ltr">{{ money(totals().forecast) }}</strong>
+      <span class="muted">{{ 'district.dash.target' | t }} <span class="ltr">{{ money(totals().target) }}</span></span>
+      @if (totals().share !== null) { <span [class]="totals().share! >= 1 ? 'up' : 'dn'" class="ltr">{{ (totals().share! * 100).toFixed(0) }}%</span> }
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2>{{ 'district.dash.perDay' | t }}</h2>
+      <div class="legend"><span><i class="done"></i>{{ 'district.dash.done' | t }}</span><span><i class="plan"></i>{{ 'district.dash.planned' | t }}</span></div>
+      <div class="days" role="img" [attr.aria-label]="'district.dash.perDay' | t" data-testid="days">
+        @for (x of d.visitsPerDay; track x.day) {
+          <div class="day">
+            <span class="bars"><i class="plan" [style.height.%]="bar(x.planned)"></i><i class="done" [style.height.%]="bar(x.done)"></i></span>
+            <small class="ltr">{{ dayLabel(x.day) }}</small>
+          </div>
+        }
+      </div>
+    </section>
+    <section class="panel">
+      <h2>{{ 'district.dash.byClass' | t }}</h2>
+      @for (c of d.coverageByClass; track c.classCode) {
+        <div class="cls" data-testid="class">
+          <span>{{ 'district.dash.class' | t }} {{ c.classCode }}</span>
+          <span class="track"><i [style.width.%]="classPct(c)"></i></span>
+          <span class="ltr">{{ c.covered }} / {{ c.total }}</span>
+        </div>
+      }
+    </section>
+  </div>
+
+  <section class="panel">
+    <header class="row"><h2>{{ 'district.dash.salesTitle' | t }}</h2></header>
+    <div class="legend"><span><i class="done"></i>{{ 'district.dash.salesToDate' | t }}</span><span><i class="fc"></i>{{ 'district.dash.salesForecast' | t }}</span><span><i class="tgt"></i>{{ 'district.dash.target' | t }}</span></div>
+    @for (l of lines(); track l.name) {
+      <div class="line" data-testid="line">
+        <span>{{ l.name }}</span>
+        <span class="ltrack" role="img" [attr.aria-label]="l.name">
+          <i class="fc" [style.width.%]="l.forecastW"></i><i class="done" [style.width.%]="l.actualW"></i><i class="tgt" [style.insetInlineStart.%]="l.targetW"></i>
+        </span>
+        <span class="ltr">{{ money(l.actual) }} / {{ money(l.target) }}</span>
+        <p-tag [severity]="sev(l.tone)" [value]="l.share === null ? '–' : (l.share * 100).toFixed(0) + '%'" />
+      </div>
+    }
+    <p class="muted">{{ 'district.dash.forecastNote' | t }}</p>
+  </section>
+
+  <section class="panel">
+    <header class="row"><h2>{{ 'district.dash.repsTitle' | t }}</h2><a class="link" routerLink="/approvals" data-testid="to-approvals">{{ 'district.dash.openInbox' | t }}</a></header>
+    <table class="grid" data-testid="reps">
+      <thead><tr>
+        <th>{{ 'district.dash.rep' | t }}</th><th>{{ 'district.dash.visits' | t }}</th><th>{{ 'district.dash.adherence' | t }}</th><th>{{ 'district.dash.coverage' | t }}</th>
+        <th>{{ 'district.dash.offSchedule' | t }}</th><th>{{ 'district.dash.samples' | t }}</th><th>{{ 'district.dash.lastSync' | t }}</th>
+      </tr></thead>
+      <tbody>
+        @for (r of reps(); track r.repId) {
+          <tr data-testid="rep">
+            <td>{{ r.repName }}</td>
+            <td class="ltr">{{ r.done }} / {{ r.planned }}</td>
+            <td class="ltr" [class.warn]="ratio(r) < 0.8">{{ pctText(repPct(r)) }}</td>
+            <td class="ltr">{{ pctText(covPct(r)) }}</td>
+            <td class="ltr">{{ r.offSchedule }}</td>
+            <td class="ltr">{{ r.samples }}</td>
+            <td [class.warn]="stale(r)" class="ltr">{{ when(r.lastSync) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}

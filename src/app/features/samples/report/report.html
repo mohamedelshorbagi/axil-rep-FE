@@ -1,0 +1,41 @@
+<header class="page-head">
+  <h1>{{ 'district.report.title' | t }}</h1>
+  <p class="muted">{{ 'district.report.subtitle' | t }}</p>
+</header>
+
+<div class="filters">
+  <label>{{ 'district.report.from' | t }} <input type="date" [(ngModel)]="from" data-testid="from" /></label>
+  <label>{{ 'district.report.to' | t }} <input type="date" [(ngModel)]="to" data-testid="to" /></label>
+  <p-button severity="secondary" [label]="'common.search' | t" (onClick)="load()" data-testid="apply" />
+</div>
+
+@if (rangeError()) { <p-message severity="error" data-testid="range-error">{{ 'district.report.errRange' | t }}</p-message> }
+@if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (!loaded() && !rangeError()) { <p class="muted">{{ 'common.loading' | t }}</p> }
+
+@if (data(); as d) {
+  @if (top(); as t) { <p class="headline" data-testid="headline">{{ 'district.report.top' | t }}: <strong>{{ t.name }}</strong> <span class="ltr">{{ number(t.units) }}</span></p> }
+  <div class="two">
+    <section class="panel">
+      <h2>{{ 'district.report.byProduct' | t }} <small class="muted ltr">{{ number(totalUnits()) }}</small></h2>
+      @for (p of d.byProduct; track p.productId) {
+        <div class="hbar" data-testid="product">
+          <span>{{ p.name }}</span>
+          <span class="track"><i [style.width.%]="width(p.units)"></i></span>
+          <span class="ltr">{{ number(p.units) }}</span>
+        </div>
+      }
+    </section>
+    <section class="panel">
+      <h2>{{ 'district.report.byRep' | t }}</h2>
+      <table class="grid" data-testid="reps">
+        <thead><tr><th>{{ 'district.dash.rep' | t }}</th><th class="num">{{ 'district.reqs.units' | t }}</th><th class="num">{{ 'district.joint.doctor' | t }}</th><th class="num">{{ 'district.report.signed' | t }}</th></tr></thead>
+        <tbody>
+          @for (r of d.byRep; track r.repId) {
+            <tr data-testid="rep"><td>{{ r.repName }}</td><td class="num ltr">{{ number(r.units) }}</td><td class="num ltr">{{ r.doctors }}</td><td class="num ltr">{{ r.signedPct }}%</td></tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  </div>
+}

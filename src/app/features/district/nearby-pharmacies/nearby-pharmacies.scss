@@ -1,0 +1,6 @@
+:host { display: block; }
+.ltr { direction: ltr; unicode-bidi: plaintext; text-align: start; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-block-end: 1rem; }
+.filters input { padding: 0.5rem 0.7rem; border: 1px solid var(--line); border-radius: 10px; min-inline-size: 16rem; font: inherit; }
+.num { text-align: end; }
+p-message { display: block; margin-block-end: 0.75rem; }

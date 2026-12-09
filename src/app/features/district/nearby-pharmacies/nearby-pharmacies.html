@@ -1,0 +1,35 @@
+<header class="page-head">
+  <h1>{{ 'district.pharm.title' | t }}</h1>
+  <p class="muted">{{ 'district.pharm.subtitle' | t }}</p>
+</header>
+
+<div class="filters">
+  <input type="search" [(ngModel)]="search" (keyup.enter)="find()" [placeholder]="'district.pharm.search' | t" [attr.aria-label]="'common.search' | t" data-testid="search" />
+  <p-button severity="secondary" [label]="'common.search' | t" (onClick)="find()" data-testid="find" />
+</div>
+
+@if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (loaded() && items().length === 0 && !loadFailed()) { <p class="muted" data-testid="empty">{{ 'district.pharm.empty' | t }}</p> }
+
+@if (items().length > 0) {
+  <table class="grid" data-testid="list">
+    <thead><tr>
+      <th>{{ 'district.pharm.code' | t }}</th><th>{{ 'district.pharm.name' | t }}</th><th>{{ 'district.pharm.area' | t }}</th><th>{{ 'district.pharm.phone' | t }}</th>
+      <th>{{ 'district.pharm.app' | t }}</th><th>{{ 'district.pharm.doctors' | t }}</th><th class="num">{{ 'district.pharm.sales' | t }}</th>
+    </tr></thead>
+    <tbody>
+      @for (p of items(); track p.id) {
+        <tr data-testid="pharmacy">
+          <td class="ltr">{{ p.systemCode }}</td>
+          <td>{{ p.name }}</td>
+          <td>{{ p.areaName || '–' }}</td>
+          <td class="ltr">{{ p.phone || '–' }}</td>
+          <td><p-tag [severity]="p.appRegistered ? 'success' : 'secondary'" [value]="(p.appRegistered ? 'district.pharm.registered' : 'district.pharm.notRegistered') | t" /></td>
+          <td>{{ p.doctors.length ? p.doctors.join(', ') : '–' }}</td>
+          <td class="num ltr">{{ money(p.lastMonthSales) }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+<p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" [showCurrentPageReport]="false" />
