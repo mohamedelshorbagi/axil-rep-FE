@@ -1,0 +1,46 @@
+<header class="page-head">
+  <h1>{{ 'district.appr.title' | t }}</h1>
+  <p class="muted">{{ 'district.appr.subtitle' | t }}</p>
+</header>
+
+<div class="fchips" role="group" [attr.aria-label]="'district.appr.title' | t">
+  @for (k of kinds; track k) {
+    <button type="button" [attr.aria-pressed]="kind() === k" (click)="setKind(k)" [attr.data-testid]="'tab-' + k">{{ 'district.appr.kind.' + k | t }} <b class="ltr">{{ counts()[k] ?? 0 }}</b></button>
+  }
+</div>
+
+@if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
+@if (failedSources() > 0) { <p-message severity="warn" data-testid="partial">{{ 'district.appr.partial' | t }}</p-message> }
+@if (!loaded()) { <p class="muted">{{ 'common.loading' | t }}</p> }
+@if (loaded() && shown().length === 0) { <p class="muted" data-testid="empty">{{ 'district.appr.empty' | t }}</p> }
+
+@if (shown().length > 0) {
+  <table class="grid" data-testid="list">
+    <thead><tr><th>{{ 'district.appr.from' | t }}</th><th>{{ 'district.appr.request' | t }}</th><th>{{ 'district.appr.type' | t }}</th><th></th></tr></thead>
+    <tbody>
+      @for (a of shown(); track a.key) {
+        <tr data-testid="item">
+          <td>{{ a.from }}</td>
+          <td>{{ a.text }}</td>
+          <td><span class="chip">{{ 'district.appr.kind.' + a.kind | t }}</span></td>
+          <td class="row-actions">
+            @if (decidesHere(a)) {
+              @if (canReject(a)) { <p-button size="small" severity="danger" [outlined]="true" [label]="'returns.reject' | t" [disabled]="busy()" (onClick)="askReject(a)" data-testid="reject" /> }
+              <p-button size="small" [label]="(a.kind === 'joint' ? 'district.joint.confirm' : 'district.appr.approve') | t" [disabled]="busy()" (onClick)="approve(a)" data-testid="approve" />
+            }
+            <a class="open" [routerLink]="a.route" data-testid="open">{{ (a.kind === 'plan' ? 'district.appr.reviewPlan' : 'district.appr.open') | t }}</a>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+
+<p-dialog [visible]="rejecting() !== null" (visibleChange)="$event || rejecting.set(null)" [modal]="true" [header]="'returns.reject' | t" [style]="{ width: '28rem' }">
+  <textarea pTextarea rows="4" [(ngModel)]="reason" [maxlength]="maxReason" [attr.aria-label]="'district.appr.reason' | t" data-testid="reject-text"></textarea>
+  @if (rejectError(); as e) { <p-message severity="error" data-testid="reject-error">{{ e | t }}</p-message> }
+  <ng-template #footer>
+    <p-button severity="secondary" [text]="true" [label]="'common.cancel' | t" (onClick)="rejecting.set(null)" />
+    <p-button severity="danger" [label]="'returns.reject' | t" [disabled]="busy()" (onClick)="reject()" data-testid="reject-confirm" />
+  </ng-template>
+</p-dialog>

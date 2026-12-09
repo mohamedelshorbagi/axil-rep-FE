@@ -1,0 +1,49 @@
+<header class="page-head">
+  <h1>{{ 'district.reqs.title' | t }}</h1>
+  <p class="muted">{{ 'district.reqs.subtitle' | t }}</p>
+</header>
+
+<div class="fchips" role="group" [attr.aria-label]="'district.reqs.title' | t">
+  @for (s of statuses; track s) {
+    <button type="button" [attr.aria-pressed]="status() === s" (click)="setStatus(s)" [attr.data-testid]="'tab-' + s">{{ 'district.reqs.status.' + s | t }}</button>
+  }
+</div>
+
+@if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
+@if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (loaded() && items().length === 0 && !loadFailed()) { <p class="muted" data-testid="empty">{{ 'district.reqs.empty' | t }}</p> }
+
+@if (items().length > 0) {
+  <table class="grid" data-testid="list">
+    <thead><tr><th>{{ 'district.appr.from' | t }}</th><th>{{ 'district.alloc.product' | t }}</th><th class="num">{{ 'district.reqs.units' | t }}</th><th>{{ 'district.joint.why' | t }}</th><th class="num">{{ 'district.reqs.left' | t }}</th><th></th></tr></thead>
+    <tbody>
+      @for (r of items(); track r.id) {
+        <tr data-testid="request">
+          <td>{{ r.repName }}</td>
+          <td>{{ r.productName }}</td>
+          <td class="num ltr">{{ r.units }}</td>
+          <td>{{ r.reason || '–' }}@if (r.status === 'rejected' && r.rejectReason) { <div class="muted" data-testid="why">{{ 'returns.rejectedFor' | t }}: {{ r.rejectReason }}</div> }</td>
+          <td class="num ltr" [class.warn]="low(r)">{{ r.leftInBag }}</td>
+          <td class="row-actions">
+            @if (r.status === 'pending') {
+              <p-button size="small" severity="danger" [outlined]="true" [label]="'returns.reject' | t" [disabled]="busy()" (onClick)="askReject(r)" data-testid="reject" />
+              <p-button size="small" [label]="'district.appr.approve' | t" [disabled]="busy()" (onClick)="approve(r)" data-testid="approve" />
+            } @else {
+              <p-tag [severity]="sev(r.status)" [value]="'district.reqs.status.' + r.status | t" />
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+<p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" [showCurrentPageReport]="false" />
+
+<p-dialog [visible]="rejecting() !== null" (visibleChange)="$event || rejecting.set(null)" [modal]="true" [header]="'district.reqs.rejectTitle' | t" [style]="{ width: '28rem' }">
+  <textarea pTextarea rows="4" [(ngModel)]="reason" [maxlength]="maxReason" [attr.aria-label]="'district.appr.reason' | t" data-testid="reject-text"></textarea>
+  @if (rejectError(); as e) { <p-message severity="error" data-testid="reject-error">{{ e | t }}</p-message> }
+  <ng-template #footer>
+    <p-button severity="secondary" [text]="true" [label]="'common.cancel' | t" (onClick)="rejecting.set(null)" />
+    <p-button severity="danger" [label]="'returns.reject' | t" [disabled]="busy()" (onClick)="reject()" data-testid="reject-confirm" />
+  </ng-template>
+</p-dialog>

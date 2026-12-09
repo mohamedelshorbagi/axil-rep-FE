@@ -14,6 +14,12 @@ const repHome = () => {
   return rep ? inject(Router).createUrlTree(['/rep/today']) : true;
 };
 
+/** A district manager's home is the district dashboard, not the generic one. */
+const districtHome = () => {
+  const auth = inject(AuthService);
+  return auth.hasRole('district_manager') && auth.hasPermission('district.view') ? inject(Router).createUrlTree(['/district']) : true;
+};
+
 export const routes: Routes = [
   // public: a pharmacy applies and checks the answer without signing in
   { path: 'register', loadComponent: () => import('./features/registrations/register/register').then((m) => m.Register) },
@@ -24,7 +30,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-      { path: 'dashboard', component: Dashboard, canActivate: [repHome] },
+      { path: 'dashboard', component: Dashboard, canActivate: [repHome, districtHome] },
       { path: 'forbidden', component: Forbidden },
       {
         path: 'admin/users',
@@ -217,6 +223,48 @@ export const routes: Routes = [
         loadComponent: () => import('./features/plans/plan-review/plan-review').then((m) => m.PlanReview),
         canActivate: [permissionGuard],
         data: { permission: 'plans.review' },
+      },
+      {
+        path: 'district',
+        loadComponent: () => import('./features/district/dashboard/dashboard').then((m) => m.DistrictHome),
+        canActivate: [permissionGuard],
+        data: { permission: 'district.view' },
+      },
+      {
+        path: 'approvals',
+        loadComponent: () => import('./features/district/approvals/approvals').then((m) => m.Approvals),
+        canActivate: [permissionGuard],
+        data: { anyPermission: ['plans.review', 'expenses.approve', 'marketing.manage', 'samples.manage', 'joint_visits.manage'] },
+      },
+      {
+        path: 'joint-visits',
+        loadComponent: () => import('./features/district/joint-visits/joint-visits').then((m) => m.JointVisits),
+        canActivate: [permissionGuard],
+        data: { permission: 'joint_visits.manage' },
+      },
+      {
+        path: 'pharmacies',
+        loadComponent: () => import('./features/district/nearby-pharmacies/nearby-pharmacies').then((m) => m.NearbyPharmacies),
+        canActivate: [permissionGuard],
+        data: { permission: 'pharmacies.view' },
+      },
+      {
+        path: 'samples/allocation',
+        loadComponent: () => import('./features/samples/allocation/allocation').then((m) => m.SampleAllocation),
+        canActivate: [permissionGuard],
+        data: { permission: 'samples.manage' },
+      },
+      {
+        path: 'samples/requests',
+        loadComponent: () => import('./features/samples/requests/requests').then((m) => m.SampleRequests),
+        canActivate: [permissionGuard],
+        data: { permission: 'samples.manage' },
+      },
+      {
+        path: 'samples/report',
+        loadComponent: () => import('./features/samples/report/report').then((m) => m.SamplesReportPage),
+        canActivate: [permissionGuard],
+        data: { permission: 'samples.manage' },
       },
       { path: 'notifications', loadComponent: () => import('./features/notifications/inbox/inbox').then((m) => m.Inbox) },
       {

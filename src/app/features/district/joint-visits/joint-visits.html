@@ -1,0 +1,50 @@
+<header class="page-head">
+  <h1>{{ 'district.joint.title' | t }}</h1>
+  <p class="muted">{{ 'district.joint.subtitle' | t }}</p>
+</header>
+
+<div class="fchips" role="group" [attr.aria-label]="'district.joint.title' | t">
+  @for (s of statuses; track s) {
+    <button type="button" [attr.aria-pressed]="status() === s" (click)="setStatus(s)" [attr.data-testid]="'tab-' + s">{{ 'district.joint.status.' + s | t }}</button>
+  }
+</div>
+
+@if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
+@if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (loaded() && items().length === 0 && !loadFailed()) { <p class="muted" data-testid="empty">{{ 'district.joint.empty' | t }}</p> }
+
+@if (items().length > 0) {
+  <table class="grid" data-testid="list">
+    <thead><tr><th>{{ 'district.appr.from' | t }}</th><th>{{ 'district.joint.doctor' | t }}</th><th>{{ 'district.joint.when' | t }}</th><th>{{ 'district.joint.why' | t }}</th><th></th></tr></thead>
+    <tbody>
+      @for (j of items(); track j.id) {
+        <tr data-testid="joint">
+          <td>{{ j.repName }}</td>
+          <td>{{ j.doctorName }}</td>
+          <td class="ltr">{{ when(j.requestedFor) }}@if (j.proposedFor) { <div class="muted" data-testid="proposed">{{ 'district.joint.proposedFor' | t }} {{ when(j.proposedFor) }}</div> }</td>
+          <td>{{ j.reason || '–' }}</td>
+          <td class="row-actions">
+            @if (j.status === 'pending') {
+              <p-button size="small" severity="secondary" [outlined]="true" [label]="'district.joint.propose' | t" [disabled]="busy()" (onClick)="askPropose(j)" data-testid="propose" />
+              <p-button size="small" [label]="'district.joint.confirm' | t" [disabled]="busy()" (onClick)="confirm(j)" data-testid="confirm" />
+            } @else {
+              <p-tag [severity]="sev(j.status)" [value]="'district.joint.status.' + j.status | t" />
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+<p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" [showCurrentPageReport]="false" />
+
+<p-dialog [visible]="proposing() !== null" (visibleChange)="$event || proposing.set(null)" [modal]="true" [header]="'district.joint.propose' | t" [style]="{ width: '26rem' }">
+  <label class="field">{{ 'district.joint.newTime' | t }}
+    <input type="datetime-local" [(ngModel)]="proposal" data-testid="proposal" />
+  </label>
+  @if (proposeError(); as e) { <p-message severity="error" data-testid="propose-error">{{ e | t }}</p-message> }
+  <ng-template #footer>
+    <p-button severity="secondary" [text]="true" [label]="'common.cancel' | t" (onClick)="proposing.set(null)" />
+    <p-button [label]="'district.joint.send' | t" [disabled]="busy()" (onClick)="propose()" data-testid="propose-confirm" />
+  </ng-template>
+</p-dialog>
