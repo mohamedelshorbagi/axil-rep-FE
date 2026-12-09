@@ -17,50 +17,7 @@ const PAGE_SIZE = 20;
 @Component({
   selector: 'app-expenses-approval',
   imports: [FormsModule, Button, Dialog, Message, Paginator, Tag, Textarea, TPipe],
-  template: `
-    <header class="page-head"><div><h1>{{ 'expenses.title' | t }}</h1><p class="muted">{{ 'expenses.subtitle' | t }}</p></div></header>
-    <div class="tabs">
-      @for (s of statuses; track s) {
-        <p-button size="small" [severity]="status() === s ? 'primary' : 'secondary'" [outlined]="status() !== s" [label]="'expenses.status.' + s | t" (onClick)="setStatus(s)" [attr.data-testid]="'tab-' + s" />
-      }
-    </div>
-    @if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
-    @if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
-    @if (loaded() && items().length === 0 && !loadFailed()) { <p class="muted" data-testid="empty">{{ 'expenses.empty' | t }}</p> }
-    @if (items().length > 0) { <p class="muted" data-testid="total">{{ 'expenses.total' | t }}: <strong class="ltr">{{ totalAmount().toFixed(2) }}</strong></p> }
-
-    <ul class="list">
-      @for (x of items(); track x.id) {
-        <li class="card" data-testid="expense">
-          <div class="row">
-            <strong data-testid="rep">{{ x.repName }}</strong>
-            <span>{{ lang() === 'ar' ? x.typeNameAr : x.typeNameEn }}</span>
-            <strong class="ltr" data-testid="amount">{{ x.amount.toFixed(2) }}</strong>
-            <span class="muted ltr">{{ x.expenseDate }}</span>
-            <p-tag [severity]="sev(x.status)" [value]="'expenses.status.' + x.status | t" />
-          </div>
-          @if (x.description) { <p class="muted">{{ x.description }}</p> }
-          @if (x.status === 'rejected' && x.rejectReason) { <p data-testid="why">{{ 'returns.rejectedFor' | t }}: {{ x.rejectReason }}</p> }
-          @if (x.status === 'submitted') {
-            <div class="row">
-              <p-button size="small" [label]="'returns.approve' | t" [disabled]="busy()" (onClick)="approve(x)" data-testid="approve" />
-              <p-button size="small" severity="danger" [outlined]="true" [label]="'returns.reject' | t" (onClick)="askReject(x)" data-testid="reject" />
-            </div>
-          }
-        </li>
-      }
-    </ul>
-    <p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" [showCurrentPageReport]="false" />
-
-    <p-dialog [visible]="rejecting() !== null" (visibleChange)="$event || rejecting.set(null)" [modal]="true" [header]="'returns.reject' | t" [style]="{ width: '28rem' }">
-      <textarea pTextarea rows="4" [(ngModel)]="reason" [maxlength]="maxReason" data-testid="reject-text"></textarea>
-      @if (rejectError(); as e) { <p-message severity="error" data-testid="reject-error">{{ e | t }}</p-message> }
-      <ng-template #footer>
-        <p-button severity="secondary" [text]="true" [label]="'common.cancel' | t" (onClick)="rejecting.set(null)" />
-        <p-button severity="danger" [label]="'returns.reject' | t" [disabled]="busy()" (onClick)="reject()" data-testid="reject-confirm" />
-      </ng-template>
-    </p-dialog>
-  `,
+  templateUrl: './expenses-approval.html',
   styles: `
     .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
     .list { list-style: none; padding: 0; display: grid; gap: 0.6rem; }

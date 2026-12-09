@@ -1,0 +1,33 @@
+<header class="page-head">
+  <div><h1>{{ 'menu.myDoctors' | t }}{{ loaded() ? ' · ' + total() : '' }}</h1><p class="muted">{{ 'rep.doctors.subtitle' | t }}</p></div>
+  <div class="head-actions rp-row"><input type="search" [(ngModel)]="search" (ngModelChange)="reload()" [placeholder]="'rep.doctors.search' | t" data-testid="search" /></div>
+</header>
+@if (failed()) { <p-message severity="error">{{ 'orders.err.failed' | t }}</p-message> }
+<section class="rp-card">
+  @if (loaded() && items().length === 0 && !failed()) { <p class="muted" data-testid="empty">{{ 'rep.doctors.empty' | t }}</p> }
+  @if (items().length > 0) {
+    <div class="rp-scroll">
+      <table class="rp-table">
+        <thead><tr>
+          <th>{{ 'rep.col.doctor' | t }}</th><th>{{ 'rep.col.specialty' | t }}</th><th>{{ 'rep.col.class' | t }}</th><th>{{ 'rep.col.clinic' | t }}</th><th>{{ 'rep.col.window' | t }}</th><th></th>
+        </tr></thead>
+        <tbody>
+          @for (d of items(); track d.id) {
+            <tr data-testid="doctor">
+              <td>
+                <a class="name" [routerLink]="['/rep/doctors', d.id]">{{ d.fullName }}</a>
+                @if (d.isPrescriber) { <p-tag severity="success" [value]="'rep.doctors.prescriber' | t" /> }
+              </td>
+              <td>{{ name(specialties(), d.specialtyId) }}</td>
+              <td>@if (name(classes(), d.classId); as c) { <p-tag severity="secondary" [value]="c" /> }</td>
+              <td>{{ d.clinicAddress }}</td>
+              <td>@if (d.visitFrom) { <bdi dir="ltr">{{ d.visitFrom }}–{{ d.visitTo }}</bdi> }</td>
+              <td class="num"><a class="rp-link-btn" routerLink="/rep/check-in" [queryParams]="{ doctorId: d.id, name: d.fullName }" data-testid="check-in">{{ 'rep.checkIn' | t }}</a></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+@if (total() > pageSize) { <p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" /> }

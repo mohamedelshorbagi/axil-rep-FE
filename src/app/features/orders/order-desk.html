@@ -1,0 +1,115 @@
+<header class="page-head">
+  <div>
+    <h1>{{ 'desk.title' | t }}</h1>
+    <p class="muted">{{ 'desk.subtitle' | t }}</p>
+  </div>
+</header>
+
+@if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
+
+<div class="filters">
+  <div class="fchips" role="group" [attr.aria-label]="'orders.all' | t" data-testid="status-filter">
+    <button type="button" [attr.aria-pressed]="!status" (click)="status = null; reload()">{{ 'orders.all' | t }}</button>
+    @for (s of statusOptions(); track s.value) {
+      <button type="button" [attr.aria-pressed]="status === s.value" (click)="status = s.value; reload()">{{ s.label }}</button>
+    }
+  </div>
+  <input pInputText type="number" min="1" [(ngModel)]="orderNo" (keyup.enter)="reload()" [placeholder]="'desk.orderNo' | t" data-testid="order-no-filter" />
+  <p-button severity="secondary" [label]="'common.search' | t" (onClick)="reload()" data-testid="search" />
+</div>
+
+@if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (loaded() && items().length === 0 && !loadFailed()) { <p class="muted" data-testid="empty">{{ 'desk.empty' | t }}</p> }
+
+<div class="desk" [class.open]="openId()">
+<div class="queue">
+<ul class="orders">
+  @for (o of items(); track o.id) {
+    <li class="order" [class.sel]="openId() === o.id" data-testid="order">
+      <div class="row">
+        <strong class="ltr" data-testid="order-no">#{{ o.orderNo }}</strong>
+        <span data-testid="pharmacy">{{ o.pharmacyName }}</span>
+        <p-tag [severity]="severity(o.status)" [value]="('order.status.' + o.status) | t" data-testid="status" />
+        <span class="muted">{{ o.createdAt | date: 'short' }}</span>
+        <span class="muted">{{ o.lineCount }} {{ 'orders.items' | t }}</span>
+        <span class="ltr amount">{{ money(o.net) }}</span>
+        <p-button severity="secondary" [text]="true" [label]="(openId() === o.id ? 'orders.hide' : 'orders.details') | t" (onClick)="toggle(o)" data-testid="toggle" />
+        <p-button severity="secondary" [text]="true" icon="pi pi-print" [label]="'orders.print' | t" (onClick)="print(o)" data-testid="print" />
+      </div>
+      @if (o.placedByRep) { <p class="muted small">{{ 'orders.byRep' | t }}</p> }
+
+    </li>
+  }
+</ul>
+
+<p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" [showCurrentPageReport]="false" />
+</div>
+      @if (openId()) {
+        <section class="detail" data-testid="detail">
+          @if (detailFailed()) { <p-message severity="error">{{ 'orders.err.failed' | t }}</p-message> }
+          @if (detail(); as d) {
+            <h3>{{ 'orders.lines' | t }}</h3>
+            <table class="lines">
+              <thead>
+                <tr><th></th><th>{{ 'desk.asked' | t }}</th><th>{{ 'desk.accepted' | t }}</th><th class="end">{{ 'desk.unit' | t }}</th></tr>
+              </thead>
+              <tbody>
+                @for (l of d.order.lines; track l.productId) {
+                  <tr data-testid="line">
+                    <td>{{ lang() === 'ar' ? l.nameAr : l.nameEn }}</td>
+                    <td class="ltr">{{ l.qtyRequested }}</td>
+                    <td>
+                      @if (actions().edit) {
+                        <p-inputnumber [(ngModel)]="qty[l.productId]" [min]="0" [max]="l.qtyRequested" [showButtons]="false" [useGrouping]="false" [attr.data-testid]="'qty-' + l.productId" />
+                      } @else {
+                        <span class="ltr">{{ l.qtyAccepted ?? '-' }}</span>
+                      }
+                    </td>
+                    <td class="ltr end">{{ money(l.unitNetPrice) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            <table class="sum">
+              <tr><th>{{ 'cart.gross' | t }}</th><td class="ltr">{{ money(d.order.gross) }}</td></tr>
+              @if (d.order.productDiscount > 0) { <tr><th>{{ 'cart.productDiscount' | t }}</th><td class="ltr">{{ money(d.order.productDiscount) }}</td></tr> }
+              @if (d.order.cashDiscount > 0) { <tr><th>{{ 'cart.cashDiscount' | t }}</th><td class="ltr">{{ money(d.order.cashDiscount) }}</td></tr> }
+              @if (d.order.pointsValue > 0) { <tr><th>{{ 'cart.pointsValue' | t }}</th><td class="ltr">{{ money(d.order.pointsValue) }}</td></tr> }
+              <tr class="net"><th>{{ 'cart.net' | t }}</th><td class="ltr" data-testid="detail-net">{{ money(d.order.net) }}</td></tr>
+            </table>
+            @if (d.order.note) { <p class="muted">{{ d.order.note }}</p> }
+            <app-pharmacy-sms-card [pharmacyId]="d.order.pharmacyId" />
+
+            <h3>{{ 'orders.timeline' | t }}</h3>
+            <ol class="timeline" data-testid="timeline">
+              @for (t of d.timeline; track $index) {
+                <li data-testid="step">
+                  <p-tag [severity]="severity(t.toStatus)" [value]="('order.status.' + t.toStatus) | t" />
+                  <span class="muted">{{ t.at | date: 'medium' }}</span>
+                  @if (t.reason) { <span class="reason">{{ t.reason }}</span> }
+                </li>
+              }
+            </ol>
+
+            <div class="actions">
+              @if (actions().edit) { <p-button severity="secondary" [label]="'desk.saveQty' | t" [disabled]="busy()" (onClick)="startMode('edit')" data-testid="edit" /> }
+              @if (actions().accept) { <p-button [label]="'desk.accept' | t" [disabled]="busy()" (onClick)="accept(d)" data-testid="accept" /> }
+              @if (actions().reject) { <p-button severity="danger" [outlined]="true" [label]="'desk.reject' | t" [disabled]="busy()" (onClick)="startMode('reject')" data-testid="reject" /> }
+              @if (actions().cancel) { <p-button severity="secondary" [outlined]="true" [label]="'orders.cancel' | t" [disabled]="busy()" (onClick)="startMode('cancel')" data-testid="cancel" /> }
+            </div>
+
+            @if (mode(); as m) {
+              <div class="reason-box" data-testid="reason-box">
+                <label for="why">{{ (m === 'cancel' ? 'orders.cancelReason' : 'desk.reason') | t }}</label>
+                <textarea pTextarea id="why" rows="2" [(ngModel)]="reason" [maxlength]="maxReason" data-testid="reason"></textarea>
+                @if (formError(); as e) { <small class="err" data-testid="form-error">{{ e | t }}</small> }
+                <div class="row">
+                  <p-button [label]="'common.save' | t" [disabled]="busy()" (onClick)="submit(d)" data-testid="submit" />
+                  <p-button severity="secondary" [text]="true" [label]="'common.cancel' | t" (onClick)="mode.set(null)" data-testid="dismiss" />
+                </div>
+              </div>
+            }
+          }
+        </section>
+      }
+</div>

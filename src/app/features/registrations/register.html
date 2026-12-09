@@ -1,0 +1,106 @@
+<main class="page">
+  <h1>{{ company }}</h1>
+  <h2>{{ 'register.title' | t }}</h2>
+
+  @if (submitted(); as s) {
+    <p-message severity="success" data-testid="done">{{ 'register.done' | t }}</p-message>
+    <p>{{ 'register.requestId' | t }}: <b class="ltr" data-testid="request-id">{{ s.id }}</b></p>
+    <p class="muted">{{ 'register.doneHint' | t }}</p>
+  } @else {
+    <form (ngSubmit)="send()" novalidate data-testid="register-form" class="form">
+      <label for="phone">{{ 'register.phone' | t }}</label>
+      <input pInputText id="phone" name="phone" type="tel" class="ltr" [(ngModel)]="form.phone" [fluid]="true" />
+      @if (errors()['phone']; as e) { <small class="err" data-testid="err-phone">{{ e | t }}</small> }
+
+      <div class="check">
+        <p-toggleswitch inputId="hasCode" name="hasCode" [(ngModel)]="hasCode" data-testid="has-code" />
+        <label for="hasCode">{{ 'register.hasCode' | t }}</label>
+      </div>
+
+      @if (hasCode) {
+        <label for="code">{{ 'register.code' | t }}</label>
+        <input pInputText id="code" name="code" class="ltr" [(ngModel)]="form.requestedCode" [fluid]="true" />
+        @if (errors()['requestedCode']; as e) { <small class="err">{{ e | t }}</small> }
+      } @else {
+        <label for="name">{{ 'register.name' | t }}</label>
+        <input pInputText id="name" name="name" [(ngModel)]="form.name" [fluid]="true" />
+        @if (errors()['name']; as e) { <small class="err" data-testid="err-name">{{ e | t }}</small> }
+
+        <label for="owner">{{ 'register.owner' | t }}</label>
+        <input pInputText id="owner" name="owner" [(ngModel)]="form.ownerName" [fluid]="true" />
+        @if (errors()['ownerName']; as e) { <small class="err" data-testid="err-ownerName">{{ e | t }}</small> }
+
+        <div class="three">
+          <div>
+            <label for="license">{{ 'register.licenseNo' | t }}</label>
+            <input pInputText id="license" name="licenseNo" class="ltr" [(ngModel)]="form.licenseNo" [fluid]="true" />
+            @if (errors()['licenseNo']; as e) { <small class="err" data-testid="err-licenseNo">{{ e | t }}</small> }
+          </div>
+          <div>
+            <label for="cr">{{ 'register.commercial' | t }}</label>
+            <input pInputText id="cr" name="cr" class="ltr" [(ngModel)]="form.commercialRegister" [fluid]="true" />
+            @if (errors()['commercialRegister']; as e) { <small class="err" data-testid="err-commercialRegister">{{ e | t }}</small> }
+          </div>
+          <div>
+            <label for="tax">{{ 'register.tax' | t }}</label>
+            <input pInputText id="tax" name="tax" class="ltr" [(ngModel)]="form.taxNo" [fluid]="true" />
+            @if (errors()['taxNo']; as e) { <small class="err" data-testid="err-taxNo">{{ e | t }}</small> }
+          </div>
+        </div>
+
+        <label for="area">{{ 'register.area' | t }}</label>
+        <p-select inputId="area" name="area" [options]="areas()" [optionLabel]="areaLabel()" optionValue="id" [(ngModel)]="form.areaId" [fluid]="true" appendTo="body" [filter]="true" />
+        @if (errors()['areaId']; as e) { <small class="err" data-testid="err-areaId">{{ e | t }}</small> }
+
+        <label for="address">{{ 'register.address' | t }}</label>
+        <input pInputText id="address" name="address" [(ngModel)]="form.address" [fluid]="true" />
+        @if (errors()['address']; as e) { <small class="err" data-testid="err-address">{{ e | t }}</small> }
+
+        <div class="two">
+          <div>
+            <label for="lat">{{ 'register.latitude' | t }}</label>
+            <p-inputnumber inputId="lat" name="lat" [(ngModel)]="form.latitude" [maxFractionDigits]="6" [useGrouping]="false" [fluid]="true" />
+          </div>
+          <div>
+            <label for="lng">{{ 'register.longitude' | t }}</label>
+            <p-inputnumber inputId="lng" name="lng" [(ngModel)]="form.longitude" [maxFractionDigits]="6" [useGrouping]="false" [fluid]="true" />
+          </div>
+        </div>
+        <small class="muted">{{ 'register.locationHint' | t }}</small>
+        @if (errors()['location']; as e) { <small class="err" data-testid="err-location">{{ e | t }}</small> }
+
+        <h3>{{ 'register.documents' | t }}</h3>
+        <p class="muted">{{ 'register.documentsHint' | t }}</p>
+        @for (slot of slots; track slot.key) {
+          <label [for]="'f-' + slot.key">{{ slot.label | t }}</label>
+          <input [id]="'f-' + slot.key" type="file" accept="image/jpeg,image/png,application/pdf" (change)="pick(slot.key, $event)" [attr.data-testid]="'file-' + slot.key" />
+          @if (errors()[slot.key]; as e) { <small class="err" [attr.data-testid]="'err-' + slot.key">{{ e | t }}</small> }
+        }
+        <label for="f-other">{{ 'register.doc.other' | t }}</label>
+        <input id="f-other" type="file" multiple accept="image/jpeg,image/png,application/pdf" (change)="pick('other', $event)" data-testid="file-other" />
+        @if (errors()['other']; as e) { <small class="err" data-testid="err-other">{{ e | t }}</small> }
+      }
+
+      @if (formError()) { <p-message severity="error" data-testid="form-error">{{ formError() }}</p-message> }
+      <p-button type="submit" [label]="'register.submit' | t" [loading]="sending()" data-testid="submit" />
+    </form>
+  }
+
+  <h3>{{ 'register.check' | t }}</h3>
+  <form class="form" (ngSubmit)="check()" novalidate data-testid="status-form">
+    <label for="sid">{{ 'register.requestId' | t }}</label>
+    <input pInputText id="sid" name="sid" class="ltr" [(ngModel)]="statusId" [fluid]="true" />
+    <label for="sphone">{{ 'register.phone' | t }}</label>
+    <input pInputText id="sphone" name="sphone" type="tel" class="ltr" [(ngModel)]="statusPhone" [fluid]="true" />
+    <p-button type="submit" severity="secondary" [label]="'register.checkButton' | t" data-testid="check" />
+  </form>
+  @if (status(); as st) {
+    <p-message [severity]="st.status === 'approved' ? 'success' : st.status === 'rejected' ? 'error' : 'info'" data-testid="status-result">
+      {{ 'registrations.st.' + st.status | t }}@if (st.reason) { : {{ st.reason }} }
+      @if (st.status === 'approved') { <br />{{ 'register.approvedHint' | t }} }
+    </p-message>
+  }
+  @if (statusError()) { <p-message severity="warn" data-testid="status-error">{{ statusError() }}</p-message> }
+
+  <p class="muted"><a routerLink="/login">{{ 'register.signIn' | t }}</a></p>
+</main>

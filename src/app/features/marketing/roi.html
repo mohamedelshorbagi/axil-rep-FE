@@ -1,0 +1,45 @@
+<header class="page-head"><div><h1>{{ 'roi.title' | t }}</h1><p class="muted">{{ 'roi.subtitle' | t }}</p></div></header>
+<div class="bar">
+  <label>{{ 'roi.from' | t }} <input type="month" [(ngModel)]="from" class="ltr" data-testid="from" /></label>
+  <label>{{ 'roi.to' | t }} <input type="month" [(ngModel)]="to" class="ltr" data-testid="to" /></label>
+  <p-button size="small" [label]="'forecast.show' | t" [disabled]="busy()" (onClick)="load()" data-testid="show" />
+</div>
+@if (error(); as e) { <p-message severity="error" data-testid="error">{{ e }}</p-message> }
+@if (report(); as r) {
+  <p class="muted small" data-testid="periods">{{ r.from }} – {{ r.to }} · {{ 'roi.against' | t }} {{ r.previousFrom }} – {{ r.previousTo }}</p>
+  <p data-testid="total"><strong>{{ 'roi.total' | t }}:</strong> {{ 'roi.cost' | t }} <span class="ltr">{{ r.total.cost.toFixed(2) }}</span> · {{ 'roi.increase' | t }} <span class="ltr">{{ r.total.increase.toFixed(2) }}</span> · ROI <strong class="ltr">{{ pct(r.total.roi) }}</strong></p>
+  <h2>{{ 'roi.byRep' | t }}</h2>
+  <ng-container *ngTemplateOutlet="tbl; context: { $implicit: r.reps, id: 'rep-row' }" />
+  <h2>{{ 'roi.byDoctor' | t }}</h2>
+  <ng-container *ngTemplateOutlet="tbl; context: { $implicit: r.doctors, id: 'doctor-row' }" />
+}
+<ng-template #tbl let-lines let-id="id">
+  @if (lines.length === 0) { <p class="muted">{{ 'roi.none' | t }}</p> }
+  @else {
+    <div class="scroll"><table class="tbl">
+      <thead><tr><th>{{ 'roi.name' | t }}</th><th class="r">{{ 'roi.cost' | t }}</th><th class="r">{{ 'roi.current' | t }}</th><th class="r">{{ 'roi.previous' | t }}</th><th class="r">{{ 'roi.increase' | t }}</th><th class="r">ROI</th></tr></thead>
+      <tbody>
+        @for (l of lines; track l.id) {
+          <tr [attr.data-testid]="id"><td>{{ l.name }}</td><td class="r ltr">{{ l.cost.toFixed(2) }}</td><td class="r ltr">{{ l.currentSales.toFixed(2) }}</td><td class="r ltr">{{ l.previousSales.toFixed(2) }}</td><td class="r ltr">{{ l.increase.toFixed(2) }}</td><td class="r ltr" data-testid="roi">{{ pct(l.roi) }}</td></tr>
+        }
+      </tbody>
+    </table></div>
+  }
+</ng-template>
+
+<section class="up" data-testid="sales">
+  <h2>{{ 'roi.upload' | t }}</h2>
+  <p class="muted small">{{ 'sales.format' | t }} <code class="ltr">{{ header }}</code> · {{ 'roi.monthHint' | t }}</p>
+  <input type="file" accept=".csv,text/csv" (change)="pick($event)" data-testid="file" />
+  <textarea pTextarea rows="5" [(ngModel)]="csv" (ngModelChange)="preview.set(null)" class="ltr" data-testid="csv"></textarea>
+  @if (formError(); as e) { <p-message severity="error" data-testid="form-error">{{ e }}</p-message> }
+  @if (notice(); as n) { <p-message severity="success" data-testid="notice">{{ n }}</p-message> }
+  <div class="row">
+    <p-button severity="secondary" [label]="'sales.check' | t" [disabled]="busy()" (onClick)="check()" data-testid="check" />
+    <p-button [label]="'sales.upload' | t" [disabled]="busy() || !canUpload()" (onClick)="upload()" data-testid="upload-btn" />
+  </div>
+  @if (preview(); as p) {
+    <p data-testid="summary"><strong>{{ p.valid }}</strong> {{ 'sales.valid' | t }} · <strong>{{ p.invalid }}</strong> {{ 'sales.invalid' | t }}</p>
+    @for (r of p.rows; track r.line) { @if (r.error) { <p class="bad" data-testid="prow-error"><span class="ltr">{{ r.line }}</span> {{ r.pharmacyCode }}: {{ r.error }}</p> } }
+  }
+</section>

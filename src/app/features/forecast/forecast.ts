@@ -13,44 +13,7 @@ import { ForecastApi, ForecastRow, firstOfMonth, parseForecastLines } from '../.
 @Component({
   selector: 'app-forecast',
   imports: [FormsModule, Button, Message, Textarea, TPipe],
-  template: `
-    <header class="page-head"><div><h1>{{ 'forecast.title' | t }}</h1><p class="muted">{{ 'forecast.subtitle' | t }}</p></div></header>
-
-    <div class="bar">
-      <label>{{ 'forecast.from' | t }} <input type="month" [(ngModel)]="from" class="ltr" data-testid="from" /></label>
-      <label>{{ 'forecast.to' | t }} <input type="month" [(ngModel)]="to" class="ltr" data-testid="to" /></label>
-      <p-button size="small" [label]="'forecast.show' | t" (onClick)="load()" data-testid="show" />
-    </div>
-
-    @if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
-    @if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
-    @if (loaded() && rows().length === 0 && !loadFailed()) { <p class="muted" data-testid="empty">{{ 'forecast.empty' | t }}</p> }
-
-    @for (g of grouped(); track g.period) {
-      <section class="month" data-testid="month">
-        <h3 class="ltr">{{ g.period.slice(0, 7) }} <span class="muted">· {{ g.total }}</span></h3>
-        <table class="tbl">
-          <thead><tr><th>{{ 'stock.code' | t }}</th><th>{{ 'stock.product' | t }}</th><th class="r">{{ 'forecast.qty' | t }}</th></tr></thead>
-          <tbody>
-            @for (r of g.rows; track r.productId) {
-              <tr data-testid="row"><td class="ltr">{{ r.productCode }}</td><td>{{ lang() === 'ar' ? r.nameAr : r.nameEn }}</td><td class="r ltr">{{ r.quantity }}</td></tr>
-            }
-          </tbody>
-        </table>
-      </section>
-    }
-
-    @if (canManage()) {
-      <section class="set" data-testid="set">
-        <h2>{{ 'forecast.set' | t }}</h2>
-        <label>{{ 'forecast.month' | t }} <input type="month" [(ngModel)]="month" class="ltr" data-testid="month-input" /></label>
-        <label for="fl">{{ 'forecast.lines' | t }}</label>
-        <textarea pTextarea id="fl" rows="8" [(ngModel)]="text" placeholder="CARD-10, 500" class="ltr" data-testid="lines"></textarea>
-        @if (formError(); as e) { <p-message severity="error" data-testid="form-error">{{ e }}</p-message> }
-        <p-button [label]="'common.save' | t" [disabled]="busy()" (onClick)="save()" data-testid="save" />
-      </section>
-    }
-  `,
+  templateUrl: './forecast.html',
   styles: `
     .bar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin-bottom: 0.75rem; }
     .month { margin-bottom: 1rem; }

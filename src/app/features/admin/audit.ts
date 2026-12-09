@@ -17,74 +17,7 @@ const PAGE_SIZE = 20;
 @Component({
   selector: 'app-admin-audit',
   imports: [DatePipe, FormsModule, Button, InputText, Message, Paginator, Select, TPipe],
-  template: `
-    <header class="page-head">
-      <div>
-        <h1>{{ 'audit.title' | t }}</h1>
-        <p class="muted">{{ 'audit.subtitle' | t }}</p>
-      </div>
-    </header>
-
-    @if (error()) {
-      <p-message severity="error" data-testid="notice">{{ error() }}</p-message>
-    }
-
-    <div class="filters">
-      <p-select
-        [options]="typeOptions"
-        optionLabel="label"
-        optionValue="value"
-        [(ngModel)]="entityType"
-        [placeholder]="'audit.allTypes' | t"
-        [showClear]="true"
-        [ariaLabel]="'audit.entity' | t"
-      />
-      <input pInputText [(ngModel)]="action" [placeholder]="'audit.actionPlaceholder' | t" [attr.aria-label]="'audit.action' | t" />
-      <label>{{ 'audit.from' | t }} <input pInputText type="date" [(ngModel)]="from" /></label>
-      <label>{{ 'audit.to' | t }} <input pInputText type="date" [(ngModel)]="to" /></label>
-      <p-button severity="secondary" [label]="'common.search' | t" (onClick)="reload()" data-testid="apply" />
-    </div>
-
-    <table class="grid" data-testid="audit-table">
-      <thead>
-        <tr>
-          <th>{{ 'audit.when' | t }}</th>
-          <th>{{ 'audit.who' | t }}</th>
-          <th>{{ 'audit.action' | t }}</th>
-          <th>{{ 'audit.entity' | t }}</th>
-          <th>{{ 'audit.details' | t }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (a of entries(); track a.id) {
-          <tr>
-            <td class="ltr">{{ a.occurredAt | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
-            <td>{{ a.actorName ?? '—' }}</td>
-            <td><code>{{ a.action }}</code></td>
-            <td>{{ a.entityType }}<br /><small class="muted ltr">{{ a.entityId }}</small></td>
-            <td>
-              @if (a.beforeJson || a.afterJson) {
-                <details>
-                  <summary>{{ 'audit.show' | t }}</summary>
-                  @if (a.beforeJson) {
-                    <div class="ltr"><b>{{ 'audit.before' | t }}</b> <code>{{ a.beforeJson }}</code></div>
-                  }
-                  @if (a.afterJson) {
-                    <div class="ltr"><b>{{ 'audit.after' | t }}</b> <code>{{ a.afterJson }}</code></div>
-                  }
-                </details>
-              }
-            </td>
-          </tr>
-        } @empty {
-          <tr>
-            <td colspan="5" class="muted">{{ 'audit.empty' | t }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-    <p-paginator [rows]="pageSize" [first]="first()" [totalRecords]="total()" (onPageChange)="page($event)" />
-  `,
+  templateUrl: './audit.html',
   styleUrl: './admin.scss',
 })
 export class AdminAudit implements OnInit {

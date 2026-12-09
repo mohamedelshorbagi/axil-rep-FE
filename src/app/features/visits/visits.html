@@ -1,0 +1,72 @@
+<header class="page-head"><div>
+  <h1>{{ (manager ? 'visits.title' : 'visits.mine') | t }}</h1><p class="muted">{{ 'visits.subtitle' | t }}</p>
+</div></header>
+<div class="bar">
+  @if (manager) {
+    <select [(ngModel)]="filters.repId" (ngModelChange)="reload()" data-testid="rep">
+      <option value="">{{ 'checkIns.anyRep' | t }}</option>@for (r of reps(); track r.id) { <option [value]="r.id">{{ r.fullName }}</option> }
+    </select>
+  }
+  <select [(ngModel)]="filters.status" (ngModelChange)="reload()" data-testid="status">
+    <option value="">{{ 'visits.anyStatus' | t }}</option>
+    <option value="checked_in">{{ 'visits.status.checked_in' | t }}</option>
+    <option value="completed">{{ 'visits.status.completed' | t }}</option>
+  </select>
+  <label><span class="muted">{{ 'checkIns.from' | t }}</span> <input type="date" dir="ltr" [(ngModel)]="filters.from" (ngModelChange)="reload()" /></label>
+  <label><span class="muted">{{ 'checkIns.to' | t }}</span> <input type="date" dir="ltr" [(ngModel)]="filters.to" (ngModelChange)="reload()" /></label>
+  <label class="check"><input type="checkbox" [(ngModel)]="filters.flaggedOnly" (ngModelChange)="reload()" /> {{ 'checkIns.flaggedOnly' | t }}</label>
+</div>
+@if (failed()) { <p-message severity="error" data-testid="error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (loaded() && items().length === 0 && !failed()) { <p class="muted" data-testid="empty">{{ 'visits.empty' | t }}</p> }
+@if (items().length > 0) {
+  <div class="scroll">
+    <table class="tbl">
+      <thead><tr>
+        <th>{{ 'visits.time' | t }}</th>@if (manager) { <th>{{ 'checkIns.rep' | t }}</th> }<th>{{ 'visits.visited' | t }}</th>
+        <th>{{ 'visits.statusCol' | t }}</th><th>{{ 'visits.checkIn' | t }}</th><th></th>
+      </tr></thead>
+      <tbody>
+        @for (v of items(); track v.id) {
+          <tr data-testid="visit" [class.flagged]="flagged(v)">
+            <td><bdi dir="ltr">{{ v.createdAt | date: 'short' }}</bdi></td>
+            @if (manager) { <td>{{ v.repName }}</td> }
+            <td>{{ v.doctorName ?? v.pharmacyName }}</td>
+            <td>{{ 'visits.status.' + v.status | t }}</td>
+            <td>
+              <a [href]="mapUrl(v)" target="_blank" rel="noopener" data-testid="map-link">{{ 'visits.map' | t }}</a>
+              @if (v.distanceM !== null) { · {{ v.distanceM | number: '1.0-0' }} {{ 'checkIns.meters' | t }} }
+              @if (!v.withinZone) { <p-tag severity="warn" [value]="'visits.far' | t" data-testid="far" /> }
+              @if (v.mockLocation) { <p-tag severity="danger" [value]="'checkIns.mock' | t" data-testid="mock" /> }
+              @if (v.reason) { <div class="muted">{{ v.reason }}</div> }
+            </td>
+            <td><button type="button" class="link" (click)="toggle(v)" data-testid="open">{{ (open()?.visit?.id === v.id ? 'visits.close' : 'visits.details') | t }}</button></td>
+          </tr>
+          @if (open(); as d) {
+            @if (d.visit.id === v.id) {
+              <tr><td [attr.colspan]="manager ? 6 : 5" class="detail" data-testid="detail">
+                <h3>{{ 'visits.report' | t }}</h3>
+                @if (d.report; as r) {
+                  <p>{{ r.notes || '—' }}</p>
+                  @if (r.nextAction) { <p><b>{{ 'visits.nextAction' | t }}:</b> {{ r.nextAction }}</p> }
+                  @if (r.nextVisitDate) { <p><b>{{ 'visits.nextVisit' | t }}:</b>&ngsp;<bdi dir="ltr">{{ r.nextVisitDate }}</bdi></p> }
+                } @else { <p class="muted">{{ 'visits.noReport' | t }}</p> }
+                @if (d.samples.length) {
+                  <h3>{{ 'visits.samples' | t }}</h3>
+                  <ul>@for (s of d.samples; track s.id) { <li data-testid="sample">{{ ar() ? s.nameAr : s.nameEn }} × {{ s.units }}</li> }</ul>
+                }
+                @for (n of d.voiceNotes; track n.id) {
+                  <p><button type="button" class="link" (click)="download(n.fileId, 'voice-note-' + ($index + 1))" data-testid="voice">{{ 'visits.voiceNote' | t }} {{ $index + 1 }}</button>
+                    @if (n.durationS !== null) { <span class="muted">· <bdi dir="ltr">{{ n.durationS }} s</bdi></span> }</p>
+                }
+                @if (d.visit.signatureFileId; as sig) {
+                  <p><button type="button" class="link" (click)="download(sig, 'signature')" data-testid="signature">{{ 'visits.signature' | t }}</button></p>
+                }
+              </td></tr>
+            }
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+  <p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" />
+}

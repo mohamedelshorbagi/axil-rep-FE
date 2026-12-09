@@ -1,0 +1,69 @@
+@if (error(); as e) { <p-message severity="error" data-testid="detail-error">{{ e | t }}</p-message> }
+@if (detail(); as o) {
+  <form class="bar" (ngSubmit)="rename()">
+    <input name="title" maxlength="200" [(ngModel)]="title" [attr.aria-label]="'decks.name' | t" data-testid="rename-title" />
+    <p-button type="submit" size="small" severity="secondary" [label]="'decks.rename' | t" [disabled]="!title.trim() || title.trim() === o.deck.title || busy()" data-testid="rename" />
+    <p-button class="end" size="small" severity="secondary" [text]="true" [label]="(o.deck.active ? 'decks.deactivate' : 'decks.activate') | t" (onClick)="setActive()" data-testid="active" />
+  </form>
+
+  <h3>{{ 'decks.versions' | t }}</h3>
+  @if (o.versions.length === 0) { <p class="muted">{{ 'decks.noVersions' | t }}</p> }
+  @for (v of o.versions; track v.id) {
+    <div class="version" data-testid="version">
+      <b><bdi dir="ltr">v{{ v.versionNo }}</bdi></b>
+      <span>{{ kind(v.kind) | t }}</span>
+      @if (v.slideCount !== null) { <span>{{ v.slideCount }} {{ 'decks.slides' | t }}</span> }
+      <span class="muted"><bdi dir="ltr">{{ v.publishedAt ?? v.createdAt | date: 'short' }}</bdi></span>
+      @if (v.note) { <span class="muted">{{ v.note }}</span> }
+      <span class="end"></span>
+      @if (v.kind === 'pdf' || v.kind === 'image') { <button type="button" class="link" (click)="view(v)" data-testid="preview">{{ 'decks.preview' | t }}</button> }
+      <button type="button" class="link" (click)="download(v)" data-testid="download">{{ 'decks.download' | t }}</button>
+      @if (v.status === 'draft') {
+        <button type="button" class="link" [disabled]="busy()" (click)="publish(v)" data-testid="publish">{{ 'decks.publish' | t }}</button>
+        <button type="button" class="link danger" [disabled]="busy()" (click)="remove(v)" data-testid="delete">{{ 'decks.delete' | t }}</button>
+      } @else { <p-tag severity="success" [value]="'decks.published' | t" /> }
+    </div>
+  }
+
+  @if (preview(); as p) {
+    <section class="viewer" data-testid="viewer">
+      <div class="bar"><b>{{ 'decks.preview' | t }} <bdi dir="ltr">v{{ p.versionNo }}</bdi></b><button type="button" class="link end" (click)="closePreview()">{{ 'decks.close' | t }}</button></div>
+      @if (p.kind === 'pdf') { <iframe [src]="p.frame" [title]="o.deck.title"></iframe> }
+      @else { <img [src]="p.src" [alt]="o.deck.title" /> }
+    </section>
+  }
+
+  <h3>{{ 'decks.newVersion' | t }}</h3>
+  <form class="bar" (ngSubmit)="upload()">
+    <input #picker type="file" [accept]="accept" (change)="pick($event)" data-testid="file" />
+    <input class="short" name="slides" type="number" min="1" max="2000" [(ngModel)]="slides" [placeholder]="'decks.slideCount' | t" />
+    <input name="note" maxlength="500" [(ngModel)]="note" [placeholder]="'decks.note' | t" />
+    <p-button type="submit" size="small" [label]="'decks.upload' | t" [loading]="busy()" [disabled]="!file() || busy()" data-testid="upload" />
+  </form>
+  <small class="muted">{{ 'decks.types' | t }}</small>
+
+  <h3>{{ 'decks.usage' | t }}</h3>
+  @if (publishedVersions().length > 1) {
+    <div class="bar">
+      <select [ngModel]="usageVersion()" (ngModelChange)="loadUsage($event)" [attr.aria-label]="'decks.versions' | t" data-testid="usage-version">
+        <option [ngValue]="null">{{ 'decks.allVersions' | t }}</option>
+        @for (v of publishedVersions(); track v.id) { <option [ngValue]="v.versionNo">v{{ v.versionNo }}</option> }
+      </select>
+    </div>
+  }
+  @if (usageFailed()) { <p class="muted" data-testid="usage-failed">{{ 'decks.usageFailed' | t }}</p> }
+  @else if (usage().length === 0) { <p class="muted" data-testid="usage-empty">{{ 'decks.noUsage' | t }}</p> }
+  @else {
+    <ul class="usage">
+      @for (s of usage(); track s.slideNo) {
+        <li data-testid="usage-row">
+          <span>{{ 'decks.slide' | t }} {{ s.slideNo }}</span>
+          <span class="track"><i [style.inline-size.%]="share(s)"></i></span>
+          <span class="num">{{ s.averageSeconds | number: '1.0-0' }} {{ 'decks.seconds' | t }}</span>
+          <span class="muted num">{{ s.views }} {{ 'decks.views' | t }}</span>
+        </li>
+      }
+    </ul>
+    <small class="muted">{{ 'decks.usageHint' | t }}</small>
+  }
+}

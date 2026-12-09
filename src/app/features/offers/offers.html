@@ -1,0 +1,63 @@
+<header class="page-head"><div><h1>{{ 'offers.title' | t }}</h1><p class="muted">{{ 'offers.subtitle' | t }}</p></div>
+  <p-button [label]="'offers.new' | t" (onClick)="startNew()" data-testid="new" /></header>
+
+<div class="tabs">
+  @for (s of statuses; track s) {
+    <p-button size="small" [severity]="status() === s ? 'primary' : 'secondary'" [outlined]="status() !== s" [label]="(s ? 'offers.status.' + s : 'plans.all') | t" (onClick)="setStatus(s)" [attr.data-testid]="'tab-' + (s || 'all')" />
+  }
+</div>
+
+@if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
+@if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
+
+@if (form(); as d) {
+  <section class="form" data-testid="form">
+    <label>{{ 'offers.titleEn' | t }} <input type="text" [(ngModel)]="d.titleEn" [maxlength]="maxTitle" data-testid="title-en" /></label>
+    <label>{{ 'offers.titleAr' | t }} <input type="text" dir="rtl" [(ngModel)]="d.titleAr" [maxlength]="maxTitle" data-testid="title-ar" /></label>
+    <label>{{ 'offers.bodyEn' | t }} <textarea pTextarea rows="2" [(ngModel)]="d.bodyEn" [maxlength]="maxBody"></textarea></label>
+    <label>{{ 'offers.bodyAr' | t }} <textarea pTextarea rows="2" dir="rtl" [(ngModel)]="d.bodyAr" [maxlength]="maxBody"></textarea></label>
+    <div class="row">
+      <label>{{ 'offers.starts' | t }} <input type="datetime-local" [(ngModel)]="d.startsAt" class="ltr" data-testid="starts" /></label>
+      <label>{{ 'offers.ends' | t }} <input type="datetime-local" [(ngModel)]="d.endsAt" class="ltr" data-testid="ends" /></label>
+    </div>
+    <div class="row">
+      <label>{{ 'offers.channel' | t }}
+        <select [(ngModel)]="d.channel" data-testid="channel">@for (c of channels; track c) { <option [value]="c">{{ 'offers.channel.' + c | t }}</option> }</select></label>
+      <label>{{ 'offers.audience' | t }}
+        <select [(ngModel)]="d.areaId" data-testid="area"><option value="">{{ 'offers.allAreas' | t }}</option>@for (a of areas(); track a.id) { <option [value]="a.id">{{ lang() === 'ar' ? a.nameAr : a.nameEn }}</option> }</select></label>
+    </div>
+    @if (formError(); as e) { <p-message severity="error" data-testid="form-error">{{ e | t }}</p-message> }
+    <div class="row">
+      <p-button [label]="'common.save' | t" [disabled]="busy()" (onClick)="save()" data-testid="save" />
+      <p-button severity="secondary" [text]="true" [label]="'common.cancel' | t" (onClick)="form.set(null)" />
+    </div>
+  </section>
+}
+
+@if (loaded() && items().length === 0 && !loadFailed()) { <p class="muted" data-testid="empty">{{ 'offers.empty' | t }}</p> }
+<ul class="list">
+  @for (o of items(); track o.id) {
+    <li class="card" data-testid="offer">
+      <div class="row">
+        <strong data-testid="offer-title">{{ lang() === 'ar' ? o.titleAr : o.titleEn }}</strong>
+        <p-tag [severity]="sev(o.status)" [value]="'offers.status.' + o.status | t" data-testid="status" />
+        <span class="muted">{{ 'offers.channel.' + o.channel | t }}</span>
+        <span class="muted ltr">{{ o.startsAt | date: 'short' }} → {{ o.endsAt | date: 'short' }}</span>
+      </div>
+      @if (lang() === 'ar' ? o.bodyAr : o.bodyEn; as b) { <p class="muted">{{ b }}</p> }
+      @if (preview(); as p) {
+        @if (previewId() === o.id) {
+          <p data-testid="preview">{{ 'offers.recipients' | t }}: <strong>{{ p.recipients }}</strong>
+            @if (o.channel === 'push_sms') { · {{ 'offers.sms' | t }}: <strong>{{ p.smsCount }}</strong> · {{ 'offers.cost' | t }}: <strong class="ltr">{{ p.smsEstimatedCost.toFixed(2) }}</strong> }</p>
+        }
+      }
+      <div class="row">
+        @if (act(o).edit) { <p-button size="small" severity="secondary" [outlined]="true" [label]="'offers.edit' | t" (onClick)="edit(o)" data-testid="edit" /> }
+        @if (act(o).preview) { <p-button size="small" severity="secondary" [outlined]="true" [label]="'offers.preview' | t" (onClick)="showPreview(o)" data-testid="preview-btn" /> }
+        @if (act(o).send) { <p-button size="small" [label]="'offers.send' | t" [disabled]="busy()" (onClick)="send(o)" data-testid="send" /> }
+        @if (act(o).cancel) { <p-button size="small" severity="danger" [outlined]="true" [label]="'offers.cancel' | t" [disabled]="busy()" (onClick)="cancel(o)" data-testid="cancel" /> }
+        @if (act(o).remove) { <p-button size="small" severity="danger" [text]="true" [label]="'offers.delete' | t" [disabled]="busy()" (onClick)="remove(o)" data-testid="delete" /> }
+      </div>
+    </li>
+  }
+</ul>

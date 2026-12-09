@@ -12,44 +12,7 @@ const PAGE_SIZE = 15;
 @Component({
   selector: 'app-my-points',
   imports: [DatePipe, Message, Paginator, TPipe],
-  template: `
-    <header class="page-head"><div><h1>{{ 'points.title' | t }}</h1><p class="muted">{{ 'points.subtitle' | t }}</p></div></header>
-    @if (failed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
-
-    @if (summary(); as s) {
-      <section class="balance" data-testid="balance">
-        <div><span class="muted">{{ 'points.balance' | t }}</span><strong class="big ltr" data-testid="points">{{ s.balance }}</strong></div>
-        <div><span class="muted">{{ 'points.worth' | t }}</span><strong class="big ltr" data-testid="worth">{{ s.balanceEgp.toFixed(2) }}</strong></div>
-        @if (s.nextExpiry) { <div><span class="muted">{{ 'points.nextExpiry' | t }}</span><strong class="ltr">{{ s.nextExpiry | date: 'mediumDate' }}</strong></div> }
-      </section>
-      <p class="muted small" data-testid="rules">{{ 'points.rules' | t }}: {{ 'points.earn' | t }} {{ s.egpPerPoint }} · {{ 'points.value' | t }} {{ s.pointValueEgp }} · {{ 'points.expires' | t }} {{ s.expiryMonths }}</p>
-    }
-
-    <h2>{{ 'points.offers' | t }}</h2>
-    @if (offers().length === 0) { <p class="muted" data-testid="no-offers">{{ 'points.noOffers' | t }}</p> }
-    <ul class="list">
-      @for (o of offers(); track o.id) {
-        <li class="card" data-testid="offer">
-          <strong>{{ lang() === 'ar' ? o.titleAr : o.titleEn }}</strong>
-          @if (lang() === 'ar' ? o.bodyAr : o.bodyEn; as b) { <p>{{ b }}</p> }
-          <span class="muted ltr">{{ o.startsAt | date: 'mediumDate' }} → {{ o.endsAt | date: 'mediumDate' }}</span>
-        </li>
-      }
-    </ul>
-
-    <h2>{{ 'points.history' | t }}</h2>
-    @if (ledger().length === 0) { <p class="muted" data-testid="no-ledger">{{ 'points.noHistory' | t }}</p> }
-    <ul class="list">
-      @for (e of ledger(); track e.id) {
-        <li class="entry" data-testid="entry">
-          <span class="ltr muted">{{ e.createdAt | date: 'medium' }}</span>
-          <span>{{ 'points.type.' + e.type | t }}@if (e.note) { · {{ e.note }} }</span>
-          <strong class="ltr" [class.neg]="e.points < 0">{{ e.points > 0 ? '+' : '' }}{{ e.points }}</strong>
-        </li>
-      }
-    </ul>
-    <p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" [showCurrentPageReport]="false" />
-  `,
+  templateUrl: './my-points.html',
   styles: `
     .balance { display: flex; flex-wrap: wrap; gap: 2rem; margin-bottom: 0.5rem; }
     .balance div { display: grid; }

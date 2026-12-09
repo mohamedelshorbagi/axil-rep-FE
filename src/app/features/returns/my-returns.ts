@@ -20,76 +20,7 @@ export const returnSeverity = (s: string): 'info' | 'success' | 'danger' | 'seco
 @Component({
   selector: 'app-my-returns',
   imports: [FormsModule, DatePipe, Button, InputText, Message, Paginator, Tag, Textarea, TPipe],
-  template: `
-    <header class="page-head"><div><h1>{{ 'returns.title' | t }}</h1><p class="muted">{{ 'returns.subtitle' | t }}</p></div>
-      <p-button [label]="(creating() ? 'common.cancel' : 'returns.new') | t" [severity]="creating() ? 'secondary' : 'primary'" (onClick)="toggleNew()" data-testid="new" /></header>
-
-    @if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
-
-    @if (creating()) {
-      <section class="form" data-testid="form">
-        <label for="rs">{{ 'returns.findProduct' | t }}</label>
-        <input pInputText id="rs" [(ngModel)]="search" (ngModelChange)="find()" class="ltr" data-testid="search" />
-        @if (found().length > 0) {
-          <ul class="found" data-testid="found">
-            @for (p of found(); track p.id) { <li><button type="button" (click)="add(p)" [attr.data-testid]="'add-' + p.id">{{ p.code }} · {{ lang() === 'ar' ? p.nameAr : p.nameEn }}</button></li> }
-          </ul>
-        }
-        @for (l of lines(); track $index) {
-          <div class="line" data-testid="line">
-            <strong>{{ l.code }} · {{ l.name }}</strong>
-            <label>{{ 'returns.qty' | t }} <input type="number" min="1" [max]="maxQty" [(ngModel)]="l.quantity" class="ltr" [attr.data-testid]="'qty-' + $index" /></label>
-            <label>{{ 'returns.expiry' | t }} <input type="date" [(ngModel)]="l.expiryDate" class="ltr" [attr.data-testid]="'expiry-' + $index" /></label>
-            <label>{{ 'returns.batch' | t }} <input type="text" [(ngModel)]="l.batchNo" [maxlength]="maxBatch" class="ltr" /></label>
-            <p-button severity="secondary" [text]="true" icon="pi pi-trash" (onClick)="remove($index)" [attr.data-testid]="'remove-' + $index" />
-          </div>
-        }
-        <label for="rn">{{ 'returns.note' | t }}</label>
-        <textarea pTextarea id="rn" rows="2" [(ngModel)]="note" [maxlength]="maxNote" data-testid="note"></textarea>
-        @if (formError(); as e) { <p-message severity="error" data-testid="form-error">{{ e | t }}</p-message> }
-        <p-button [label]="'returns.send' | t" [disabled]="busy()" (onClick)="send()" data-testid="send" />
-      </section>
-    }
-
-    <div class="tabs">
-      @for (s of statuses; track s) {
-        <p-button size="small" [severity]="status() === s ? 'primary' : 'secondary'" [outlined]="status() !== s" [label]="(s ? 'returns.status.' + s : 'plans.all') | t" (onClick)="setStatus(s)" [attr.data-testid]="'tab-' + (s || 'all')" />
-      }
-    </div>
-    @if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
-    @if (loaded() && items().length === 0 && !loadFailed()) { <p class="muted" data-testid="empty">{{ 'returns.empty' | t }}</p> }
-
-    <ul class="list">
-      @for (r of items(); track r.id) {
-        <li class="card" data-testid="return">
-          <div class="row">
-            <strong class="ltr" data-testid="no">#{{ r.returnNo }}</strong>
-            <p-tag [severity]="sev(r.status)" [value]="'returns.status.' + r.status | t" data-testid="status" />
-            <span class="muted ltr">{{ r.createdAt | date: 'medium' }}</span>
-            <span class="muted">{{ r.lineCount }} {{ 'returns.lines' | t }}</span>
-            <p-button severity="secondary" [text]="true" [label]="(openId() === r.id ? 'orders.hide' : 'orders.details') | t" (onClick)="toggle(r)" data-testid="toggle" />
-          </div>
-          @if (openId() === r.id && detail(); as d) {
-            <div data-testid="detail">
-              <table class="tbl">
-                <thead><tr><th>{{ 'stock.code' | t }}</th><th>{{ 'stock.product' | t }}</th><th class="r">{{ 'returns.qty' | t }}</th><th>{{ 'returns.expiry' | t }}</th><th>{{ 'returns.batch' | t }}</th><th class="r">{{ 'returns.replacement' | t }}</th></tr></thead>
-                <tbody>
-                  @for (l of d.lines; track l.id) {
-                    <tr><td class="ltr">{{ l.productCode }}</td><td>{{ lang() === 'ar' ? l.productNameAr : l.productNameEn }}</td><td class="r ltr">{{ l.quantity }}</td><td class="ltr">{{ l.expiryDate }}</td><td class="ltr">{{ l.batchNo }}</td>
-                      <td class="r ltr">{{ l.replacementQuantity ?? '' }}</td></tr>
-                  }
-                </tbody>
-              </table>
-              @if (d.note) { <p class="muted">{{ d.note }}</p> }
-              @if (d.status === 'rejected' && d.rejectReason) { <p data-testid="reject-reason">{{ 'returns.rejectedFor' | t }}: {{ d.rejectReason }}</p> }
-              @if (d.replacementOrderId) { <p class="muted" data-testid="replacement">{{ 'returns.replacementOrder' | t }}</p> }
-            </div>
-          }
-        </li>
-      }
-    </ul>
-    <p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" [showCurrentPageReport]="false" />
-  `,
+  templateUrl: './my-returns.html',
   styles: `
     .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.75rem 0; }
     .form { display: grid; gap: 0.5rem; max-width: 48rem; margin-bottom: 1rem; padding: 0.75rem; border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; }

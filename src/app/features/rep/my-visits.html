@@ -1,0 +1,36 @@
+<header class="page-head"><div><h1>{{ 'menu.myVisits' | t }}</h1><p class="muted">{{ 'rep.visits.subtitle' | t }}</p></div></header>
+@if (failed()) { <p-message severity="error" data-testid="error">{{ 'orders.err.failed' | t }}</p-message> }
+<section class="rp-card">
+  @if (loaded() && items().length === 0 && !failed()) { <p class="muted" data-testid="empty">{{ 'visits.empty' | t }}</p> }
+  @if (items().length > 0) {
+    <div class="rp-scroll">
+      <table class="rp-table">
+        <thead><tr>
+          <th>{{ 'rep.col.date' | t }}</th><th>{{ 'rep.col.time' | t }}</th><th>{{ 'rep.col.doctor' | t }}</th><th>{{ 'rep.col.ratings' | t }}</th><th>{{ 'rep.col.status' | t }}</th>
+        </tr></thead>
+        <tbody>
+          @for (v of items(); track v.id) {
+            <tr data-testid="visit" class="open" (click)="openVisit(v.id)">
+              <td><bdi dir="ltr">{{ v.createdAt | date: 'EEE d MMM' }}</bdi></td>
+              <td><bdi dir="ltr">{{ v.createdAt | date: 'HH:mm' }}</bdi></td>
+              <td><a class="name" [routerLink]="['/rep/visits', v.id]">{{ v.doctorName ?? v.pharmacyName }}</a></td>
+              <td>
+                @for (r of ratings()[v.id] ?? []; track r.productId) {
+                  <span class="rp-product" data-testid="rating">{{ product(r.productId) }}
+                    <bdi class="rp-stars" dir="ltr" [attr.aria-label]="r.rating + ' / 5'">{{ stars(r.rating) }}</bdi>
+                  </span>
+                }
+              </td>
+              <td>
+                @if (v.status !== 'completed') { <p-tag severity="info" [value]="'rep.state.open' | t" /> }
+                @else if (flagged(v)) { <p-tag severity="warn" [value]="'rep.visits.flagged' | t" /> }
+                @else { <p-tag severity="success" [value]="'rep.visits.verified' | t" /> }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+@if (total() > pageSize) { <p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" /> }

@@ -1,0 +1,89 @@
+<header class="page-head">
+  <div><h1>{{ 'marketing.title' | t }}</h1><p class="muted">{{ 'marketing.subtitle' | t }}</p></div>
+  @if (canRequest()) { <p-button [label]="'marketing.new' | t" (onClick)="startNew()" data-testid="new" /> }
+</header>
+<div class="tabs">
+  @for (s of statuses; track s) {
+    <p-button size="small" [severity]="status() === s ? 'primary' : 'secondary'" [outlined]="status() !== s" [label]="'marketing.status.' + s | t" (onClick)="setStatus(s)" [attr.data-testid]="'tab-' + s" />
+  }
+</div>
+@if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
+@if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (loaded() && items().length === 0 && !loadFailed()) { <p class="muted" data-testid="empty">{{ 'marketing.empty' | t }}</p> }
+
+<ul class="list">
+  @for (x of items(); track x.id) {
+    <li class="card" data-testid="request">
+      <div class="row">
+        <strong data-testid="activity">{{ x.activity }}</strong>
+        <span>{{ x.doctorName }}</span>
+        @if (canManage()) { <span class="muted" data-testid="rep">{{ x.repName }}</span> }
+        <strong class="ltr" data-testid="amount">{{ x.requestedAmount.toFixed(2) }}</strong>
+        <p-tag [severity]="sev(x.status)" [value]="'marketing.status.' + x.status | t" />
+      </div>
+      @if (x.details) { <p class="muted">{{ x.details }}</p> }
+      @if (x.status === 'approved') { <p class="muted" data-testid="spent">{{ 'marketing.spent' | t }}: <span class="ltr">{{ x.spentTotal.toFixed(2) }}</span></p> }
+      @if (x.status === 'rejected' && x.rejectReason) { <p data-testid="why">{{ 'returns.rejectedFor' | t }}: {{ x.rejectReason }}</p> }
+      <div class="row">
+        @if (canManage() && actions(x.status).decide) {
+          <p-button size="small" [label]="'returns.approve' | t" [disabled]="busy()" (onClick)="approve(x)" data-testid="approve" />
+          <p-button size="small" severity="danger" [outlined]="true" [label]="'returns.reject' | t" (onClick)="askReject(x)" data-testid="reject" />
+        }
+        @if (canRequest() && actions(x.status).cancel) { <p-button size="small" severity="secondary" [label]="'common.cancel' | t" [disabled]="busy()" (onClick)="cancel(x)" data-testid="cancel" /> }
+        @if (canRequest() && actions(x.status).spend) { <p-button size="small" severity="secondary" [label]="'marketing.addSpend' | t" (onClick)="askSpend(x)" data-testid="spend" /> }
+        @if (x.status === 'approved') { <p-button size="small" [text]="true" [label]="'marketing.spends' | t" (onClick)="showSpends(x)" data-testid="spends" /> }
+      </div>
+    </li>
+  }
+</ul>
+<p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" [showCurrentPageReport]="false" />
+
+<p-dialog [visible]="form() !== null" (visibleChange)="$event || form.set(null)" [modal]="true" [header]="'marketing.new' | t" [style]="{ width: '30rem' }">
+  @if (form(); as f) {
+    <div class="grid">
+      <label>{{ 'marketing.doctor' | t }}
+        <input pInputText [(ngModel)]="doctorSearch" (ngModelChange)="findDoctors()" class="ltr" data-testid="doctor-search" />
+      </label>
+      <select [(ngModel)]="f.doctorId" data-testid="doctor">
+        <option value="">—</option>
+        @for (d of doctors(); track d.id) { <option [value]="d.id">{{ d.fullName }}</option> }
+      </select>
+      <label>{{ 'marketing.activity' | t }} <input pInputText [(ngModel)]="f.activity" [maxlength]="maxActivity" data-testid="activity-input" /></label>
+      <label>{{ 'marketing.details' | t }} <textarea pTextarea rows="3" [(ngModel)]="f.details" [maxlength]="maxDetails" data-testid="details"></textarea></label>
+      <label>{{ 'marketing.plannedDate' | t }} <input type="date" [(ngModel)]="f.plannedDate" class="ltr" /></label>
+      <label>{{ 'marketing.requestedAmount' | t }} <input type="number" min="0" step="0.01" [(ngModel)]="f.requestedAmount" class="ltr" data-testid="amount-input" /></label>
+      @if (formError(); as e) { <p-message severity="error" data-testid="form-error">{{ e | t }}</p-message> }
+    </div>
+  }
+  <ng-template #footer>
+    <p-button severity="secondary" [text]="true" [label]="'common.cancel' | t" (onClick)="form.set(null)" />
+    <p-button [label]="'common.save' | t" [disabled]="busy()" (onClick)="save()" data-testid="save" />
+  </ng-template>
+</p-dialog>
+
+<p-dialog [visible]="rejecting() !== null" (visibleChange)="$event || rejecting.set(null)" [modal]="true" [header]="'returns.reject' | t" [style]="{ width: '28rem' }">
+  <textarea pTextarea rows="4" [(ngModel)]="reason" [maxlength]="maxReason" data-testid="reject-text"></textarea>
+  @if (rejectError(); as e) { <p-message severity="error" data-testid="reject-error">{{ e | t }}</p-message> }
+  <ng-template #footer>
+    <p-button severity="secondary" [text]="true" [label]="'common.cancel' | t" (onClick)="rejecting.set(null)" />
+    <p-button severity="danger" [label]="'returns.reject' | t" [disabled]="busy()" (onClick)="reject()" data-testid="reject-confirm" />
+  </ng-template>
+</p-dialog>
+
+<p-dialog [visible]="spending() !== null" (visibleChange)="$event || spending.set(null)" [modal]="true" [header]="'marketing.addSpend' | t" [style]="{ width: '26rem' }">
+  <div class="grid">
+    <label>{{ 'marketing.requestedAmount' | t }} <input type="number" min="0" step="0.01" [(ngModel)]="spendAmount" class="ltr" data-testid="spend-amount" /></label>
+    <label>{{ 'marketing.spentOn' | t }} <input type="date" [(ngModel)]="spentOn" class="ltr" data-testid="spend-date" /></label>
+    <label>{{ 'marketing.note' | t }} <textarea pTextarea rows="2" [(ngModel)]="spendNote" [maxlength]="maxNote"></textarea></label>
+    @if (spendError(); as e) { <p-message severity="error" data-testid="spend-error">{{ e | t }}</p-message> }
+  </div>
+  <ng-template #footer>
+    <p-button severity="secondary" [text]="true" [label]="'common.cancel' | t" (onClick)="spending.set(null)" />
+    <p-button [label]="'common.save' | t" [disabled]="busy()" (onClick)="saveSpend()" data-testid="spend-save" />
+  </ng-template>
+</p-dialog>
+
+<p-dialog [visible]="viewing() !== null" (visibleChange)="$event || viewing.set(null)" [modal]="true" [header]="'marketing.spends' | t" [style]="{ width: '26rem' }">
+  @if (spendList().length === 0) { <p class="muted">{{ 'marketing.noSpend' | t }}</p> }
+  @for (s of spendList(); track s.id) { <p data-testid="spend-row"><strong class="ltr">{{ s.amount.toFixed(2) }}</strong> · <span class="ltr">{{ s.spentOn }}</span> {{ s.note }}</p> }
+</p-dialog>

@@ -15,70 +15,7 @@ import { Icon } from '../../shared/icon';
 @Component({
   selector: 'app-login',
   imports: [FormsModule, RouterLink, Button, Icon, InputText, Message, Password, TPipe],
-  template: `
-    <main class="login">
-      <section class="art">
-        <div class="brand">
-          @if (logoUrl) {
-            <img [src]="logoUrl" [alt]="company" class="logo" />
-          } @else {
-            <span class="mark" aria-hidden="true"><app-icon name="plus" /></span>
-          }
-          <h1>{{ company }}</h1>
-        </div>
-        <p class="headline">{{ 'login.headline' | t }}</p>
-        <p class="tagline">{{ 'login.tagline' | t }}</p>
-        <div class="tiles" aria-hidden="true">
-          <span><app-icon name="pill" /></span><span><app-icon name="clipboard" /></span>
-          <span><app-icon name="box" /></span><span><app-icon name="store" /></span>
-        </div>
-      </section>
-      <form class="card" (ngSubmit)="submit()" #form="ngForm">
-        <h2>{{ 'login.submit' | t }}</h2>
-        <label for="identifier">{{ 'login.identifier' | t }}</label>
-        <input
-          pInputText
-          [fluid]="true"
-          id="identifier"
-          name="identifier"
-          [(ngModel)]="identifier"
-          autocomplete="username"
-          required
-        />
-        <label for="password">{{ 'login.password' | t }}</label>
-        <p-password
-          inputId="password"
-          name="password"
-          [(ngModel)]="password"
-          [feedback]="false"
-          [toggleMask]="true"
-          [fluid]="true"
-          autocomplete="current-password"
-          required
-        />
-        @if (error()) {
-          <p-message severity="error" data-testid="login-error">{{ error()! | t }}</p-message>
-        }
-        <p-button
-          type="submit"
-          [fluid]="true"
-          [label]="'login.submit' | t"
-          [loading]="busy()"
-          [disabled]="form.invalid || busy()"
-        />
-        @if (i18n.canSwitch()) {
-          <p-button
-            type="button"
-            severity="secondary"
-            variant="text"
-            [label]="i18n.lang() === 'en' ? 'العربية' : 'English'"
-            (onClick)="i18n.toggle()"
-          />
-        }
-        <a routerLink="/register" class="register" data-testid="register-link">{{ 'login.register' | t }}</a>
-      </form>
-    </main>
-  `,
+  templateUrl: './login.html',
   styles: `
     .login { display: grid; grid-template-columns: 1.1fr 1fr; min-block-size: 100vh; }
     .art { display: flex; flex-direction: column; gap: 1.25rem; padding: 2.5rem; background: var(--side); color: #fff; }

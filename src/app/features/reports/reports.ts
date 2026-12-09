@@ -11,58 +11,7 @@ import { NOT_VISITED_TYPES, REPORTS, ReportFilters, ReportKey, ReportTable, Repo
 @Component({
   selector: 'app-reports',
   imports: [FormsModule, Button, Message, TPipe],
-  template: `
-    <header class="page-head"><div><h1>{{ 'reports.title' | t }}</h1><p class="muted">{{ 'reports.subtitle' | t }}</p></div></header>
-
-    <div class="tabs">
-      @for (r of reports; track r.key) {
-        <p-button size="small" [severity]="key() === r.key ? 'primary' : 'secondary'" [outlined]="key() !== r.key" [label]="'reports.' + r.key | t" (onClick)="choose(r.key)" [attr.data-testid]="'report-' + r.key" />
-      }
-    </div>
-
-    <div class="filters" data-testid="filters">
-      @if (has('period')) {
-        <label>{{ 'reports.from' | t }} <input type="date" [(ngModel)]="f.from" class="ltr" data-testid="from" /></label>
-        <label>{{ 'reports.to' | t }} <input type="date" [(ngModel)]="f.to" class="ltr" data-testid="to" /></label>
-      }
-      @if (has('groupBy')) {
-        <label>{{ 'reports.groupBy' | t }}
-          <select [(ngModel)]="f.groupBy" data-testid="group">@for (g of groups; track g) { <option [value]="g">{{ 'reports.group.' + g | t }}</option> }</select></label>
-      }
-      @if (has('type')) {
-        <label>{{ 'reports.type' | t }}
-          <select [(ngModel)]="f.type" data-testid="type">@for (t of types; track t) { <option [value]="t">{{ 'reports.kind.' + t | t }}</option> }</select></label>
-      }
-      @if (has('days')) { <label>{{ 'reports.days' | t }} <input type="number" min="1" max="730" [(ngModel)]="f.days" class="ltr small" data-testid="days" /></label> }
-      @if (has('expiring')) { <label>{{ 'reports.expiring' | t }} <input type="number" min="0" max="3650" [(ngModel)]="f.expiringInDays" class="ltr small" data-testid="expiring" /></label> }
-      <p-button size="small" [label]="'reports.run' | t" [disabled]="busy()" (onClick)="run()" data-testid="run" />
-    </div>
-
-    @if (error(); as e) { <p-message severity="error" data-testid="error">{{ e }}</p-message> }
-
-    @if (table(); as t) {
-      <section data-testid="result">
-        <div class="row">
-          <h2>{{ t.title }}</h2>
-          <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-download" [label]="'reports.csv' | t" (onClick)="csv()" data-testid="csv" />
-          <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-print" [label]="'orders.print' | t" (onClick)="print()" data-testid="print" />
-        </div>
-        @if (t.rows.length === 0) { <p class="muted" data-testid="empty">{{ 'reports.empty' | t }}</p> }
-        @else {
-          <div class="scroll">
-            <table class="tbl">
-              <thead><tr>@for (c of t.columns; track c) { <th [class.r]="numeric(t, $index)">{{ col(c) }}</th> }</tr></thead>
-              <tbody>
-                @for (r of t.rows; track $index) {
-                  <tr data-testid="row">@for (v of r; track $index) { <td [class.r]="numeric(t, $index)" class="ltr">{{ cell(v) }}</td> }</tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
-      </section>
-    }
-  `,
+  templateUrl: './reports.html',
   styles: `
     .tabs, .filters, .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: end; margin-bottom: 0.75rem; }
     .row { align-items: center; }

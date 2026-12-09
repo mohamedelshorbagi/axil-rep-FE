@@ -15,32 +15,7 @@ const SHOWN: Readonly<Record<string, string>> = { pdf: 'application/pdf', image:
 @Component({
   selector: 'app-deck-player',
   imports: [Button, TPipe],
-  template: `
-    <div class="back" role="dialog" aria-modal="true" [attr.aria-label]="deck().title">
-      <div class="top">
-        <strong>{{ deck().title }}</strong>
-        <span class="rp-end"></span>
-        <bdi dir="ltr" data-testid="slide-no">{{ slide() }}@if (deck().slideCount) { / {{ deck().slideCount }} }</bdi>
-        <p-button size="small" severity="secondary" [label]="'rep.player.close' | t" (onClick)="close()" data-testid="close-player" />
-      </div>
-      <div class="stage">
-        @if (failed()) { <p>{{ 'orders.err.failed' | t }}</p> }
-        @else if (pdf(); as url) {
-          @for (n of [slide()]; track n) { <iframe [src]="url" [title]="deck().title" data-testid="pdf"></iframe> }
-        } @else if (image(); as src) {
-          <img [src]="src" [alt]="deck().title" />
-        } @else if (deck().kind === 'pptx') {
-          <div class="note"><p>{{ 'rep.player.cannotShow' | t }}</p>
-            <p-button [label]="'rep.player.download' | t" [disabled]="!blob" (onClick)="download()" /></div>
-        }
-      </div>
-      <div class="top">
-        <p-button severity="secondary" [label]="'rep.player.previous' | t" [disabled]="slide() === 1" (onClick)="go(-1)" data-testid="prev" />
-        <span class="rp-end"></span>
-        <p-button [label]="'rep.player.next' | t" [disabled]="last()" (onClick)="go(1)" data-testid="next" />
-      </div>
-    </div>
-  `,
+  templateUrl: './deck-player.html',
   styles: `
     .back { position: fixed; inset: 0; z-index: 1200; background: var(--surf); display: grid; grid-template-rows: auto 1fr auto; gap: 0.5rem; padding: 0.75rem; }
     .top { display: flex; align-items: center; gap: 0.75rem; }

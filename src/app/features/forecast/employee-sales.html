@@ -1,0 +1,41 @@
+<header class="page-head"><div><h1>{{ 'sales.title' | t }}</h1><p class="muted">{{ 'sales.subtitle' | t }}</p></div></header>
+
+<section class="up" data-testid="upload">
+  <p class="muted small">{{ 'sales.format' | t }} <code class="ltr">{{ header }}</code></p>
+  <input type="file" accept=".csv,text/csv" (change)="pick($event)" data-testid="file" />
+  <textarea pTextarea rows="8" [(ngModel)]="csv" (ngModelChange)="changed()" class="ltr" data-testid="csv"></textarea>
+  @if (error(); as e) { <p-message severity="error" data-testid="error">{{ e }}</p-message> }
+  @if (notice(); as n) { <p-message severity="success" data-testid="notice">{{ n }}</p-message> }
+  <div class="row">
+    <p-button severity="secondary" [label]="'sales.check' | t" [disabled]="busy()" (onClick)="check()" data-testid="check" />
+    <p-button [label]="'sales.upload' | t" [disabled]="busy() || !canUpload()" (onClick)="upload()" data-testid="upload-btn" />
+  </div>
+</section>
+
+@if (preview(); as p) {
+  <section data-testid="preview">
+    <p data-testid="summary"><strong>{{ p.valid }}</strong> {{ 'sales.valid' | t }} · <strong>{{ p.invalid }}</strong> {{ 'sales.invalid' | t }} · <strong>{{ p.replaces }}</strong> {{ 'sales.replaces' | t }}</p>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th>#</th><th>{{ 'sales.email' | t }}</th><th>{{ 'sales.month' | t }}</th><th>{{ 'stock.code' | t }}</th><th class="r">{{ 'forecast.qty' | t }}</th><th class="r">{{ 'sales.amount' | t }}</th><th></th></tr></thead>
+        <tbody>
+          @for (r of p.rows; track r.line) {
+            <tr [class.bad]="r.error" data-testid="prow">
+              <td class="ltr">{{ r.line }}</td><td class="ltr">{{ r.employeeEmail }}</td><td class="ltr">{{ r.month }}</td><td class="ltr">{{ r.productCode }}</td>
+              <td class="r ltr">{{ r.quantity }}</td><td class="r ltr">{{ r.amount }}</td>
+              <td data-testid="prow-note">{{ r.error ?? (r.replaces ? ('sales.willReplace' | t) : '') }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}
+
+<h2>{{ 'sales.history' | t }}</h2>
+@if (imports().length === 0) { <p class="muted" data-testid="no-imports">{{ 'sales.noImports' | t }}</p> }
+<ul class="hist">
+  @for (i of imports(); track i.id) {
+    <li data-testid="import"><span class="ltr">{{ i.createdAt | date: 'short' }}</span> · {{ i.fileName ?? '-' }} · {{ i.rowCount }} {{ 'sales.rows' | t }} · {{ i.uploadedByName }}</li>
+  }
+</ul>

@@ -1,0 +1,73 @@
+<header class="page-head"><div><h1>{{ 'salesAreas.title' | t }}</h1><p class="muted">{{ 'salesAreas.subtitle' | t }}</p></div></header>
+<div class="bar">
+  <p-button size="small" [severity]="tab() === 'pharmacies' ? 'primary' : 'secondary'" [outlined]="tab() !== 'pharmacies'" [label]="'salesAreas.pharmacies' | t" (onClick)="tab.set('pharmacies')" data-testid="tab-pharmacies" />
+  <p-button size="small" [severity]="tab() === 'areas' ? 'primary' : 'secondary'" [outlined]="tab() !== 'areas'" [label]="'salesAreas.areas' | t" (onClick)="tab.set('areas')" data-testid="tab-areas" />
+</div>
+@if (message(); as m) { <p-message [severity]="m.ok ? 'success' : 'error'" data-testid="message">{{ m.key | t }} {{ m.detail }}</p-message> }
+
+@if (tab() === 'areas') {
+  <div class="bar">
+    <input pInputText [ngModel]="areaSearch()" (ngModelChange)="areaSearch.set($event)" [placeholder]="'salesAreas.searchArea' | t" data-testid="area-search" />
+    <p-button size="small" [label]="'salesAreas.add' | t" (onClick)="edit(null)" data-testid="add-area" />
+  </div>
+  @if (form(); as f) {
+    <div class="panel" data-testid="area-form">
+      <label>{{ 'salesAreas.code' | t }} <input pInputText dir="ltr" [(ngModel)]="f.code" maxlength="40" /></label>
+      <label>{{ 'salesAreas.nameEn' | t }} <input pInputText dir="ltr" [(ngModel)]="f.nameEn" maxlength="200" /></label>
+      <label>{{ 'salesAreas.nameAr' | t }} <input pInputText dir="rtl" [(ngModel)]="f.nameAr" maxlength="200" /></label>
+      <label class="check"><input type="checkbox" [(ngModel)]="f.active" /> {{ 'salesAreas.active' | t }}</label>
+      @if (formError()) { <small class="bad" data-testid="form-error">{{ formError()! | t }}</small> }
+      <p-button size="small" [label]="'salesAreas.save' | t" [disabled]="busy()" (onClick)="save()" data-testid="save-area" />
+      <p-button size="small" severity="secondary" variant="text" [label]="'salesAreas.close' | t" (onClick)="form.set(null)" />
+    </div>
+  }
+  <div class="scroll">
+    <table class="tbl">
+      <thead><tr><th>{{ 'salesAreas.code' | t }}</th><th>{{ 'salesAreas.name' | t }}</th><th class="r">{{ 'salesAreas.count' | t }}</th><th></th></tr></thead>
+      <tbody>
+        @for (a of shownAreas(); track a.id) {
+          <tr data-testid="area" [class.off]="!a.active">
+            <td><bdi dir="ltr">{{ a.code }}</bdi></td><td>{{ name(a) }}</td><td class="r">{{ a.pharmacyCount }}</td>
+            <td><p-button size="small" severity="secondary" variant="text" [label]="'salesAreas.edit' | t" (onClick)="edit(a)" data-testid="edit-area" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <div class="bar">
+    <input pInputText [(ngModel)]="filters.search" (keyup.enter)="reload()" [placeholder]="'salesAreas.searchPharmacy' | t" data-testid="search" />
+    <select [(ngModel)]="filters.salesAreaId" (ngModelChange)="reload()" data-testid="f-area">
+      <option value="">{{ 'salesAreas.anyArea' | t }}</option>@for (a of areas(); track a.id) { <option [value]="a.id">{{ name(a) }}</option> }
+    </select>
+    <label class="check"><input type="checkbox" [(ngModel)]="filters.unassigned" (ngModelChange)="reload()" /> {{ 'salesAreas.unassigned' | t }}</label>
+    <p-button size="small" severity="secondary" [label]="'salesAreas.search' | t" (onClick)="reload()" />
+  </div>
+  <div class="panel" data-testid="bulk">
+    <strong>{{ 'salesAreas.selected' | t }}: {{ selected().size }}</strong>
+    <select [(ngModel)]="toArea"><option value="">{{ 'salesAreas.keepArea' | t }}</option>@for (a of activeAreas(); track a.id) { <option [value]="a.id">{{ name(a) }}</option> }</select>
+    @if (canListStaff) {
+    <select [(ngModel)]="toTele"><option value="">{{ 'salesAreas.keepTele' | t }}</option>@for (s of staff().teleSales; track s.id) { <option [value]="s.id">{{ s.fullName }}</option> }</select>
+    <select [(ngModel)]="toRep"><option value="">{{ 'salesAreas.keepRep' | t }}</option>@for (s of staff().salesReps; track s.id) { <option [value]="s.id">{{ s.fullName }}</option> }</select>
+    } @else { <small class="muted" data-testid="no-staff">{{ 'salesAreas.noStaff' | t }}</small> }
+    <p-button size="small" [label]="'salesAreas.assign' | t" [disabled]="busy() || selected().size === 0 || !(toArea || toTele || toRep)" (onClick)="assign()" data-testid="assign" />
+  </div>
+  @if (loaded() && rows().length === 0) { <p class="muted" data-testid="empty">{{ 'salesAreas.empty' | t }}</p> }
+  <div class="scroll">
+    <table class="tbl">
+      <thead><tr>
+        <th><input type="checkbox" [checked]="allSelected()" (change)="toggleAll()" [attr.aria-label]="'salesAreas.selectAll' | t" data-testid="select-all" /></th>
+        <th>{{ 'salesAreas.code' | t }}</th><th>{{ 'salesAreas.pharmacy' | t }}</th><th>{{ 'salesAreas.area' | t }}</th><th>{{ 'salesAreas.tele' | t }}</th><th>{{ 'salesAreas.rep' | t }}</th>
+      </tr></thead>
+      <tbody>
+        @for (p of rows(); track p.id) {
+          <tr data-testid="pharmacy">
+            <td><input type="checkbox" [checked]="selected().has(p.id)" (change)="toggle(p.id)" [attr.aria-label]="p.name" /></td>
+            <td><bdi dir="ltr">{{ p.systemCode }}</bdi></td><td>{{ p.name }}</td><td>{{ areaName(p.salesAreaId) }}</td><td>{{ p.teleSalesName ?? '—' }}</td><td>{{ p.salesRepName ?? '—' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" />
+}

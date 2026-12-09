@@ -1,0 +1,61 @@
+<p-drawer
+  [visible]="open()"
+  (visibleChange)="open.set($event)"
+  [position]="i18n.dir() === 'rtl' ? 'left' : 'right'"
+  [header]="'settings.title' | t"
+  [modal]="true"
+  styleClass="settings-drawer"
+>
+  <div class="set" data-testid="settings-panel">
+    <p class="tiny">{{ 'settings.saved' | t }}</p>
+
+    <section>
+      <b id="set-theme">{{ 'settings.theme' | t }}</b>
+      <div class="themes" role="group" aria-labelledby="set-theme">
+        @for (th of themes; track th.code) {
+          <button type="button" class="theme" [attr.aria-pressed]="prefs.theme() === th.code" (click)="prefs.set({ theme: th.code })" [attr.data-testid]="'theme-' + th.code">
+            <span class="prev" aria-hidden="true">
+              <i [style.background]="th.side"></i>
+              <span><i [style.background]="th.primary" style="inline-size: 60%"></i><i style="inline-size: 85%"></i><i style="inline-size: 45%"></i></span>
+            </span>
+            <span class="name">{{ (th.code === 'default' ? defaultName : 'settings.theme.' + th.code) | t }}</span>
+            @if (prefs.theme() === th.code) { <span class="tick" aria-hidden="true"><app-icon name="check" /></span> }
+          </button>
+        }
+      </div>
+    </section>
+
+    <section>
+      <b id="set-mode">{{ 'settings.appearance' | t }}</b>
+      <div class="seg" role="group" aria-labelledby="set-mode">
+        @for (m of modes; track m) {
+          <button type="button" [attr.aria-pressed]="prefs.mode() === m" (click)="prefs.set({ mode: m })" [attr.data-testid]="'mode-' + m">{{ 'settings.mode.' + m | t }}</button>
+        }
+      </div>
+    </section>
+
+    @if (i18n.canSwitch()) {
+      <section>
+        <b id="set-lang">{{ 'settings.language' | t }}</b>
+        <div class="seg" role="group" aria-labelledby="set-lang">
+          @for (l of languages; track l.code) {
+            <button type="button" [attr.lang]="l.code" [attr.aria-pressed]="i18n.lang() === l.code" (click)="useLanguage(l.code)" [attr.data-testid]="'lang-' + l.code">{{ l.name }}</button>
+          }
+        </div>
+      </section>
+    }
+
+    <section class="line">
+      <div>
+        <b id="set-motion">{{ 'settings.animations' | t }}</b>
+        <p class="tiny">{{ 'settings.animationsHint' | t }}</p>
+      </div>
+      <button type="button" class="switch" role="switch" [attr.aria-checked]="prefs.motion()" aria-labelledby="set-motion" (click)="prefs.set({ motion: !prefs.motion() })" data-testid="motion"></button>
+    </section>
+
+    <div class="actions">
+      <p-button [label]="'settings.reset' | t" severity="secondary" [text]="true" (onClick)="prefs.reset()" data-testid="settings-reset" />
+      <p-button [label]="'settings.done' | t" (onClick)="open.set(false)" data-testid="settings-done" />
+    </div>
+  </div>
+</p-drawer>

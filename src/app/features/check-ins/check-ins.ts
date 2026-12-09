@@ -13,51 +13,7 @@ const PAGE_SIZE = 20;
 @Component({
   selector: 'app-check-ins',
   imports: [FormsModule, DatePipe, DecimalPipe, Message, Paginator, Tag, TPipe],
-  template: `
-    <header class="page-head"><div><h1>{{ 'checkIns.title' | t }}</h1><p class="muted">{{ 'checkIns.subtitle' | t }}</p></div></header>
-    <div class="bar">
-      <select [(ngModel)]="filters.repId" (ngModelChange)="reload()" data-testid="rep">
-        <option value="">{{ 'checkIns.anyRep' | t }}</option>@for (r of reps(); track r.id) { <option [value]="r.id">{{ r.fullName }}</option> }
-      </select>
-      <label><span class="muted">{{ 'checkIns.from' | t }}</span> <input type="date" dir="ltr" [(ngModel)]="filters.from" (ngModelChange)="reload()" /></label>
-      <label><span class="muted">{{ 'checkIns.to' | t }}</span> <input type="date" dir="ltr" [(ngModel)]="filters.to" (ngModelChange)="reload()" /></label>
-      <label class="check"><input type="checkbox" [(ngModel)]="filters.flaggedOnly" (ngModelChange)="reload()" data-testid="flagged-only" /> {{ 'checkIns.flaggedOnly' | t }}</label>
-    </div>
-    @if (failed()) { <p-message severity="error" data-testid="error">{{ 'orders.err.failed' | t }}</p-message> }
-    @if (loaded() && items().length === 0 && !failed()) { <p class="muted" data-testid="empty">{{ 'checkIns.empty' | t }}</p> }
-    @if (items().length > 0) {
-      <div class="scroll">
-        <table class="tbl">
-          <thead><tr><th>{{ 'checkIns.time' | t }}</th><th>{{ 'checkIns.rep' | t }}</th><th>{{ 'checkIns.pharmacy' | t }}</th><th>{{ 'checkIns.order' | t }}</th><th>{{ 'checkIns.checkIns' | t }}</th></tr></thead>
-          <tbody>
-            @for (d of items(); track d.id) {
-              <tr data-testid="delivery" [class.flagged]="d.flagged">
-                <td><bdi dir="ltr">{{ d.assignedAt | date: 'short' }}</bdi></td>
-                <td>{{ d.repName }}</td>
-                <td>{{ d.pharmacyName }}</td>
-                <td><bdi dir="ltr">#{{ d.orderNo }}</bdi></td>
-                <td>
-                  @if (details()[d.id]; as list) {
-                    @for (c of list; track c.id) {
-                      <div data-testid="check-in">
-                        <bdi dir="ltr">{{ c.createdAt | date: 'short' }}</bdi> · {{ c.distanceM | number: '1.0-0' }} {{ 'checkIns.meters' | t }}
-                        @if (!c.withinZone) { <p-tag severity="warn" [value]="'checkIns.far' | t" data-testid="far" /> }
-                        @if (c.mockLocation) { <p-tag severity="danger" [value]="'checkIns.mock' | t" data-testid="mock" /> }
-                        @if (c.reason) { <span class="muted">{{ c.reason }}</span> }
-                      </div>
-                    }
-                  } @else if (d.checkInCount > 0) {
-                    <button type="button" class="link" (click)="open(d)" data-testid="show">{{ 'checkIns.show' | t }} ({{ d.checkInCount }})</button>
-                  } @else { <span class="muted">{{ 'checkIns.none' | t }}</span> }
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-      <p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" />
-    }
-  `,
+  templateUrl: './check-ins.html',
   styles: `
     .bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-block-end: 0.75rem; }
     .check { display: inline-flex; gap: 0.35rem; align-items: center; }

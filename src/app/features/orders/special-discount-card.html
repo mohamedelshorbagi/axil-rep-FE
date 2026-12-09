@@ -1,0 +1,35 @@
+@if (failed()) { <p-message severity="error" data-testid="special-error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (view(); as v) {
+  @if (v.request || v.canAsk) {
+    <section class="special" data-testid="special">
+      <h3>{{ 'special.title' | t }}</h3>
+      @if (v.request; as r) {
+        <p-tag [severity]="sev(r.status)" [value]="('special.status.' + r.status) | t" data-testid="special-status" />
+        <span class="muted small">{{ r.requestedAt | date: 'medium' }}</span>
+        @if (r.note) { <p class="muted" data-testid="special-note">{{ r.note }}</p> }
+        @if (r.status === 'pending') { <p class="muted" data-testid="special-pending">{{ 'special.pendingHelp' | t }}</p> }
+        @if (r.status === 'approved') {
+          <p data-testid="special-approved">{{ 'special.approvedHelp' | t }} <strong class="ltr">{{ (r.amount ?? 0).toFixed(2) }}</strong></p>
+        }
+        @if (r.status === 'rejected') {
+          <p data-testid="special-rejected">{{ 'special.rejectedHelp' | t }}@if (r.rejectReason) { <span class="reason"> {{ r.rejectReason }}</span> }</p>
+        }
+      } @else if (v.canAsk) {
+        @if (!asking()) {
+          <p class="muted small">{{ 'special.askHelp' | t }} <span class="ltr">{{ v.threshold.toFixed(2) }}</span></p>
+          <p-button severity="secondary" [label]="'special.ask' | t" (onClick)="asking.set(true)" data-testid="special-ask" />
+        } @else {
+          <div class="box" data-testid="special-form">
+            <label for="special-note">{{ 'special.note' | t }}</label>
+            <textarea pTextarea id="special-note" rows="2" [(ngModel)]="note" [maxlength]="maxNote" data-testid="special-note-input"></textarea>
+            @if (noteError(); as e) { <small class="err" data-testid="special-note-error">{{ e | t }}</small> }
+            <div class="row">
+              <p-button [label]="'special.send' | t" [disabled]="busy()" (onClick)="send()" data-testid="special-send" />
+              <p-button severity="secondary" [text]="true" [label]="'common.cancel' | t" (onClick)="asking.set(false)" data-testid="special-dismiss" />
+            </div>
+          </div>
+        }
+      }
+    </section>
+  }
+}
