@@ -1379,5 +1379,19 @@
   "rep.visits.flagged": "Flagged",
   "rep.samples.left": "sample units left",
   "rep.samples.bag": "In your bag",
-  "rep.expenses.cancel": "Cancel"
+  "rep.expenses.cancel": "Cancel",
+  "rep.detail.happened": "What happened",
+  "rep.detail.products": "Products presented",
+  "rep.detail.requests": "Requests",
+  "rep.detail.signed": "Signed",
+  "rep.detail.play": "Play",
+  "rep.detail.verified": "GPS verified",
+  "rep.detail.minutes": "min in the visit",
+  "rep.detail.edetailing": "E-detailing",
+  "rep.detail.slides": "slides",
+  "rep.detail.slide": "Slide",
+  "rep.detail.total": "Total time",
+  "rep.detail.longest": "Longest on slide",
+  "rep.detail.noPresentation": "No presentation was shown in this visit.",
+  "rep.detail.unavailable": "Slide times are not available from the server yet."
 }

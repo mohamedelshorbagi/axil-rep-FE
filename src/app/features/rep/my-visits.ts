@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Message } from 'primeng/message';
 import { Paginator, PaginatorState } from 'primeng/paginator';
 import { Tag } from 'primeng/tag';
@@ -15,6 +15,7 @@ const PAGE_SIZE = 20;
 /** The rep's own visits (the server scopes the list), with the product ratings of the completed ones. */
 @Component({
   selector: 'app-rep-visits',
+  styles: `tr.open { cursor: pointer; }`,
   imports: [DatePipe, RouterLink, Message, Paginator, Tag, TPipe],
   template: `
     <header class="page-head"><div><h1>{{ 'menu.myVisits' | t }}</h1><p class="muted">{{ 'rep.visits.subtitle' | t }}</p></div></header>
@@ -29,7 +30,7 @@ const PAGE_SIZE = 20;
             </tr></thead>
             <tbody>
               @for (v of items(); track v.id) {
-                <tr data-testid="visit">
+                <tr data-testid="visit" class="open" (click)="openVisit(v.id)">
                   <td><bdi dir="ltr">{{ v.createdAt | date: 'EEE d MMM' }}</bdi></td>
                   <td><bdi dir="ltr">{{ v.createdAt | date: 'HH:mm' }}</bdi></td>
                   <td><a class="name" [routerLink]="['/rep/visits', v.id]">{{ v.doctorName ?? v.pharmacyName }}</a></td>
@@ -57,6 +58,7 @@ const PAGE_SIZE = 20;
 })
 export class RepVisits implements OnInit {
   private readonly api = inject(RepApi);
+  private readonly router = inject(Router);
   private readonly visitsApi = inject(VisitsApi);
   private readonly i18n = inject(I18nService);
   protected readonly pageSize = PAGE_SIZE;
@@ -73,6 +75,8 @@ export class RepVisits implements OnInit {
     this.api.products().subscribe({ next: (p) => this.products.set(p.items), error: () => undefined });
     this.load();
   }
+
+  protected openVisit(id: string): void { void this.router.navigate(['/rep/visits', id]); }
 
   page(e: PaginatorState): void { this.first.set(e.first ?? 0); this.load(); }
 

@@ -40,6 +40,8 @@ export interface SampleBalance { productId: string; code: string; nameEn: string
 export interface SampleMovement { id: number; productId: string; productCode: string; type: string; units: number; note: string | null; createdAt: string }
 export interface ManifestItem { deckId: string; title: string; lineId: string | null; versionId: string; versionNo: number; kind: string; fileId: string; contentType: string; slideCount: number | null }
 export interface UsageEvent { clientEventId: string; visitId: string; deckVersionId: string; slideNo: number; seconds: number; shownAt: string }
+/** What was presented in one visit. PROPOSED shape: the backend records slide times but has no endpoint to read them per visit. */
+export interface VisitPresentation { deckId: string; title: string; versionNo: number; slideCount: number | null; slides: { slideNo: number; seconds: number }[] }
 export interface PlanWeek { weekStart: string; plan: Plan | null }
 export interface PlanOption { code: string; name: string; totalMetres: number; outsideHours: number; content: PlanContent }
 export interface GeneratedPlans { weekStart: string; distanceSource: string; options: PlanOption[]; skipped: { name: string; reason: string }[] }
@@ -136,6 +138,7 @@ export class RepApi {
 
   // presentations
   manifest(): Observable<ManifestItem[]> { return this.http.get<ManifestItem[]>(this.url('/decks/manifest')); }
+  visitPresentations(visitId: string): Observable<VisitPresentation[]> { return this.http.get<VisitPresentation[]>(this.url(`/visits/${visitId}/presentations`)); }
   uploadUsage(events: UsageEvent[]): Observable<unknown> { return this.http.post(this.url('/decks/usage'), { events }); }
 
   // products (read only)

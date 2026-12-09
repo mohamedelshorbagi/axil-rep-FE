@@ -1,7 +1,7 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { Tag } from 'primeng/tag';
@@ -16,6 +16,7 @@ import {
 } from '../../core/rep/rep.api';
 import { DeckPlayer } from './deck-player';
 import { SignaturePad } from './signature-pad';
+import { RepVisitSummary } from './visit-summary';
 import { Recording, VoiceRecorder } from './voice-recorder';
 
 /**
@@ -24,10 +25,14 @@ import { Recording, VoiceRecorder } from './voice-recorder';
  */
 @Component({
   selector: 'app-rep-visit',
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, Button, Message, Tag, Textarea, TPipe, DeckPlayer, SignaturePad, VoiceRecorder],
+  imports: [DatePipe, DecimalPipe, FormsModule, Button, Message, Tag, Textarea, TPipe, DeckPlayer, SignaturePad, VoiceRecorder, RepVisitSummary],
   template: `
     @if (failed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
     @if (detail(); as d) {
+      @if (done()) {
+        @if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
+        <app-rep-visit-summary [detail]="d" />
+      } @else {
       <header class="page-head"><div>
         <h1>{{ d.visit.doctorName ?? d.visit.pharmacyName }}</h1>
         <p class="muted"><bdi dir="ltr">{{ d.visit.createdAt | date: 'short' }}</bdi></p>
@@ -35,7 +40,7 @@ import { Recording, VoiceRecorder } from './voice-recorder';
 
       <section class="rp-panel" [class.rp-warn]="!d.visit.withinZone" data-testid="banner">
         <div class="rp-row">
-          <p-tag [severity]="done() ? 'success' : 'info'" [value]="'visits.status.' + d.visit.status | t" />
+          <p-tag severity="info" [value]="'visits.status.' + d.visit.status | t" />
           @if (d.visit.distanceM !== null) { <span>{{ d.visit.distanceM | number: '1.0-0' }} {{ 'checkIns.meters' | t }}</span> }
           @if (!d.visit.withinZone) { <p-tag severity="warn" [value]="'visits.far' | t" /> }
           @if (d.visit.reason) { <span class="muted">{{ d.visit.reason }}</span> }
@@ -51,19 +56,6 @@ import { Recording, VoiceRecorder } from './voice-recorder';
         </section>
       }
 
-      @if (done()) {
-        <section class="rp-panel" data-testid="summary">
-          <h2>{{ 'rep.visit.summary' | t }}</h2>
-          @if (d.report; as r) {
-            <p>{{ r.notes }}</p>
-            @if (r.nextAction) { <p><span class="muted">{{ 'rep.visit.nextAction' | t }}:</span> {{ r.nextAction }}</p> }
-            @if (r.nextVisitDate) { <p><span class="muted">{{ 'rep.visit.nextDate' | t }}:</span> <bdi dir="ltr">{{ r.nextVisitDate }}</bdi></p> }
-          }
-          @for (s of d.samples; track s.id) { <p>{{ name(s) }} × <bdi dir="ltr">{{ s.units }}</bdi></p> }
-          @if (d.voiceNotes.length > 0) { <p class="muted">{{ 'rep.voice.title' | t }}: {{ d.voiceNotes.length }}</p> }
-          <div class="rp-row"><a class="rp-link-btn" routerLink="/rep/today">{{ 'rep.visit.backToday' | t }}</a></div>
-        </section>
-      } @else {
         <section class="rp-panel">
           <h2>{{ 'rep.visit.present' | t }}</h2>
           <div class="fchips">
@@ -216,8 +208,6 @@ export class RepVisitScreen implements OnInit {
 
   ngOnInit(): void {
     this.load(true);
-    this.api.products().subscribe({ next: (p) => this.products.set(p.items), error: () => this.products.set([]) });
-    this.api.manifest().subscribe({ next: (m) => this.decks.set(m), error: () => this.decks.set([]) });
   }
 
   protected name(p: { nameEn: string; nameAr: string }): string { return this.i18n.lang() === 'ar' ? p.nameAr : p.nameEn; }
@@ -289,11 +279,15 @@ export class RepVisitScreen implements OnInit {
         this.detail.set(d);
         // only the first read fills the form, so a later one never overwrites what is being typed
         if (!first) return this.loadBag(d);
+        // a finished visit is shown by its own screen, which reads what it needs
+        if (d.visit.status === 'completed') return;
+        this.api.products().subscribe({ next: (p) => this.products.set(p.items), error: () => this.products.set([]) });
+        this.api.manifest().subscribe({ next: (m) => this.decks.set(m), error: () => this.decks.set([]) });
         this.notes = d.report?.notes ?? '';
         this.nextAction = d.report?.nextAction ?? '';
         this.nextDate = d.report?.nextVisitDate ?? '';
         this.loadBag(d);
-        if (d.visit.status !== 'completed' && d.samples.length > 0) {
+        if (d.samples.length > 0) {
           this.api.ratings(this.visitId).subscribe({ next: (r) => this.ratings.set(Object.fromEntries(r.ratings.map((x) => [x.productId, x.rating]))), error: () => {} });
         }
         if (d.visit.doctorId) {

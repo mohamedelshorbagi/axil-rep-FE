@@ -2,7 +2,7 @@
 'use strict';
 const { randomUUID } = require('crypto');
 
-module.exports = function createVisits({ HttpError, need, page, products }) {
+module.exports = function createVisits({ HttpError, need, page, products, presentationsOf }) {
   const reps = [{ id: 'u-mr1', name: 'Mock Medical Rep 1' }, { id: 'u-mr2', name: 'Mock Medical Rep 2' }];
   const ZONE_METERS = 200;
   const now = () => new Date().toISOString();
@@ -18,7 +18,7 @@ module.exports = function createVisits({ HttpError, need, page, products }) {
     return {
       id: `v-${i}`, repId: rep.id, repName: rep.name, doctorId, doctorName: places[doctorId].name, pharmacyId: null, pharmacyName: null, areaId: null, planItemId: null,
       status: i === 0 ? 'checked_in' : 'completed', latitude: 30.04 + i / 100, longitude: 31.23 + i / 100, accuracyM: 8, distanceM, withinZone: !far,
-      reason: far ? 'Mock: the clinic moved' : null, mockLocation: i === 3, deviceTime: at, createdAt: at, completedAt: i === 0 ? null : at, signatureFileId: i === 1 ? 'file-sig' : null,
+      reason: far ? 'Mock: the clinic moved' : null, mockLocation: i === 3, deviceTime: at, createdAt: at, completedAt: i === 0 ? null : new Date(Date.parse(at) + (9 + i) * 60e3).toISOString(), signatureFileId: i === 0 ? null : 'file-sig',
     };
   });
 
@@ -27,8 +27,17 @@ module.exports = function createVisits({ HttpError, need, page, products }) {
   for (const v of rows.filter((x) => x.status === 'completed')) {
     reports[v.id] = { visitId: v.id, notes: 'Mock call report.', nextAction: 'Mock follow-up', nextVisitDate: v.createdAt.slice(0, 10) };
     samples[v.id] = [line(v.id, 'p1', 2)];
+    ratings[v.id] = [{ productId: 'p1', rating: 4, comment: null }];
   }
-  voice['v-1'] = [{ id: 'vn-1', visitId: 'v-1', fileId: 'file-voice', durationS: 12, transcript: null, createdAt: rows[1].createdAt }];
+  for (const i of [1, 2]) voice[`v-${i}`] = [{ id: `vn-${i}`, visitId: `v-${i}`, fileId: 'file-voice', durationS: 2, transcript: null, createdAt: rows[i].createdAt }];
+  // two seconds of a quiet tone, so the voice note has something to play
+  const wav = (() => {
+    const rate = 8000, n = rate * 2, b = Buffer.alloc(44 + n, 128);
+    b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+    b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40);
+    for (let i = 0; i < n; i++) b[44 + i] = 128 + Math.round(20 * Math.sin((2 * Math.PI * 440 * i) / rate));
+    return b;
+  })();
   const detail = (v) => ({ visit: v, report: reports[v.id] ?? null, samples: samples[v.id] ?? [], voiceNotes: voice[v.id] ?? [] });
 
   // sample bags
@@ -77,6 +86,7 @@ module.exports = function createVisits({ HttpError, need, page, products }) {
 
   return function handle(method, path, q, body, c) {
     let m;
+    if (path === '/files/file-voice/content') { need(c); return { __raw: wav, type: 'audio/wav' }; }
     if (/^\/files\/[^/]+\/content$/.test(path)) { need(c); return { mock: 'file content' }; }
     if (path === '/samples') { need(c); return balances(c.id); }
     if (path === '/samples/movements') { need(c); return page(movements.filter((x) => x.repId === c.id), q); }
@@ -112,6 +122,7 @@ module.exports = function createVisits({ HttpError, need, page, products }) {
       (voice[v.id] ??= []).push(note);
       return note;
     }
+    if ((m = /^\/visits\/([^/]+)\/presentations$/.exec(path))) return presentationsOf(one(m[1]).id);
     if ((m = /^\/visits\/([^/]+)\/ratings$/.exec(path))) {
       if (method === 'GET') return ratingStatus(one(m[1]).id);
       const v = open(m[1]);
