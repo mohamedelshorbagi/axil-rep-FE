@@ -1,0 +1,108 @@
+<header class="page-head">
+  <div>
+    <h1>{{ 'special.mgrTitle' | t }}</h1>
+    <p class="muted">{{ 'special.mgrSubtitle' | t }}</p>
+  </div>
+</header>
+
+@if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
+
+<div class="filters">
+  <p-select [options]="statusOptions()" optionLabel="label" optionValue="value" [(ngModel)]="status" (ngModelChange)="reload()"
+    [placeholder]="'orders.all' | t" [showClear]="true" appendTo="body" data-testid="status-filter" />
+</div>
+
+@if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (loaded() && items().length === 0 && !loadFailed()) { <p class="muted" data-testid="empty">{{ 'special.empty' | t }}</p> }
+
+<ul class="orders">
+  @for (r of items(); track r.orderId) {
+    <li class="order" data-testid="request">
+      <div class="row">
+        <strong class="ltr" data-testid="order-no">#{{ r.orderNo }}</strong>
+        <span data-testid="pharmacy">{{ r.pharmacyName }}</span>
+        <p-tag [severity]="sev(r.requestStatus)" [value]="('special.status.' + r.requestStatus) | t" data-testid="request-status" />
+        <span class="muted">{{ r.requestedAt | date: 'short' }}</span>
+        <span class="ltr amount">{{ money(r.orderNet) }}</span>
+        <p-button severity="secondary" [text]="true" [label]="(openId() === r.orderId ? 'orders.hide' : 'orders.details') | t" (onClick)="toggle(r)" data-testid="toggle" />
+      </div>
+      @if (r.note) { <p class="muted small" data-testid="queue-note">{{ r.note }}</p> }
+
+      @if (openId() === r.orderId) {
+        <section class="detail" data-testid="detail">
+          @if (detailFailed()) { <p-message severity="error">{{ 'orders.err.failed' | t }}</p-message> }
+          @if (detail(); as d) {
+            <table class="lines">
+              <tbody>
+                @for (l of d.order.lines; track l.productId) {
+                  <tr data-testid="line">
+                    <td>{{ lang() === 'ar' ? l.nameAr : l.nameEn }}</td>
+                    <td class="ltr">{{ l.qtyAccepted ?? l.qtyRequested }}</td>
+                    <td class="ltr end">{{ money(l.unitNetPrice) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            <table class="sum">
+              <tr><th>{{ 'cart.gross' | t }}</th><td class="ltr">{{ money(d.order.gross) }}</td></tr>
+              @if (d.order.productDiscount > 0) { <tr><th>{{ 'cart.productDiscount' | t }}</th><td class="ltr">{{ money(d.order.productDiscount) }}</td></tr> }
+              @if (d.order.cashDiscount > 0) { <tr><th>{{ 'cart.cashDiscount' | t }}</th><td class="ltr">{{ money(d.order.cashDiscount) }}</td></tr> }
+              @if (d.order.specialDiscount > 0) { <tr><th>{{ 'special.discount' | t }}</th><td class="ltr" data-testid="applied">{{ money(d.order.specialDiscount) }}</td></tr> }
+              @if (d.order.pointsValue > 0) { <tr><th>{{ 'cart.pointsValue' | t }}</th><td class="ltr">{{ money(d.order.pointsValue) }}</td></tr> }
+              <tr class="net"><th>{{ 'cart.net' | t }}</th><td class="ltr" data-testid="detail-net">{{ money(d.order.net) }}</td></tr>
+            </table>
+            @if (d.request.note) { <p class="muted">{{ d.request.note }}</p> }
+
+            @if (d.request.status === 'pending' && d.order.status === 'awaiting') {
+              <div class="actions">
+                <p-button [label]="'special.approve' | t" (onClick)="start('approve')" data-testid="approve" />
+                <p-button severity="danger" [outlined]="true" [label]="'special.reject' | t" (onClick)="start('reject')" data-testid="reject" />
+              </div>
+            } @else if (d.request.status === 'approved') {
+              <p data-testid="decided">{{ 'special.approvedHelp' | t }} <strong class="ltr">{{ money(d.request.amount ?? 0) }}</strong></p>
+            } @else if (d.request.status === 'rejected') {
+              <p data-testid="decided">{{ 'special.rejectedHelp' | t }} <span class="reason">{{ d.request.rejectReason }}</span></p>
+            } @else {
+              <p class="muted" data-testid="moved">{{ 'special.orderMoved' | t }}</p>
+            }
+
+            @if (mode() === 'approve') {
+              <div class="form" data-testid="approve-form">
+                <div class="row">
+                  <p-select [options]="kindOptions()" optionLabel="label" optionValue="value" [(ngModel)]="kind" appendTo="body" data-testid="kind" />
+                  <p-inputnumber [(ngModel)]="value" [min]="0" [minFractionDigits]="0" [maxFractionDigits]="2" [useGrouping]="false" [showButtons]="false"
+                    [placeholder]="'special.value' | t" data-testid="value" />
+                </div>
+                @if (value() === null) {
+                  <small class="muted" data-testid="value-hint">{{ 'special.enterValue' | t }}</small>
+                } @else if (problem(d); as e) {
+                  <small class="err" data-testid="form-error">{{ e | t }}</small>
+                } @else {
+                  <p class="preview" data-testid="preview">{{ 'special.takesOff' | t }} <strong class="ltr">{{ money(amount(d)) }}</strong> · {{ 'cart.net' | t }} <strong class="ltr">{{ money(newNet(d)) }}</strong></p>
+                }
+                <div class="row">
+                  <p-button [label]="'special.confirmApprove' | t" [disabled]="busy() || value() === null || problem(d) !== null" (onClick)="approve(d)" data-testid="confirm-approve" />
+                  <p-button severity="secondary" [text]="true" [label]="'common.cancel' | t" (onClick)="mode.set(null)" data-testid="dismiss" />
+                </div>
+              </div>
+            }
+
+            @if (mode() === 'reject') {
+              <div class="form" data-testid="reject-form">
+                <label for="why">{{ 'desk.reason' | t }}</label>
+                <textarea pTextarea id="why" rows="2" [(ngModel)]="reason" [maxlength]="maxReason" data-testid="reason"></textarea>
+                @if (formError(); as e) { <small class="err" data-testid="form-error">{{ e | t }}</small> }
+                <div class="row">
+                  <p-button severity="danger" [label]="'special.confirmReject' | t" [disabled]="busy()" (onClick)="reject(d)" data-testid="confirm-reject" />
+                  <p-button severity="secondary" [text]="true" [label]="'common.cancel' | t" (onClick)="mode.set(null)" data-testid="dismiss" />
+                </div>
+              </div>
+            }
+          }
+        </section>
+      }
+    </li>
+  }
+</ul>
+
+<p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" [showCurrentPageReport]="false" />

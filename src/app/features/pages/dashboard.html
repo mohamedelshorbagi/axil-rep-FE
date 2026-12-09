@@ -1,0 +1,12 @@
+<header class="page-head">
+  <h1>{{ 'dashboard.welcome' | t }}, {{ auth.session()?.name }}</h1>
+  <p class="muted">{{ 'dashboard.pick' | t }}</p>
+</header>
+<div class="tiles">
+  @for (item of links(); track item.route) {
+    <a class="tile" [routerLink]="item.route">
+      <span class="ico"><app-icon [name]="item.icon ?? 'dashboard'" /></span>
+      <span>{{ item.labelKey | t }}</span>
+    </a>
+  }
+</div>

@@ -1,0 +1,45 @@
+<header class="page-head">
+  <div>
+    <h1>{{ 'roles.title' | t }}</h1>
+    <p class="muted">{{ 'roles.subtitle' | t }}</p>
+  </div>
+</header>
+
+@if (notice(); as n) {
+  <p-message [severity]="n.severity" [closable]="true" (onClose)="notice.set(null)" data-testid="notice">{{ n.text }}</p-message>
+}
+
+<div class="roles">
+  <nav class="role-list" [attr.aria-label]="'roles.title' | t">
+    @for (r of roles(); track r.id) {
+      <button type="button" class="role" [class.on]="r.id === selectedId()" (click)="select(r)" data-testid="role-item">
+        <b>{{ label(r) }}</b>
+        <span class="muted">{{ 'hierarchy.' + r.hierarchy | t }} · {{ r.permissions.length }}</span>
+      </button>
+    }
+  </nav>
+
+  @if (selected(); as r) {
+    <section class="perms">
+      <h2>{{ label(r) }}</h2>
+      @if (locked()) {
+        <p class="muted" data-testid="locked">{{ 'roles.adminLocked' | t }}</p>
+      }
+      @for (p of permissions(); track p.code) {
+        <div class="check">
+          <p-checkbox
+            [inputId]="'p-' + p.code"
+            [binary]="true"
+            [disabled]="locked()"
+            [ngModel]="draft().has(p.code)"
+            (ngModelChange)="toggle(p.code, $event)"
+          />
+          <label [for]="'p-' + p.code"><code>{{ p.code }}</code> <span class="muted">{{ p.description }}</span></label>
+        </div>
+      }
+      <div class="dialog-actions">
+        <p-button [label]="'common.save' | t" [disabled]="locked() || !dirty()" [loading]="saving()" (onClick)="save()" data-testid="save-role" />
+      </div>
+    </section>
+  }
+</div>

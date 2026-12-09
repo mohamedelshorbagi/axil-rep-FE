@@ -1,0 +1,52 @@
+<header class="page-head"><div><h1>{{ 'pstock.title' | t }}</h1><p class="muted">{{ 'pstock.subtitle' | t }}</p></div></header>
+
+<label>{{ 'pstock.pharmacy' | t }} <input pInputText [(ngModel)]="pharmacySearch" (ngModelChange)="findPharmacies()" class="ltr" data-testid="pharmacy-search" /></label>
+@if (searchError(); as e) { <p-message severity="error" data-testid="search-error">{{ e | t }}</p-message> }
+<ul class="pick" data-testid="pharmacy-results">
+  @for (p of pharmacies(); track p.id) {
+    <li><button type="button" class="link" (click)="choose(p)" data-testid="pharmacy">{{ p.name }} <span class="muted ltr">{{ p.systemCode }}</span></button></li>
+  }
+</ul>
+
+@if (chosen(); as c) {
+  <h2 data-testid="chosen">{{ c.name }}</h2>
+  @if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
+  @if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
+  @if (loaded() && lines().length === 0) { <p class="muted" data-testid="empty">{{ 'pstock.empty' | t }}</p> }
+  @if (lines().length > 0) {
+    <div class="scroll"><table class="tbl" data-testid="latest">
+      <thead><tr><th>{{ 'pstock.product' | t }}</th><th class="r">{{ 'pstock.quantity' | t }}</th><th>{{ 'pstock.recordedAt' | t }}</th><th></th></tr></thead>
+      <tbody>
+        @for (l of lines(); track l.productId) {
+          <tr data-testid="line"><td>{{ lang() === 'ar' ? l.nameAr : l.nameEn }} <span class="muted ltr">{{ l.code }}</span></td><td class="r ltr" data-testid="qty">{{ l.quantity }}</td><td class="ltr">{{ l.recordedAt.slice(0, 10) }}</td>
+            <td><p-button size="small" [text]="true" [label]="'pstock.history' | t" (onClick)="showHistory(l)" data-testid="history" /></td></tr>
+        }
+      </tbody>
+    </table></div>
+  }
+  @if (historyOf(); as h) {
+    <section data-testid="history-box">
+      <h3>{{ 'pstock.history' | t }}: {{ lang() === 'ar' ? h.nameAr : h.nameEn }}</h3>
+      @for (r of history(); track r.id) { <p data-testid="history-row"><strong class="ltr">{{ r.quantity }}</strong> · <span class="ltr">{{ r.recordedAt.slice(0, 16).replace('T', ' ') }}</span></p> }
+    </section>
+  }
+
+  @if (canRecord()) {
+    <section class="rec" data-testid="record">
+      <h3>{{ 'pstock.new' | t }}</h3>
+      <label>{{ 'pstock.findProduct' | t }} <input pInputText [(ngModel)]="productSearch" (ngModelChange)="findProducts()" data-testid="product-search" /></label>
+      <ul class="pick">
+        @for (p of products(); track p.id) { <li><button type="button" class="link" (click)="add(p)" data-testid="product">{{ lang() === 'ar' ? p.nameAr : p.nameEn }} <span class="muted ltr">{{ p.code }}</span></button></li> }
+      </ul>
+      @for (r of draft(); track r.productId) {
+        <div class="row" data-testid="draft-row">
+          <span>{{ lang() === 'ar' ? r.nameAr : r.nameEn }}</span>
+          <input type="number" min="0" [max]="maxQuantity" step="1" [(ngModel)]="r.quantity" class="ltr qty" data-testid="draft-qty" />
+          <p-button size="small" [text]="true" severity="danger" [label]="'pstock.remove' | t" (onClick)="remove(r)" />
+        </div>
+      }
+      @if (formError(); as e) { <p-message severity="error" data-testid="form-error">{{ e | t }}</p-message> }
+      <p-button [label]="'common.save' | t" [disabled]="busy() || draft().length === 0" (onClick)="save()" data-testid="save" />
+    </section>
+  }
+}

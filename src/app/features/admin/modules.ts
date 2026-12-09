@@ -12,35 +12,7 @@ import { adminErrorKey, serverMessage } from './user-form';
 @Component({
   selector: 'app-admin-modules',
   imports: [FormsModule, Message, ToggleSwitch, TPipe],
-  template: `
-    <header class="page-head">
-      <div>
-        <h1>{{ 'modules.title' | t }}</h1>
-        <p class="muted">{{ 'modules.subtitle' | t }}</p>
-      </div>
-    </header>
-
-    @if (notice(); as n) {
-      <p-message [severity]="n.severity" [closable]="true" (onClose)="notice.set(null)" data-testid="notice">{{ n.text }}</p-message>
-    }
-
-    <div class="cards">
-      @for (m of modules(); track m.code) {
-        <div class="card" data-testid="module-card">
-          <div class="top">
-            <b>{{ name(m) }}</b>
-            <p-toggleswitch
-              [ngModel]="m.enabled"
-              (ngModelChange)="toggle(m, $event)"
-              [disabled]="busy() === m.code"
-              [ariaLabel]="name(m)"
-            />
-          </div>
-          <span class="muted">{{ (m.enabled ? 'modules.on' : 'modules.off') | t }}</span>
-        </div>
-      }
-    </div>
-  `,
+  templateUrl: './modules.html',
   styleUrl: './admin.scss',
   styles: `
     .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.75rem; }

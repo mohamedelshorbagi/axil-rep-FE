@@ -1,0 +1,5 @@
+<canvas #pad width="600" height="200" [attr.aria-label]="'rep.visit.signature' | t" data-testid="pad"
+  (pointerdown)="start($event)" (pointermove)="move($event)" (pointerup)="end()" (pointercancel)="end()"></canvas>
+<div class="rp-row">
+  <p-button size="small" severity="secondary" [label]="'rep.visit.clear' | t" [disabled]="!signed()" (onClick)="clear()" data-testid="clear" />
+</div>

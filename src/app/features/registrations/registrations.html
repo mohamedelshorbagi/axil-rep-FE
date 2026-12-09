@@ -1,0 +1,134 @@
+<header class="page-head">
+  <div>
+    <h1>{{ 'registrations.title' | t }}</h1>
+    <p class="muted">{{ 'registrations.subtitle' | t }}</p>
+  </div>
+</header>
+
+<div class="filters">
+  <p-select [options]="statusOptions()" optionLabel="label" optionValue="value" [(ngModel)]="status" (ngModelChange)="reload()" appendTo="body" [ariaLabel]="'registrations.status' | t" data-testid="status-filter" />
+  <input pInputText type="search" [(ngModel)]="search" (keyup.enter)="reload()" [placeholder]="'registrations.search' | t" data-testid="search" />
+  <p-button severity="secondary" [label]="'common.search' | t" (onClick)="reload()" />
+</div>
+
+@if (notice(); as n) {
+  <p-message [severity]="n.severity" [closable]="true" (onClose)="notice.set(null)" data-testid="notice">{{ n.text }}</p-message>
+}
+
+<table class="grid">
+  <thead>
+    <tr>
+      <th>{{ 'registrations.submitted' | t }}</th>
+      <th>{{ 'registrations.pharmacy' | t }}</th>
+      <th>{{ 'registrations.phone' | t }}</th>
+      <th>{{ 'registrations.status' | t }}</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (it of items(); track it.request.id) {
+      <tr data-testid="reg-row">
+        <td class="ltr">{{ date(it.request.createdAt) }}</td>
+        <td>
+          {{ it.request.name || it.request.requestedCode }}
+          @if (it.request.requestedCode) { <p-tag severity="info" [value]="'registrations.existingCode' | t" /> }
+          @if (it.possibleMatch) { <p-tag severity="warn" [value]="'registrations.possibleMatch' | t" data-testid="match-chip" /> }
+        </td>
+        <td class="ltr">{{ it.request.phone }}</td>
+        <td><p-tag [severity]="severity(it.request.status)" [value]="'registrations.st.' + it.request.status | t" /></td>
+        <td class="row-actions"><p-button severity="secondary" [text]="true" [label]="'registrations.review' | t" (onClick)="open(it)" data-testid="open" /></td>
+      </tr>
+    } @empty {
+      <tr><td colspan="5" class="muted">{{ 'registrations.empty' | t }}</td></tr>
+    }
+  </tbody>
+</table>
+<p-paginator [rows]="pageSize" [first]="first()" [totalRecords]="total()" (onPageChange)="page($event)" />
+
+<p-dialog [visible]="detail() !== null" (visibleChange)="$event ? null : closeDetail()" [modal]="true" [style]="{ width: '52rem', maxWidth: '95vw' }" [header]="'registrations.details' | t">
+  @if (detail(); as d) {
+    <div class="detail" data-testid="detail">
+      <dl>
+        <dt>{{ 'registrations.pharmacy' | t }}</dt><dd>{{ d.request.name || '—' }}</dd>
+        <dt>{{ 'registrations.owner' | t }}</dt><dd>{{ d.request.ownerName || '—' }}</dd>
+        <dt>{{ 'registrations.phone' | t }}</dt><dd class="ltr">{{ d.request.phone }}</dd>
+        <dt>{{ 'registrations.license' | t }}</dt><dd class="ltr">{{ d.request.licenseNo || '—' }}</dd>
+        <dt>{{ 'registrations.commercial' | t }}</dt><dd class="ltr">{{ d.request.commercialRegister || '—' }}</dd>
+        <dt>{{ 'registrations.tax' | t }}</dt><dd class="ltr">{{ d.request.taxNo || '—' }}</dd>
+        <dt>{{ 'registrations.address' | t }}</dt><dd>{{ d.request.address || '—' }}</dd>
+        <dt>{{ 'registrations.location' | t }}</dt>
+        <dd>
+          @if (d.request.latitude !== null && d.request.longitude !== null) {
+            <a [href]="mapUrl(d)" target="_blank" rel="noopener" class="ltr" data-testid="map-link">{{ d.request.latitude }}, {{ d.request.longitude }}</a>
+          } @else { — }
+        </dd>
+      </dl>
+
+      @if (d.requestedPharmacy; as rp) {
+        <p-message severity="info" data-testid="requested">{{ 'registrations.requestedCode' | t }}: <b class="ltr">{{ rp.systemCode }}</b> · {{ rp.name }}</p-message>
+      }
+
+      <h3>{{ 'registrations.documents' | t }}</h3>
+      @if (d.request.documents.length) {
+        <div class="docs">
+          @for (doc of d.request.documents; track doc.id) {
+            <p-button severity="secondary" icon="pi pi-file" [label]="docLabel(doc)" (onClick)="openDocument(d, doc)" data-testid="doc" />
+          }
+        </div>
+      } @else { <p class="muted">{{ 'registrations.noDocuments' | t }}</p> }
+
+      @if (d.request.status === 'pending') {
+        @if (!d.request.requestedCode) {
+          <h3>{{ 'registrations.matches' | t }}</h3>
+          @if (d.matches.length) {
+            <p class="muted">{{ 'registrations.matchesHint' | t }}</p>
+            @for (m of d.matches; track m.id) {
+              <div class="match" data-testid="match">
+                <p-radiobutton name="target" [value]="m.id" [(ngModel)]="target" [inputId]="'m-' + m.id" />
+                <label [for]="'m-' + m.id"><b class="ltr">{{ m.systemCode }}</b> · {{ m.name }}
+                  @if (m.phone) { · <span class="ltr">{{ m.phone }}</span> }
+                  @for (on of m.matchedOn; track on) { <p-tag severity="warn" [value]="'registrations.on.' + on | t" /> }
+                </label>
+              </div>
+            }
+          } @else { <p class="muted" data-testid="no-matches">{{ 'registrations.noMatches' | t }}</p> }
+          <div class="match">
+            <p-radiobutton name="target" value="" [(ngModel)]="target" inputId="m-new" />
+            <label for="m-new">{{ 'registrations.createNew' | t }}</label>
+          </div>
+          @if (target === '') {
+            <label for="newCode">{{ 'registrations.newCode' | t }}</label>
+            <input pInputText id="newCode" class="ltr" [(ngModel)]="newCode" [placeholder]="'registrations.newCodeHint' | t" data-testid="new-code" />
+            @if (codeError(); as e) { <small class="err" data-testid="err-code">{{ e | t }}</small> }
+          }
+        }
+        @if (actionError()) { <p-message severity="error" data-testid="action-error">{{ actionError() }}</p-message> }
+        <div class="dialog-actions">
+          <p-button severity="danger" [outlined]="true" [label]="'registrations.reject' | t" (onClick)="openReject()" data-testid="reject" />
+          <p-button [label]="'registrations.accept' | t" [loading]="busy()" (onClick)="accept(d)" data-testid="accept" />
+        </div>
+      } @else {
+        <p-message [severity]="d.request.status === 'approved' ? 'success' : 'warn'" data-testid="decided">
+          {{ 'registrations.st.' + d.request.status | t }}@if (d.request.reason) { : {{ d.request.reason }} }
+        </p-message>
+      }
+    </div>
+  }
+</p-dialog>
+
+<p-dialog [visible]="rejectOpen()" (visibleChange)="rejectOpen.set($event)" [modal]="true" [style]="{ width: '32rem', maxWidth: '95vw' }" [header]="'registrations.rejectTitle' | t">
+  <form class="form" (ngSubmit)="reject()" novalidate data-testid="reject-form">
+    <label for="reason">{{ 'registrations.reason' | t }}</label>
+    <textarea pTextarea id="reason" name="reason" rows="4" [(ngModel)]="reason" [fluid]="true" [placeholder]="'registrations.reasonHint' | t" data-testid="reason"></textarea>
+    @if (reasonError(); as e) { <small class="err" data-testid="err-reason">{{ e | t }}</small> }
+    <div class="check">
+      <p-toggleswitch inputId="sms" name="sms" [(ngModel)]="sendSms" data-testid="sms-switch" />
+      <label for="sms">{{ 'registrations.sendSms' | t }}</label>
+    </div>
+    @if (actionError()) { <p-message severity="error" data-testid="reject-error">{{ actionError() }}</p-message> }
+    <div class="dialog-actions">
+      <p-button severity="secondary" type="button" [label]="'common.cancel' | t" (onClick)="rejectOpen.set(false)" />
+      <p-button severity="danger" type="submit" [label]="'registrations.rejectAndNotify' | t" [loading]="busy()" data-testid="confirm-reject" />
+    </div>
+  </form>
+</p-dialog>

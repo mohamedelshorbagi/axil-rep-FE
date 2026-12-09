@@ -1,0 +1,193 @@
+<header class="page-head">
+  <div>
+    <h1>{{ 'users.title' | t }}</h1>
+    <p class="muted">{{ 'users.subtitle' | t }}</p>
+  </div>
+  <p-button icon="pi pi-plus" [label]="'users.add' | t" (onClick)="openAdd()" data-testid="add-user" />
+</header>
+
+@if (notice(); as n) {
+  <p-message [severity]="n.severity" [closable]="true" (onClose)="notice.set(null)" data-testid="notice">{{ n.text }}</p-message>
+}
+
+<div class="filters">
+  <input pInputText type="search" [(ngModel)]="search" (keyup.enter)="reload()" [placeholder]="'users.search' | t" data-testid="search" />
+  <p-select
+    [options]="statusOptions()"
+    optionLabel="label"
+    optionValue="value"
+    [(ngModel)]="status"
+    (onChange)="reload()"
+    [ariaLabel]="'users.status' | t"
+  />
+  <p-button severity="secondary" [label]="'common.search' | t" (onClick)="reload()" />
+</div>
+
+<table class="grid" data-testid="users-table">
+  <thead>
+    <tr>
+      <th>{{ 'users.name' | t }}</th>
+      <th>{{ 'users.contact' | t }}</th>
+      <th>{{ 'users.role' | t }}</th>
+      <th>{{ 'users.scope' | t }}</th>
+      <th>{{ 'users.status' | t }}</th>
+      <th>{{ 'users.lastLogin' | t }}</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (u of users(); track u.id) {
+      <tr [class.inactive]="!u.isActive">
+        <td>
+          <b>{{ u.fullName }}</b>
+        </td>
+        <td class="ltr">{{ u.email }}<br />{{ u.phone }}</td>
+        <td>{{ roleNames(u) }}</td>
+        <td>{{ scopeText(u) }}</td>
+        <td>
+          @if (!u.isActive) {
+            <p-tag severity="secondary" [value]="'users.inactive' | t" />
+          } @else if (u.mustSetPassword) {
+            <p-tag severity="warn" [value]="'users.pending' | t" />
+          } @else {
+            <p-tag severity="success" [value]="'users.active' | t" />
+          }
+        </td>
+        <td class="ltr">{{ u.lastLoginAt ? (u.lastLoginAt | date: 'yyyy-MM-dd HH:mm') : '—' }}</td>
+        <td class="row-actions">
+          <p-button size="small" severity="secondary" variant="text" [label]="'common.edit' | t" (onClick)="openEdit(u)" data-testid="edit-user" />
+          @if (u.isActive && u.mustSetPassword && u.phone) {
+            <p-button size="small" severity="secondary" variant="text" [label]="'users.sendLink' | t" (onClick)="sendLink(u)" />
+          }
+          @if (u.id !== auth.session()?.userId) {
+            <p-button
+              size="small"
+              [severity]="u.isActive ? 'danger' : 'secondary'"
+              variant="text"
+              [label]="(u.isActive ? 'users.deactivate' : 'users.activate') | t"
+              (onClick)="u.isActive ? (confirming.set(u)) : setActive(u, true)"
+              data-testid="toggle-active"
+            />
+          }
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="7" class="muted">{{ (loading() ? 'common.loading' : 'users.empty') | t }}</td>
+      </tr>
+    }
+  </tbody>
+</table>
+<p-paginator [rows]="pageSize" [first]="first()" [totalRecords]="total()" (onPageChange)="page($event)" />
+
+<p-dialog
+  [visible]="formOpen()"
+  (visibleChange)="formOpen.set($event)"
+  [modal]="true"
+  [style]="{ width: '34rem', maxWidth: '95vw' }"
+  [header]="(editing() ? 'users.edit' : 'users.add') | t"
+>
+  <form class="form" (ngSubmit)="save()" (input)="revalidate()" novalidate data-testid="user-form">
+    <label for="fullName">{{ 'users.fullName' | t }}</label>
+    <input pInputText id="fullName" name="fullName" [(ngModel)]="form.fullName" [fluid]="true" />
+    @if (errors()['fullName']; as e) {
+      <small class="err" data-testid="err-fullName">{{ e | t }}</small>
+    }
+
+    <div class="two">
+      <div>
+        <label for="email">{{ 'users.email' | t }}</label>
+        <input pInputText id="email" name="email" type="email" class="ltr" [(ngModel)]="emailText" [fluid]="true" />
+        @if (errors()['email']; as e) {
+          <small class="err" data-testid="err-email">{{ e | t }}</small>
+        }
+      </div>
+      <div>
+        <label for="phone">{{ 'users.phone' | t }}</label>
+        <input pInputText id="phone" name="phone" type="tel" class="ltr" [(ngModel)]="phoneText" [fluid]="true" />
+        @if (errors()['phone']; as e) {
+          <small class="err" data-testid="err-phone">{{ e | t }}</small>
+        }
+      </div>
+    </div>
+    @if (errors()['contact']; as e) {
+      <small class="err" data-testid="err-contact">{{ e | t }}</small>
+    }
+    <small class="muted">{{ 'users.linkHint' | t }}</small>
+
+    <label for="roles">{{ 'users.role' | t }}</label>
+    <p-multiselect
+      inputId="roles"
+      name="roles"
+      [options]="roles()"
+      [optionLabel]="roleLabelField()"
+      optionValue="code"
+      [(ngModel)]="roleCodes"
+      [filter]="false"
+      [showToggleAll]="false"
+      [fluid]="true"
+      appendTo="body"
+      [placeholder]="'users.rolePlaceholder' | t"
+    />
+
+    <div class="two">
+      <div>
+        <label for="manager">{{ 'users.reportsTo' | t }}</label>
+        <p-select
+          inputId="manager"
+          name="manager"
+          [options]="managerOptions()"
+          optionLabel="fullName"
+          optionValue="id"
+          [(ngModel)]="form.managerId"
+          [showClear]="true"
+          [filter]="true"
+          [fluid]="true"
+          appendTo="body"
+          [placeholder]="'users.none' | t"
+        />
+      </div>
+      <div>
+        <label for="locale">{{ 'users.language' | t }}</label>
+        <p-select
+          inputId="locale"
+          name="locale"
+          [options]="localeOptions"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="form.locale"
+          [fluid]="true"
+          appendTo="body"
+        />
+      </div>
+    </div>
+
+    <div class="check">
+      <p-checkbox inputId="global" name="global" [binary]="true" [(ngModel)]="allData" />
+      <label for="global">{{ 'users.allData' | t }}</label>
+    </div>
+    <small class="muted">{{ 'users.scopeHint' | t }}</small>
+
+    @if (formError()) {
+      <p-message severity="error" data-testid="form-error">{{ formError() }}</p-message>
+    }
+    <div class="dialog-actions">
+      <p-button type="button" severity="secondary" [label]="'common.cancel' | t" (onClick)="formOpen.set(false)" />
+      <p-button type="submit" [label]="(editing() ? 'common.save' : 'users.create') | t" [loading]="saving()" data-testid="save-user" />
+    </div>
+  </form>
+</p-dialog>
+
+<p-dialog
+  [visible]="confirming() !== null"
+  (visibleChange)="!$event && confirming.set(null)"
+  [modal]="true"
+  [style]="{ width: '26rem', maxWidth: '95vw' }"
+  [header]="'users.deactivate' | t"
+>
+  <p>{{ 'users.deactivateText' | t }} <b>{{ confirming()?.fullName }}</b></p>
+  <div class="dialog-actions">
+    <p-button severity="secondary" [label]="'common.cancel' | t" (onClick)="confirming.set(null)" />
+    <p-button severity="danger" [label]="'users.deactivate' | t" (onClick)="setActive(confirming()!, false)" data-testid="confirm-deactivate" />
+  </div>
+</p-dialog>

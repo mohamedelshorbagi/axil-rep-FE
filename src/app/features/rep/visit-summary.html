@@ -1,0 +1,77 @@
+@let d = detail();
+<header class="page-head">
+  <div>
+    <h1>{{ d.visit.doctorName ?? d.visit.pharmacyName }} · <bdi dir="ltr">{{ d.visit.createdAt | date: 'EEE d MMM, HH:mm' }}</bdi></h1>
+    <p class="muted" data-testid="where">
+      {{ where() }}
+      @if (minutes(); as m) { @if (where()) { · } {{ m }} {{ 'rep.detail.minutes' | t }} }
+    </p>
+  </div>
+  <div class="head-actions rp-row">
+    <p-tag [severity]="flagged() ? 'warn' : 'success'" data-testid="gps"
+      [value]="((flagged() ? 'rep.visits.flagged' : 'rep.detail.verified') | t) + (d.visit.distanceM !== null ? ' · ' + (d.visit.distanceM | number: '1.0-0') + ' ' + ('checkIns.meters' | t) : '')" />
+    <a class="rp-link-btn" routerLink="/rep/visits">{{ 'menu.myVisits' | t }}</a>
+  </div>
+</header>
+@if (d.visit.reason) { <div class="rp-banner warn">{{ d.visit.reason }}</div> }
+
+<div class="rp-halves" data-testid="summary">
+  <section class="rp-card">
+    <header><h2>{{ 'rep.detail.happened' | t }}</h2></header>
+    <dl class="rp-kv">
+      <dt>{{ 'rep.detail.products' | t }}</dt>
+      <dd data-testid="presented">
+        @for (r of ratings(); track r.productId) {
+          <span class="rp-product">{{ product(r.productId) }} <bdi class="rp-stars" dir="ltr" [attr.aria-label]="r.rating + ' / 5'">{{ stars(r.rating) }}</bdi></span>
+        } @empty { — }
+      </dd>
+      <dt>{{ 'rep.visit.notes' | t }}</dt><dd data-testid="notes">{{ d.report?.notes || '—' }}</dd>
+      @if (d.report?.nextAction) { <dt>{{ 'rep.visit.nextAction' | t }}</dt><dd>{{ d.report!.nextAction }}</dd> }
+      @if (d.report?.nextVisitDate) { <dt>{{ 'rep.visit.nextDate' | t }}</dt><dd><bdi dir="ltr">{{ d.report!.nextVisitDate }}</bdi></dd> }
+      <dt>{{ 'rep.detail.requests' | t }}</dt>
+      <dd>
+        @for (r of requests(); track r.id) { <div data-testid="request">{{ 'rep.kind.' + r.kind | t }}{{ r.details ? ': ' + r.details : '' }}</div> } @empty { — }
+      </dd>
+      <dt>{{ 'rep.visit.samples' | t }}</dt>
+      <dd>
+        @for (s of d.samples; track s.id) { <div data-testid="sample"><bdi dir="ltr">{{ s.units }} ×</bdi> {{ name(s) }}</div> } @empty { — }
+        @if (d.visit.signatureFileId) { <p-tag severity="success" [value]="'rep.detail.signed' | t" data-testid="signed" /> }
+      </dd>
+    </dl>
+    @for (n of d.voiceNotes; track n.id; let i = $index) {
+      <div class="rp-item" data-testid="voice-note">
+        <span><strong>{{ 'rep.voice.note' | t }} {{ i + 1 }}</strong>
+          @if (n.durationS) { <small><bdi dir="ltr">{{ n.durationS }}</bdi> {{ 'rep.seconds' | t }}</small> }</span>
+        @if (audio()[n.fileId]; as src) { <audio controls [src]="src"></audio> }
+        @else { <p-button size="small" severity="secondary" [label]="'rep.detail.play' | t" (onClick)="listen(n.fileId)" data-testid="listen" /> }
+      </div>
+    }
+    @if (audioFailed()) { <p class="muted">{{ 'orders.err.failed' | t }}</p> }
+  </section>
+
+  <div>
+    @for (s of shown(); track s.deck.deckId) {
+      <section class="rp-card" data-testid="presentation">
+        <header><h2>{{ 'rep.detail.edetailing' | t }}: {{ s.deck.title }}, {{ s.bars.length }} {{ 'rep.detail.slides' | t }}</h2></header>
+        <div class="bars">
+          @for (b of s.bars; track b.slideNo) {
+            <div class="bar-row" data-testid="slide">
+              <span>{{ 'rep.detail.slide' | t }} {{ b.slideNo }}</span>
+              <span class="track" aria-hidden="true"><i [style.inline-size.%]="b.percent"></i></span>
+              <bdi dir="ltr">{{ b.seconds }} s</bdi>
+            </div>
+          }
+        </div>
+        <p class="muted" data-testid="total">
+          {{ 'rep.detail.total' | t }} <bdi dir="ltr">{{ s.total }} s</bdi>.
+          @if (s.longest; as l) { {{ 'rep.detail.longest' | t }} {{ l.slideNo }} (<bdi dir="ltr">{{ l.seconds }} s</bdi>). }
+        </p>
+      </section>
+    } @empty {
+      <section class="rp-card">
+        <header><h2>{{ 'rep.detail.edetailing' | t }}</h2></header>
+        <p class="muted" data-testid="no-presentation">{{ (unavailable() ? 'rep.detail.unavailable' : 'rep.detail.noPresentation') | t }}</p>
+      </section>
+    }
+  </div>
+</div>

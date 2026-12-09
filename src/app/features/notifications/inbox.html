@@ -1,0 +1,28 @@
+<header class="page-head"><div><h1>{{ 'notifications.title' | t }}</h1><p class="muted">{{ 'notifications.subtitle' | t }}</p></div></header>
+
+<app-push-card />
+
+<div class="bar">
+  <p-button size="small" [severity]="unreadOnly() ? 'secondary' : 'primary'" [outlined]="unreadOnly()" [label]="'notifications.all' | t" (onClick)="setUnreadOnly(false)" data-testid="tab-all" />
+  <p-button size="small" [severity]="unreadOnly() ? 'primary' : 'secondary'" [outlined]="!unreadOnly()" [label]="'notifications.unread' | t" (onClick)="setUnreadOnly(true)" data-testid="tab-unread" />
+  <p-button class="end" size="small" severity="secondary" variant="text" [label]="'notifications.readAll' | t" [disabled]="api.unread() === 0 || busy()" (onClick)="readAll()" data-testid="read-all" />
+</div>
+
+@if (failed()) { <p-message severity="error" data-testid="error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (loaded() && items().length === 0 && !failed()) { <p class="muted" data-testid="empty">{{ 'notifications.empty' | t }}</p> }
+
+<ul class="list">
+  @for (n of items(); track n.id) {
+    <li class="item" [class.unread]="!n.readAt" data-testid="notification">
+      <div class="text">
+        <strong>{{ ar() ? n.titleAr : n.titleEn }}</strong>
+        <span>{{ ar() ? n.bodyAr : n.bodyEn }}</span>
+        <small class="muted"><bdi dir="ltr">{{ n.createdAt | date: 'short' }}</bdi></small>
+      </div>
+      @if (!n.readAt) {
+        <p-button size="small" severity="secondary" variant="text" [label]="'notifications.markRead' | t" (onClick)="read(n)" data-testid="mark-read" />
+      }
+    </li>
+  }
+</ul>
+@if (more()) { <p-button size="small" severity="secondary" [outlined]="true" [label]="'notifications.more' | t" (onClick)="showMore()" data-testid="more" /> }

@@ -1,0 +1,133 @@
+<header class="page-head">
+  <div><h1>{{ 'doctors.title' | t }}</h1><p class="muted">{{ 'doctors.subtitle' | t }}</p></div>
+  @if (canManage) { <p-button icon="pi pi-plus" [label]="'doctors.add' | t" (onClick)="openForm(null)" data-testid="add" /> }
+</header>
+
+@if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
+
+<div class="filters">
+  <input pInputText [(ngModel)]="filters.search" (keydown.enter)="reload()" [placeholder]="'doctors.search' | t" data-testid="search" />
+  <select [(ngModel)]="filters.areaId" (ngModelChange)="reload()" data-testid="f-area"><option value="">{{ 'doctors.anyArea' | t }}</option>@for (a of areas(); track a.id) { <option [value]="a.id">{{ name(a) }}</option> }</select>
+  <select [(ngModel)]="filters.specialtyId" (ngModelChange)="reload()" data-testid="f-specialty"><option value="">{{ 'doctors.anySpecialty' | t }}</option>@for (s of specialties(); track s.id) { <option [value]="s.id">{{ name(s) }}</option> }</select>
+  <select [(ngModel)]="filters.classId" (ngModelChange)="reload()" data-testid="f-class"><option value="">{{ 'doctors.anyClass' | t }}</option>@for (c of classes(); track c.id) { <option [value]="c.id">{{ name(c) }}</option> }</select>
+  @if (canManage) {
+    <select [(ngModel)]="filters.repId" (ngModelChange)="reload()" data-testid="f-rep"><option value="">{{ 'doctors.anyRep' | t }}</option>@for (r of reps(); track r.id) { <option [value]="r.id">{{ r.fullName }}</option> }</select>
+    <label class="check"><p-checkbox inputId="un" [binary]="true" [(ngModel)]="filters.unassigned" (ngModelChange)="reload()" data-testid="f-unassigned" /> {{ 'doctors.unassigned' | t }}</label>
+    <label class="check"><p-checkbox inputId="inact" [binary]="true" [(ngModel)]="filters.includeInactive" (ngModelChange)="reload()" data-testid="f-inactive" /> {{ 'doctors.inactive' | t }}</label>
+  }
+  <p-button severity="secondary" [text]="true" [label]="'stock.searchBtn' | t" (onClick)="reload()" />
+</div>
+
+@if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (loaded() && items().length === 0 && !loadFailed()) { <p class="muted" data-testid="empty">{{ 'doctors.empty' | t }}</p> }
+
+<ul class="list">
+  @for (d of items(); track d.id) {
+    <li class="doc" data-testid="doctor">
+      <div class="row">
+        <strong data-testid="name">{{ d.title ? d.title + ' ' : '' }}{{ d.fullName }}</strong>
+        @if (d.code) { <span class="muted ltr">{{ d.code }}</span> }
+        <span class="muted">{{ lookup(specialties(), d.specialtyId) }}</span>
+        @if (lookup(classes(), d.classId); as c) { <p-tag severity="info" [value]="c" data-testid="class" /> }
+        @if (!d.active) { <p-tag severity="secondary" [value]="'doctors.inactiveTag' | t" data-testid="inactive-tag" /> }
+        <span class="end" data-testid="rep">{{ d.repName ?? ('doctors.noRep' | t) }}</span>
+        <p-button severity="secondary" [text]="true" [label]="(openId() === d.id ? 'orders.hide' : 'orders.details') | t" (onClick)="toggle(d)" data-testid="toggle" />
+      </div>
+
+      @if (openId() === d.id) {
+        <section class="detail" data-testid="detail">
+          <p class="small">
+            {{ lookup(areas(), d.areaId) }} @if (d.phone) { · <span class="ltr">{{ d.phone }}</span> } @if (d.clinicAddress) { · {{ d.clinicAddress }} }
+            @if (d.isPrescriber) { · {{ 'doctors.prescriber' | t }} } @if (d.patientsPerWeek !== null) { · {{ d.patientsPerWeek }} {{ 'doctors.patientsShort' | t }} }
+          </p>
+          <p class="small" data-testid="window">
+            {{ 'doctors.visitWindow' | t }}:
+            @if (d.visitFrom) { <span class="ltr">{{ d.visitFrom }}-{{ d.visitTo }}</span> } @else { {{ 'doctors.anyTime' | t }} }
+            @if (d.visitDays) { · {{ dayNames(d.visitDays) }} }
+          </p>
+          @if (canManage) { <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-pencil" [label]="'doctors.edit' | t" (onClick)="openForm(d)" data-testid="edit" /> }
+
+          <h3>{{ 'doctors.pharmacies' | t }}</h3>
+          @if (pharmacies().length === 0) { <p class="muted" data-testid="no-pharmacies">{{ 'doctors.noPharmacies' | t }}</p> }
+          <ul class="plain" data-testid="pharmacies">
+            @for (p of pharmacies(); track p.pharmacyId) {
+              <li class="row" data-testid="pharmacy"><span class="ltr">{{ p.systemCode }}</span> {{ p.name }}
+                @if (!p.appRegistered) { <span class="muted">({{ 'doctors.notRegistered' | t }})</span> }
+                @if (canManage) { <p-button size="small" severity="danger" [text]="true" icon="pi pi-times" [label]="'doctors.unlink' | t" (onClick)="unlink(d, p)" data-testid="unlink" /> }
+              </li>
+            }
+          </ul>
+          @if (canManage) {
+            <div class="row">
+              <input pInputText [(ngModel)]="pharmacySearch" (keydown.enter)="findPharmacies()" [placeholder]="'doctors.findPharmacy' | t" data-testid="pharmacy-search" />
+              <p-button size="small" severity="secondary" [label]="'stock.searchBtn' | t" (onClick)="findPharmacies()" data-testid="pharmacy-find" />
+            </div>
+            @for (o of options(); track o.id) {
+              <div class="row" data-testid="option"><span class="ltr">{{ o.systemCode }}</span> {{ o.name }}
+                <p-button size="small" [text]="true" icon="pi pi-link" [label]="'doctors.link' | t" (onClick)="link(d, o)" data-testid="link" /></div>
+            }
+
+            <h3>{{ 'doctors.assignment' | t }}</h3>
+            <div class="row">
+              <select [(ngModel)]="repId" data-testid="rep-select"><option value="">{{ 'doctors.noRep' | t }}</option>@for (r of reps(); track r.id) { <option [value]="r.id">{{ r.fullName }}</option> }</select>
+              <input pInputText [(ngModel)]="reason" [maxlength]="maxReason" [placeholder]="'doctors.reason' | t" data-testid="reason" />
+              <p-button [label]="'doctors.assign' | t" [disabled]="busy() || repId === (d.repId ?? '')" (onClick)="assign(d)" data-testid="assign" />
+            </div>
+            @if (formError(); as e) { <small class="err" data-testid="assign-error">{{ e | t }}</small> }
+            <ul class="plain" data-testid="history">
+              @for (h of history(); track h.id) {
+                <li data-testid="history-item">{{ h.repName }} · <span class="ltr">{{ h.assignedAt | date: 'short' }}</span>
+                  @if (h.endedAt) { → <span class="ltr">{{ h.endedAt | date: 'short' }}</span> } @else { <p-tag severity="success" [value]="'doctors.current' | t" /> }
+                  @if (h.reason) { · <span class="muted">{{ h.reason }}</span> }</li>
+              }
+            </ul>
+          }
+        </section>
+      }
+    </li>
+  }
+</ul>
+<p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" [showCurrentPageReport]="false" />
+
+<p-dialog [visible]="form() !== null" (visibleChange)="$event ? null : closeForm()" [modal]="true" [style]="{ width: '40rem', maxWidth: '95vw' }" [header]="(editing() ? 'doctors.edit' : 'doctors.add') | t">
+  @if (form(); as f) {
+    <form class="form" (ngSubmit)="save()" novalidate data-testid="doctor-form">
+      <label for="fn">{{ 'doctors.fullName' | t }}</label><input pInputText id="fn" name="fn" [(ngModel)]="f.fullName" [fluid]="true" data-testid="f-name" />
+      <div class="two">
+        <div><label for="ti">{{ 'doctors.titleField' | t }}</label><input pInputText id="ti" name="ti" [ngModel]="f.title ?? ''" (ngModelChange)="f.title = $event" [fluid]="true" /></div>
+        <div><label for="co">{{ 'doctors.code' | t }}</label><input pInputText id="co" name="co" class="ltr" [ngModel]="f.code ?? ''" (ngModelChange)="f.code = $event" [fluid]="true" data-testid="f-code" /></div>
+      </div>
+      <div class="two">
+        <div><label for="sp">{{ 'doctors.specialty' | t }}</label><select id="sp" name="sp" [ngModel]="f.specialtyId ?? ''" (ngModelChange)="f.specialtyId = $event || null" data-testid="f-spec"><option value=""></option>@for (s of specialties(); track s.id) { <option [value]="s.id">{{ name(s) }}</option> }</select></div>
+        <div><label for="cl">{{ 'doctors.class' | t }}</label><select id="cl" name="cl" [ngModel]="f.classId ?? ''" (ngModelChange)="f.classId = $event || null"><option value=""></option>@for (c of classes(); track c.id) { <option [value]="c.id">{{ name(c) }}</option> }</select></div>
+      </div>
+      <label for="ar">{{ 'doctors.area' | t }}</label><select id="ar" name="ar" [ngModel]="f.areaId ?? ''" (ngModelChange)="f.areaId = $event || null"><option value=""></option>@for (a of areas(); track a.id) { <option [value]="a.id">{{ name(a) }}</option> }</select>
+      <div class="two">
+        <div><label for="ph">{{ 'doctors.phone' | t }}</label><input pInputText id="ph" name="ph" class="ltr" [ngModel]="f.phone ?? ''" (ngModelChange)="f.phone = $event" [fluid]="true" /></div>
+        <div><label for="pw">{{ 'doctors.patients' | t }}</label><p-inputnumber inputId="pw" name="pw" [ngModel]="f.patientsPerWeek" (ngModelChange)="f.patientsPerWeek = $event" [min]="0" [useGrouping]="false" [showButtons]="false" [fluid]="true" data-testid="f-patients" /></div>
+      </div>
+      <label for="ad">{{ 'doctors.clinicAddress' | t }}</label><input pInputText id="ad" name="ad" [ngModel]="f.clinicAddress ?? ''" (ngModelChange)="f.clinicAddress = $event" [fluid]="true" />
+      <div class="two">
+        <div><label for="la">{{ 'doctors.latitude' | t }}</label><p-inputnumber inputId="la" name="la" [ngModel]="f.latitude" (ngModelChange)="f.latitude = $event" [minFractionDigits]="0" [maxFractionDigits]="6" [useGrouping]="false" [showButtons]="false" [fluid]="true" /></div>
+        <div><label for="lo">{{ 'doctors.longitude' | t }}</label><p-inputnumber inputId="lo" name="lo" [ngModel]="f.longitude" (ngModelChange)="f.longitude = $event" [minFractionDigits]="0" [maxFractionDigits]="6" [useGrouping]="false" [showButtons]="false" [fluid]="true" /></div>
+      </div>
+      <fieldset><legend>{{ 'doctors.visitWindow' | t }}</legend>
+        <div class="row">
+          @for (d of weekdays; track d) { <label class="check"><input type="checkbox" [name]="'day' + d" [checked]="hasDay(f, d)" (change)="toggleDay(f, d)" [attr.data-testid]="'day-' + d" /> {{ dayName(d) }}</label> }
+        </div>
+        <div class="two">
+          <div><label for="vf">{{ 'doctors.from' | t }}</label><input pInputText id="vf" name="vf" type="time" class="ltr" [ngModel]="f.visitFrom ?? ''" (ngModelChange)="f.visitFrom = $event" [fluid]="true" data-testid="f-from" /></div>
+          <div><label for="vt">{{ 'doctors.to' | t }}</label><input pInputText id="vt" name="vt" type="time" class="ltr" [ngModel]="f.visitTo ?? ''" (ngModelChange)="f.visitTo = $event" [fluid]="true" data-testid="f-to" /></div>
+        </div>
+      </fieldset>
+      <label class="check"><p-checkbox inputId="pr" name="pr" [binary]="true" [(ngModel)]="f.isPrescriber" /> {{ 'doctors.prescriber' | t }}</label>
+      @if (editing()) { <label class="check"><p-checkbox inputId="ac" name="ac" [binary]="true" [(ngModel)]="f.active" data-testid="f-active" /> {{ 'doctors.activeField' | t }}</label> }
+      @if (formError(); as e) { <small class="err" data-testid="form-error">{{ e | t }}</small> }
+      @if (serverError(); as e) { <small class="err" data-testid="server-error">{{ e }}</small> }
+      <div class="row">
+        <p-button type="submit" [label]="'common.save' | t" [disabled]="busy()" data-testid="f-save" />
+        <p-button type="button" severity="secondary" [text]="true" [label]="'common.cancel' | t" (onClick)="closeForm()" />
+      </div>
+    </form>
+  }
+</p-dialog>

@@ -11,20 +11,7 @@ import { PharmacySmsApi, PharmacySmsSwitches, SMS_SWITCH_KEYS, switchesChanged }
 @Component({
   selector: 'app-pharmacy-sms-card',
   imports: [FormsModule, Button, Checkbox, Message, TPipe],
-  template: `
-    <section class="sms" data-testid="sms-card">
-      <h3>{{ 'sms.switches' | t }}</h3>
-      @if (failed()) { <p-message severity="error" data-testid="sms-error">{{ 'orders.err.failed' | t }}</p-message> }
-      @if (notice()) { <p-message severity="success" data-testid="sms-saved">{{ notice() }}</p-message> }
-      @if (value(); as v) {
-        @for (k of keys; track k) {
-          <label class="sw"><p-checkbox [binary]="true" [ngModel]="v[k]" (ngModelChange)="set(k, $event)" [attr.data-testid]="'sw-' + k" /> {{ 'sms.sw.' + k | t }}</label>
-        }
-        <p class="muted small" data-testid="sms-always">{{ 'sms.alwaysSent' | t }}</p>
-        <p-button size="small" [label]="'common.save' | t" [disabled]="!dirty() || busy()" (onClick)="save()" data-testid="sms-save" />
-      }
-    </section>
-  `,
+  templateUrl: './pharmacy-sms-card.html',
   styles: `
     .sms { margin-top: 0.75rem; border-top: 1px solid var(--p-content-border-color, #ddd); padding-top: 0.5rem; display: grid; gap: 0.4rem; justify-items: start; }
     .sms h3 { font-size: 1rem; margin: 0; }

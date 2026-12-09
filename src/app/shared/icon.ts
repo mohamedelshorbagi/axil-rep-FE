@@ -35,7 +35,7 @@ export type IconName = keyof typeof ICONS;
 
 @Component({
   selector: 'app-icon',
-  template: `<svg viewBox="0 0 24 24" aria-hidden="true" [innerHTML]="markup()"></svg>`,
+  templateUrl: './icon.html',
   styles: `
     :host { display: inline-flex; inline-size: 1.125rem; block-size: 1.125rem; flex: none; }
     svg { inline-size: 100%; block-size: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

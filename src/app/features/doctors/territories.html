@@ -1,0 +1,17 @@
+<header class="page-head"><div><h1>{{ 'territories.title' | t }}</h1><p class="muted">{{ 'territories.subtitle' | t }}</p></div></header>
+@if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
+<div class="row">
+  <label for="rep">{{ 'doctors.assignment' | t }}</label>
+  <select id="rep" [ngModel]="repId()" (ngModelChange)="pick($event)" data-testid="rep">
+    <option value="">{{ 'territories.pickRep' | t }}</option>
+    @for (r of reps(); track r.id) { <option [value]="r.id">{{ r.fullName }}</option> }
+  </select>
+</div>
+@if (repId()) {
+  <ul class="areas" data-testid="areas">
+    @for (a of areas(); track a.id) {
+      <li><label class="check"><input type="checkbox" [checked]="chosen().has(a.id)" (change)="toggle(a.id)" data-testid="area" /> {{ lang() === 'ar' ? a.nameAr : a.nameEn }}</label></li>
+    }
+  </ul>
+  <p-button [label]="'common.save' | t" [disabled]="busy()" (onClick)="save()" data-testid="save" />
+}

@@ -1,0 +1,49 @@
+<header class="page-head"><div><h1>{{ 'targets.title' | t }}</h1><p class="muted">{{ 'targets.subtitle' | t }}</p></div></header>
+
+<div class="bar">
+  <label>{{ 'targets.month' | t }} <input type="month" [(ngModel)]="month" (ngModelChange)="changed()" class="ltr" data-testid="month" /></label>
+  <p-button size="small" [label]="'forecast.show' | t" (onClick)="load()" data-testid="show" />
+</div>
+
+@if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
+@if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (report(); as r) {
+  @if (r.lines.length === 0) { <p class="muted" data-testid="empty">{{ 'targets.empty' | t }}</p> }
+  @else {
+    <div class="scroll">
+      <table class="tbl" data-testid="report">
+        <thead><tr><th>{{ 'plans.rep' | t }}</th><th>{{ 'targets.metric' | t }}</th><th class="r">{{ 'targets.target' | t }}</th><th class="r">{{ 'targets.achieved' | t }}</th><th class="r">%</th></tr></thead>
+        <tbody>
+          @for (l of r.lines; track l.repId + l.metric) {
+            <tr data-testid="line"><td>{{ l.repName }}</td><td>{{ 'targets.metric.' + l.metric | t }}</td><td class="r ltr">{{ l.amount }}</td><td class="r ltr">{{ l.achieved }}</td><td class="r ltr" data-testid="pct">{{ pct(l) }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}
+
+@if (canManage()) {
+  <section class="up" data-testid="upload">
+    <h2>{{ 'targets.upload' | t }}</h2>
+    <p class="muted small">{{ 'sales.format' | t }} <code class="ltr">{{ header }}</code> · {{ 'targets.metrics' | t }}</p>
+    <input type="file" accept=".csv,text/csv" (change)="pick($event)" data-testid="file" />
+    <textarea pTextarea rows="6" [(ngModel)]="csv" (ngModelChange)="staleCheck()" class="ltr" data-testid="csv"></textarea>
+    @if (formError(); as e) { <p-message severity="error" data-testid="form-error">{{ e }}</p-message> }
+    <div class="row">
+      <p-button severity="secondary" [label]="'sales.check' | t" [disabled]="busy()" (onClick)="check()" data-testid="check" />
+      <p-button [label]="'sales.upload' | t" [disabled]="busy() || !canUpload()" (onClick)="upload()" data-testid="upload-btn" />
+    </div>
+    @if (preview(); as p) {
+      <p data-testid="summary"><strong>{{ p.valid }}</strong> {{ 'sales.valid' | t }} · <strong>{{ p.invalid }}</strong> {{ 'sales.invalid' | t }} · <strong>{{ p.replaces }}</strong> {{ 'sales.replaces' | t }}</p>
+      <table class="tbl">
+        <tbody>
+          @for (r of p.rows; track r.line) {
+            <tr [class.bad]="r.error" data-testid="prow"><td class="ltr">{{ r.line }}</td><td class="ltr">{{ r.repEmail }}</td><td>{{ r.metric }}</td><td class="r ltr">{{ r.amount }}</td>
+              <td data-testid="prow-note">{{ r.error ?? (r.existingAmount !== null ? ('sales.willReplace' | t) + ' (' + r.existingAmount + ')' : '') }}</td></tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+}

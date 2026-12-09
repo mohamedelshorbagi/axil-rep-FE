@@ -6,13 +6,7 @@ import { TPipe } from '../../core/i18n/t.pipe';
 @Component({
   selector: 'app-signature-pad',
   imports: [Button, TPipe],
-  template: `
-    <canvas #pad width="600" height="200" [attr.aria-label]="'rep.visit.signature' | t" data-testid="pad"
-      (pointerdown)="start($event)" (pointermove)="move($event)" (pointerup)="end()" (pointercancel)="end()"></canvas>
-    <div class="rp-row">
-      <p-button size="small" severity="secondary" [label]="'rep.visit.clear' | t" [disabled]="!signed()" (onClick)="clear()" data-testid="clear" />
-    </div>
-  `,
+  templateUrl: './signature-pad.html',
   styles: `
     canvas { inline-size: 100%; max-inline-size: 600px; aspect-ratio: 3 / 1; background: #fff; border: 1px dashed var(--line); border-radius: 10px; touch-action: none; display: block; margin-block-end: 0.4rem; }
   `,

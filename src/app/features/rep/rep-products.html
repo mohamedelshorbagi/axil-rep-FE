@@ -1,0 +1,25 @@
+<header class="page-head"><div><h1>{{ 'menu.products' | t }}</h1><p class="muted">{{ 'rep.products.subtitle' | t }}</p></div></header>
+<div class="rp-row">
+  <input type="search" [(ngModel)]="search" (ngModelChange)="load()" [placeholder]="'rep.products.search' | t" data-testid="search" />
+</div>
+@if (failed()) { <p-message severity="error">{{ 'orders.err.failed' | t }}</p-message> }
+@for (p of items(); track p.id) {
+  <section class="rp-panel" data-testid="product">
+    <div class="rp-row">
+      <button type="button" class="name" [attr.aria-expanded]="open() === p.id" (click)="open.set(open() === p.id ? null : p.id)" data-testid="toggle">{{ text(p.nameEn, p.nameAr) }}</button>
+      <span class="muted">{{ p.dose }} · {{ p.pack }}</span>
+      <span class="rp-end"></span>
+      @if (p.preOrder) { <p-tag severity="warn" [value]="'rep.products.preorder' | t" /> }
+      <span><span class="muted">{{ 'rep.products.publicPrice' | t }}:</span> <bdi dir="ltr">{{ p.publicPrice.toFixed(2) }}</bdi></span>
+    </div>
+    @if (open() === p.id) {
+      <div data-testid="details">
+        @for (part of parts(p); track part.key) { <p><span class="muted">{{ part.key | t }}:</span> {{ part.value }}</p> }
+        @for (d of decksFor(p); track d.versionId) {
+          <div class="rp-line"><strong>{{ d.title }}</strong><span class="rp-end"></span><p-button size="small" [label]="'rep.visit.show' | t" (onClick)="playing.set(d)" /></div>
+        }
+      </div>
+    }
+  </section>
+} @empty { <p class="muted">{{ 'rep.products.empty' | t }}</p> }
+@if (playing(); as d) { <app-deck-player [deck]="d" (closed)="playing.set(null)" /> }

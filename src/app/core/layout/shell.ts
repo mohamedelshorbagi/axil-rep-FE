@@ -18,62 +18,7 @@ import { SettingsPanel } from './settings-panel';
 @Component({
   selector: 'app-shell',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, Button, Icon, TPipe, GlobalSearch, NotificationBell, SettingsPanel],
-  template: `
-    <aside class="side">
-      <div class="brand">
-        @if (config.logoUrl) {
-          <img [src]="config.logoUrl" [alt]="config.companyName" class="logo" />
-        } @else {
-          <span class="mark" aria-hidden="true"><app-icon name="plus" /></span>
-        }
-        <span class="company">{{ config.companyName }}</span>
-      </div>
-      <div class="who">
-        <span class="av" aria-hidden="true">{{ initials() }}</span>
-        <span class="user">{{ auth.session()?.name }}@if (auth.hasRole('medical_rep')) {<small class="role">{{ 'role.medical_rep' | t }}</small>}</span>
-      </div>
-      <nav class="nav" aria-label="Main">
-        @for (g of groups(); track g.group) {
-          <div class="ngroup">
-            <small>{{ 'nav.group.' + g.group | t }}</small>
-            @for (item of g.items; track item.route) {
-              <a class="nav-item" [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.route === '/notifications' }">
-                <app-icon [name]="item.icon ?? 'dashboard'" />
-                <span>{{ item.labelKey | t }}</span>
-                @if (item.route === '/notifications' && notifications.unread() > 0) {
-                  <span class="badge" data-testid="unread-badge">{{ notifications.unread() > 99 ? '99+' : notifications.unread() }}</span>
-                }
-              </a>
-            }
-          </div>
-        }
-      </nav>
-      <div class="foot">
-        <button type="button" class="nav-item" (click)="settingsOpen.set(true)" data-testid="settings-link"><app-icon name="settings" /><span>{{ 'settings.title' | t }}</span></button>
-        <p-button [label]="'common.logout' | t" severity="secondary" variant="text" size="small" (onClick)="logout()" data-testid="logout" />
-      </div>
-    </aside>
-    <div class="main">
-      <header class="top">
-        <nav class="crumb" aria-label="Breadcrumb" data-testid="crumb">
-          @if (here(); as page) {
-            <a [routerLink]="groupRoute()" data-testid="crumb-group">{{ 'nav.group.' + (page.group ?? 'overview') | t }}</a>
-            <app-icon name="right" class="flip" />
-            <a [routerLink]="page.route" [class.current]="!below()" [attr.aria-current]="below() ? null : 'page'" data-testid="crumb-page">{{ page.labelKey | t }}</a>
-            @if (below()) {
-              <app-icon name="right" class="flip" />
-              <span class="current" aria-current="page" data-testid="crumb-detail">{{ 'crumb.detail' | t }}</span>
-            }
-          }
-        </nav>
-        <app-global-search [menu]="menu()" />
-        <app-notification-bell />
-        <button type="button" class="iconbtn" [attr.aria-label]="'settings.title' | t" (click)="settingsOpen.set(true)" data-testid="settings-button"><app-icon name="settings" /></button>
-      </header>
-      <main class="content app-content"><router-outlet /></main>
-    </div>
-    <app-settings-panel [(open)]="settingsOpen" />
-  `,
+  templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })
 export class Shell {

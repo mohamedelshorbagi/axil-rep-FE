@@ -8,16 +8,7 @@ import { WebPush } from '../../core/notifications/web-push.service';
 @Component({
   selector: 'app-push-card',
   imports: [Button, Message, TPipe],
-  template: `
-    @if (push.state() !== 'hidden') {
-      <section class="card" data-testid="push-card">
-        <div><strong>{{ 'push.title' | t }}</strong><span class="muted">{{ 'push.' + push.state() | t }}</span></div>
-        @if (push.state() === 'off') { <p-button size="small" [label]="'push.enable' | t" [loading]="busy()" (onClick)="enable()" data-testid="push-enable" /> }
-        @if (push.state() === 'on') { <p-button size="small" severity="secondary" [outlined]="true" [label]="'push.disable' | t" [loading]="busy()" (onClick)="disable()" data-testid="push-disable" /> }
-      </section>
-    }
-    @if (failed()) { <p-message severity="error" data-testid="push-error">{{ 'push.err' | t }}</p-message> }
-  `,
+  templateUrl: './push-card.html',
   styles: `
     .card { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; margin-block-end: 0.75rem; border: 1px solid var(--p-content-border-color, #ddd); border-radius: 12px; background: var(--p-content-background, #fff); }
     .card div { display: flex; flex-direction: column; gap: 0.2rem; }

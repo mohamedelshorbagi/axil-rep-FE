@@ -13,31 +13,7 @@ const SHOWN = 6;
   selector: 'app-notification-bell',
   imports: [DatePipe, RouterLink, Icon, TPipe],
   host: { '(document:click)': 'onOutside($event)', '(keydown.escape)': 'open.set(false)' },
-  template: `
-    <button type="button" class="iconbtn" [attr.aria-label]="('menu.notifications' | t) + (api.unread() ? ' (' + api.unread() + ')' : '')" [attr.aria-expanded]="open()" aria-haspopup="true" (click)="toggle()" data-testid="bell">
-      <app-icon name="bell" />
-      @if (api.unread() > 0) { <i class="dot" data-testid="bell-dot"></i> }
-    </button>
-    @if (open()) {
-      <div class="panel" data-testid="bell-panel">
-        <div class="head">
-          <b>{{ 'menu.notifications' | t }}</b>
-          @if (api.unread() > 0) { <button type="button" class="link" (click)="markAll()" data-testid="bell-read-all">{{ 'bell.readAll' | t }}</button> }
-        </div>
-        @if (failed()) { <p>{{ 'bell.failed' | t }}</p> }
-        @else if (items() === null) { <p>{{ 'search.searching' | t }}</p> }
-        @else if (!items()!.length) { <p data-testid="bell-empty">{{ 'bell.empty' | t }}</p> }
-        @for (n of items() ?? []; track n.id) {
-          <button type="button" class="item" [class.unread]="!n.readAt" (click)="openItem(n)" data-testid="bell-item">
-            <b>{{ i18n.lang() === 'ar' ? n.titleAr : n.titleEn }}</b>
-            <span>{{ i18n.lang() === 'ar' ? n.bodyAr : n.bodyEn }}</span>
-            <time>{{ n.createdAt | date: 'short' }}</time>
-          </button>
-        }
-        <a routerLink="/notifications" (click)="open.set(false)" data-testid="bell-all">{{ 'bell.seeAll' | t }}</a>
-      </div>
-    }
-  `,
+  templateUrl: './notification-bell.html',
   styles: `
     :host { position: relative; display: block; }
     .iconbtn { position: relative; display: grid; place-items: center; inline-size: 38px; block-size: 38px; border: 1px solid var(--line); border-radius: 9px; background: var(--surf); color: var(--ink7); cursor: pointer; }

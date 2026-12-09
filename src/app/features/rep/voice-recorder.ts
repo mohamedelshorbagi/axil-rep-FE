@@ -8,12 +8,7 @@ export interface Recording { file: File; seconds: number }
 @Component({
   selector: 'app-voice-recorder',
   imports: [Button, TPipe],
-  template: `
-    @if (!supported) { <p class="muted" data-testid="no-mic">{{ 'rep.voice.unsupported' | t }}</p> }
-    @else if (recording()) { <p-button size="small" severity="danger" [label]="'rep.voice.stop' | t" (onClick)="stop()" data-testid="stop" /> }
-    @else { <p-button size="small" severity="secondary" [label]="'rep.voice.record' | t" (onClick)="start()" data-testid="record" /> }
-    @if (denied()) { <p class="muted">{{ 'rep.voice.denied' | t }}</p> }
-  `,
+  templateUrl: './voice-recorder.html',
 })
 export class VoiceRecorder implements OnDestroy {
   readonly recorded = output<Recording>();

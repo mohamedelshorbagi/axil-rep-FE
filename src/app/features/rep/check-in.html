@@ -1,0 +1,26 @@
+<header class="page-head"><div><h1>{{ 'rep.checkIn' | t }}</h1><p class="muted">{{ name }}</p></div></header>
+@if (!doctorId && !pharmacyId) {
+  <p-message severity="warn" data-testid="no-place">{{ 'rep.checkin.noPlace' | t }}</p-message>
+  <p><a routerLink="/rep/doctors">{{ 'menu.myDoctors' | t }}</a></p>
+} @else {
+  <section class="rp-panel">
+    @if (position(); as p) {
+      <p data-testid="position">{{ 'rep.checkin.position' | t }} <bdi dir="ltr">{{ p.latitude }}, {{ p.longitude }}</bdi>
+        @if (p.accuracyM !== null) { · ±<bdi dir="ltr">{{ p.accuracyM }}</bdi> {{ 'checkIns.meters' | t }} }</p>
+    } @else if (locating()) {
+      <p class="muted">{{ 'rep.checkin.locating' | t }}</p>
+    } @else {
+      <p-message severity="error" data-testid="no-position">{{ 'rep.checkin.noPosition' | t }}</p-message>
+      <p-button size="small" severity="secondary" [label]="'rep.checkin.retry' | t" (onClick)="locate()" />
+    }
+    @if (error(); as e) { <p-message severity="warn" data-testid="refused">{{ e }}</p-message> }
+    @if (askReason()) {
+      <label class="rp-field">{{ 'rep.checkin.reason' | t }}
+        <textarea pTextarea rows="3" [(ngModel)]="reason" [maxlength]="maxReason" data-testid="reason"></textarea>
+      </label>
+    }
+    <div class="rp-row">
+      <p-button [label]="'rep.checkIn' | t" [disabled]="busy() || !position() || (askReason() && !reason.trim())" (onClick)="send()" data-testid="send" />
+    </div>
+  </section>
+}

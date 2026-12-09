@@ -1,0 +1,72 @@
+<header class="page-head">
+  <div>
+    <h1>{{ 'pricing.title' | t }}</h1>
+    <p class="muted">{{ 'pricing.subtitle' | t }}</p>
+  </div>
+</header>
+
+@if (notice(); as n) {
+  <p-message [severity]="n.severity" [closable]="true" (onClose)="notice.set(null)" data-testid="notice">{{ n.text }}</p-message>
+}
+
+<table class="grid">
+  <thead>
+    <tr>
+      <th>{{ 'pricing.rule' | t }}</th>
+      <th>{{ 'pricing.value' | t }}</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (r of rules(); track r.key) {
+      <tr data-testid="rule-row">
+        <td>
+          <b>{{ label(r) }}</b><br />
+          <small class="muted">{{ 'pricing.unit.' + r.unit | t }}</small>
+          @if (errorOf(r); as e) {
+            <br /><small class="err" [attr.data-testid]="'err-' + r.key">{{ e | t }}</small>
+          }
+        </td>
+        <td>
+          <p-inputnumber
+            [ngModel]="draft()[r.key]"
+            (ngModelChange)="setDraft(r.key, $event)"
+            [minFractionDigits]="0"
+            [maxFractionDigits]="4"
+            [useGrouping]="false"
+            [inputId]="r.key"
+            [ariaLabel]="label(r)"
+            class="ltr"
+          />
+        </td>
+        <td class="row-actions">
+          <p-button
+            [label]="'common.save' | t"
+            [disabled]="!changed(r) || errorOf(r) !== null"
+            (onClick)="confirming.set(r)"
+            data-testid="save-rule"
+          />
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+<p-dialog
+  [visible]="confirming() !== null"
+  (visibleChange)="!$event && confirming.set(null)"
+  [modal]="true"
+  [style]="{ width: '28rem', maxWidth: '95vw' }"
+  [header]="'pricing.confirm' | t"
+>
+  @if (confirming(); as r) {
+    <p>
+      {{ label(r) }}: <b class="ltr">{{ r.value }}</b> → <b class="ltr">{{ draft()[r.key] }}</b>
+    </p>
+    <p class="muted">{{ 'pricing.confirmText' | t }}</p>
+    <div class="dialog-actions">
+      <p-button severity="secondary" [label]="'common.cancel' | t" (onClick)="confirming.set(null)" />
+      <p-button [label]="'common.save' | t" (onClick)="save(r)" [loading]="saving()" data-testid="confirm-rule" />
+    </div>
+  }
+</p-dialog>
