@@ -11,14 +11,24 @@ export interface DashboardRep { repId: string; repName: string; planned: number;
 export interface DistrictDashboard {
   month: string; repCount: number; doctorCount: number;
   adherence: { done: number; planned: number; previousPct: number | null };
-  coverage: { covered: number; total: number };
+  coverage: { covered: number; total: number; previousPct: number | null };
   offSchedule: { count: number; previous: number | null };
-  samplesGiven: { units: number; products: number };
+  samplesGiven: { units: number; products: number; pendingRequests: number };
   visitsPerDay: { day: string; planned: number; done: number }[];
   coverageByClass: { classCode: string; covered: number; total: number }[];
+  /** Sales over the whole calendar quarter that holds the month. */
   sales: { elapsedDays: number; periodDays: number; lines: { name: string; actual: number; target: number }[] };
+  /** Small trend lines for the five figures, oldest first. */
+  trends: { adherence: number[]; coverage: number[]; offSchedule: number[]; samples: number[]; sales: number[] };
+  weekPlans: { week: number; dueDate: string | null; rows: WeekPlanRow[] };
+  waiting: WaitingItem[];
   reps: DashboardRep[];
 }
+
+export type WeekPlanStatus = 'approved' | 'waiting' | 'sent_back' | 'not_sent';
+export interface WeekPlanRow { repId: string; repName: string; status: WeekPlanStatus; visits: number | null }
+export type WaitingKind = 'plan' | 'expense' | 'marketing' | 'samples' | 'joint';
+export interface WaitingItem { kind: WaitingKind; repName: string; text: string; link: string }
 
 export interface JointVisit { id: string; repId: string; repName: string; doctorName: string; requestedFor: string; reason: string | null; status: string; proposedFor: string | null }
 export interface JointPage { items: JointVisit[]; total: number }
@@ -52,6 +62,37 @@ export const forecastShare = (actual: number, target: number, elapsedDays: numbe
 
 /** Traffic-light tone for a share of target: on or above target, within 10%, or further behind. */
 export const shareTone = (share: number | null): 'ok' | 'warn' | 'bad' | 'none' => (share === null ? 'none' : share >= 1 ? 'ok' : share >= 0.9 ? 'warn' : 'bad');
+
+/** The calendar quarter (1 to 4) of a YYYY-MM month. */
+export const quarterOf = (month: string): number => Math.floor((Number(month.slice(5, 7)) - 1) / 3) + 1;
+
+/** The month before a YYYY-MM month. */
+export function previousMonth(month: string): string {
+  const y = Number(month.slice(0, 4)), m = Number(month.slice(5, 7));
+  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+}
+
+/** The three figures of a week's plans: approved, waiting for the manager, and not sent yet. */
+export function weekCounts(rows: WeekPlanRow[]): { approved: number; waiting: number; notSent: number } {
+  return { approved: rows.filter((r) => r.status === 'approved').length, waiting: rows.filter((r) => r.status === 'waiting').length, notSent: rows.filter((r) => r.status === 'not_sent').length };
+}
+
+/** The index of the day with the fewest visits done, leaving out the last day because it is usually still running. -1 when there is no past day. */
+export function lowestDay(days: { done: number }[]): number {
+  const past = days.slice(0, -1);
+  return past.length === 0 ? -1 : past.reduce((best, d, i) => (d.done < past[best].done ? i : best), 0);
+}
+
+/** The doctor class with the lowest coverage, or null when there are no classes. */
+export function weakestClass(classes: { classCode: string; covered: number; total: number }[]): { classCode: string; missed: number; total: number } | null {
+  let worst: { classCode: string; missed: number; total: number; share: number } | null = null;
+  for (const c of classes) {
+    if (c.total <= 0) continue;
+    const share = c.covered / c.total;
+    if (!worst || share < worst.share) worst = { classCode: c.classCode, missed: c.total - c.covered, total: c.total, share };
+  }
+  return worst ? { classCode: worst.classCode, missed: worst.missed, total: worst.total } : null;
+}
 
 /** The line furthest behind its target, or null when no line has a target. */
 export function laggingLine(d: DistrictDashboard): { name: string; share: number } | null {

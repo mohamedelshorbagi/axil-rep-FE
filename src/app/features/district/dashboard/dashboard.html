@@ -1,12 +1,13 @@
 <header class="page-head head-actions">
   <div>
-    <h1>{{ 'district.dash.title' | t }}</h1>
+    <h1 data-testid="headline">{{ title() }}</h1>
     @if (data(); as d) {
-      <p class="muted" data-testid="scope">{{ d.repCount }} {{ 'district.dash.reps' | t }} · {{ d.doctorCount }} {{ 'district.dash.doctors' | t }}</p>
+      <p class="muted" data-testid="scope">{{ monthName() }} · {{ d.repCount }} {{ 'district.dash.reps' | t }} · {{ d.doctorCount }} {{ 'district.dash.doctors' | t }}</p>
     }
   </div>
-  <label class="month">{{ 'district.dash.month' | t }}
-    <input type="month" [ngModel]="month()" (ngModelChange)="setMonth($event)" data-testid="month" />
+  <label class="pick">
+    <app-icon name="calendar" />
+    <input type="month" [ngModel]="month()" (ngModelChange)="setMonth($event)" [attr.aria-label]="'district.dash.month' | t" data-testid="month" />
   </label>
 </header>
 
@@ -14,101 +15,162 @@
 @if (!loaded()) { <p class="muted">{{ 'common.loading' | t }}</p> }
 
 @if (data(); as d) {
-  @if (lagging(); as l) {
-    <p class="headline" data-testid="headline">{{ 'district.dash.lagging' | t }}: <strong>{{ l.name }}</strong> <span class="ltr">{{ (l.share * 100).toFixed(0) }}%</span></p>
-  }
-
   <section class="kpis">
     <div class="kpi" data-testid="kpi-adherence">
-      <small>{{ 'district.dash.adherence' | t }}</small>
+      <small><app-icon name="clipboard" />{{ 'district.dash.adherence' | t }}</small>
       <strong class="ltr">{{ pctText(adherence()) }}</strong>
-      <span class="muted"><span class="ltr">{{ d.adherence.done }} / {{ d.adherence.planned }}</span> {{ 'district.dash.plannedVisits' | t }}</span>
-      @if (adherenceDelta(); as dl) { <span [class]="dl >= 0 ? 'up' : 'dn'" data-testid="delta"><span class="ltr">{{ dl > 0 ? '+' : '' }}{{ dl }}</span> {{ 'district.dash.pts' | t }}</span> }
+      <span class="sub"><span class="ltr">{{ d.adherence.done }}</span> {{ 'district.dash.of' | t }} <span class="ltr">{{ d.adherence.planned }}</span> {{ 'district.dash.plannedVisits' | t }}</span>
+      <span class="foot">
+        @if (adherenceDelta(); as dl) { <span class="delta" [class.up]="dl >= 0" [class.dn]="dl < 0" data-testid="delta"><app-icon [name]="dl >= 0 ? 'trendUp' : 'trendDown'" />{{ ptsText(dl) }}</span> } @else { <span></span> }
+        <svg class="spark" viewBox="0 0 64 24" aria-hidden="true"><polyline [attr.points]="spark(d.trends.adherence)" /></svg>
+      </span>
     </div>
     <div class="kpi" data-testid="kpi-coverage">
-      <small>{{ 'district.dash.coverage' | t }}</small>
+      <small><app-icon name="steth" />{{ 'district.dash.coverage' | t }}</small>
       <strong class="ltr">{{ pctText(coverage()) }}</strong>
-      <span class="muted"><span class="ltr">{{ d.coverage.covered }} / {{ d.coverage.total }}</span> {{ 'district.dash.doctorsVisited' | t }}</span>
+      <span class="sub"><span class="ltr">{{ d.coverage.covered }}</span> {{ 'district.dash.of' | t }} <span class="ltr">{{ d.coverage.total }}</span> {{ 'district.dash.doctorsVisited' | t }}</span>
+      <span class="foot">
+        @if (coverageDelta(); as dl) { <span class="delta" [class.up]="dl >= 0" [class.dn]="dl < 0" data-testid="delta-coverage"><app-icon [name]="dl >= 0 ? 'trendUp' : 'trendDown'" />{{ ptsText(dl) }}</span> } @else { <span></span> }
+        <svg class="spark" viewBox="0 0 64 24" aria-hidden="true"><polyline [attr.points]="spark(d.trends.coverage)" /></svg>
+      </span>
     </div>
     <div class="kpi" data-testid="kpi-off">
-      <small>{{ 'district.dash.offSchedule' | t }}</small>
+      <small><app-icon name="clock" />{{ 'district.dash.offSchedule' | t }}</small>
       <strong class="ltr">{{ d.offSchedule.count }}</strong>
-      <span class="muted"><span class="ltr">{{ pctText(offShare()) }}</span> {{ 'district.dash.ofVisits' | t }}</span>
+      <span class="sub"><span class="ltr">{{ offShare() === null ? '–' : offShare() + '%' }}</span> {{ 'district.dash.ofVisits' | t }}</span>
+      <span class="foot">
+        @if (offDelta(); as dl) { <span class="delta" [class.up]="dl < 0" [class.dn]="dl > 0" data-testid="delta-off"><app-icon [name]="dl < 0 ? 'trendDown' : 'trendUp'" />{{ offText(dl) }}</span> } @else { <span></span> }
+        <svg class="spark" viewBox="0 0 64 24" aria-hidden="true">@for (b of sparkBars(d.trends.offSchedule); track $index) { <rect [attr.x]="b.x" [attr.y]="22 - b.h" width="9" [attr.height]="b.h" rx="1.5" /> }</svg>
+      </span>
     </div>
     <div class="kpi" data-testid="kpi-samples">
-      <small>{{ 'district.dash.samples' | t }}</small>
+      <small><app-icon name="box" />{{ 'district.dash.samples' | t }}</small>
       <strong class="ltr">{{ money(d.samplesGiven.units) }}</strong>
-      <span class="muted"><span class="ltr">{{ d.samplesGiven.products }}</span> {{ 'district.dash.products' | t }}</span>
+      <span class="sub">{{ 'district.dash.unitsAcross' | t }} <span class="ltr">{{ d.samplesGiven.products }}</span> {{ 'district.dash.products' | t }}</span>
+      <span class="foot">
+        @if (d.samplesGiven.pendingRequests > 0) { <a class="delta dn" routerLink="/samples/requests" data-testid="samples-waiting">{{ d.samplesGiven.pendingRequests }} {{ 'district.dash.requestWaiting' | t }}</a> } @else { <span></span> }
+        <svg class="spark" viewBox="0 0 64 24" aria-hidden="true">@for (b of sparkBars(d.trends.samples); track $index) { <rect [attr.x]="b.x" [attr.y]="22 - b.h" width="9" [attr.height]="b.h" rx="1.5" /> }</svg>
+      </span>
     </div>
     <div class="kpi" data-testid="kpi-forecast">
-      <small>{{ 'district.dash.forecast' | t }}</small>
-      <strong class="ltr">{{ money(totals().forecast) }}</strong>
-      <span class="muted">{{ 'district.dash.target' | t }} <span class="ltr">{{ money(totals().target) }}</span></span>
-      @if (totals().share !== null) { <span [class]="totals().share! >= 1 ? 'up' : 'dn'" class="ltr">{{ (totals().share! * 100).toFixed(0) }}%</span> }
+      <small><app-icon name="target" />{{ 'district.dash.forecastQ' | t }} <span class="ltr">Q{{ quarter() }}</span></small>
+      <strong class="ltr">{{ lang() === 'ar' ? '' : 'EGP ' }}{{ millions(totals().forecast) }}{{ lang() === 'ar' ? ' ' + ('district.dash.million' | t) : 'M' }}</strong>
+      <span class="sub">{{ 'district.dash.target' | t }} <span class="ltr">{{ millions(totals().target) }}M</span> · {{ 'district.dash.actualSoFar' | t }} <span class="ltr">{{ millions(totals().actual) }}M</span></span>
+      <span class="foot">
+        @if (totals().share !== null) { <span class="delta" [class.up]="totals().share! >= 1" [class.dn]="totals().share! < 1" data-testid="delta-forecast"><app-icon [name]="totals().share! >= 1 ? 'trendUp' : 'trendDown'" /><span class="ltr">{{ (totals().share! * 100).toFixed(0) }}%</span> {{ 'district.dash.ofTarget' | t }}</span> } @else { <span></span> }
+        <svg class="spark" viewBox="0 0 64 24" aria-hidden="true"><polyline [attr.points]="spark(d.trends.sales)" /></svg>
+      </span>
     </div>
   </section>
 
   <div class="grid2">
     <section class="panel">
-      <h2>{{ 'district.dash.perDay' | t }}</h2>
-      <div class="legend"><span><i class="done"></i>{{ 'district.dash.done' | t }}</span><span><i class="plan"></i>{{ 'district.dash.planned' | t }}</span></div>
+      <header class="row"><h2>{{ 'district.dash.perDay' | t }} · <span class="ltr">{{ pctText(adherence()) }}</span> {{ 'district.dash.ofPlan' | t }}</h2></header>
+      <div class="legend"><span><i class="done"></i>{{ 'district.dash.done' | t }}</span><span><i class="plan"></i>{{ 'district.dash.planned' | t }}</span><span><i class="low"></i>{{ 'district.dash.lowest' | t }}</span></div>
       <div class="days" role="img" [attr.aria-label]="'district.dash.perDay' | t" data-testid="days">
-        @for (x of d.visitsPerDay; track x.day) {
+        @for (x of d.visitsPerDay; track x.day; let i = $index) {
           <div class="day">
-            <span class="bars"><i class="plan" [style.height.%]="bar(x.planned)"></i><i class="done" [style.height.%]="bar(x.done)"></i></span>
+            <span class="bars"><i class="plan" [style.height.%]="bar(x.planned)"></i><i class="done" [class.low]="i === lowDay()" [style.height.%]="bar(x.done)"></i></span>
             <small class="ltr">{{ dayLabel(x.day) }}</small>
           </div>
         }
       </div>
     </section>
     <section class="panel">
-      <h2>{{ 'district.dash.byClass' | t }}</h2>
-      @for (c of d.coverageByClass; track c.classCode) {
-        <div class="cls" data-testid="class">
-          <span>{{ 'district.dash.class' | t }} {{ c.classCode }}</span>
-          <span class="track"><i [style.width.%]="classPct(c)"></i></span>
-          <span class="ltr">{{ c.covered }} / {{ c.total }}</span>
-        </div>
-      }
+      <header class="row"><h2>{{ 'district.dash.byClass' | t }}</h2></header>
+      <div class="rings">
+        @for (c of d.coverageByClass; track c.classCode) {
+          <div class="ringrow" data-testid="class">
+            <svg viewBox="0 0 56 56" class="ring" [class.warnring]="classPct(c) < 60" aria-hidden="true">
+              <circle cx="28" cy="28" r="24" class="rt" /><circle cx="28" cy="28" r="24" class="rv" [attr.stroke-dasharray]="ring(c)" transform="rotate(-90 28 28)" />
+              <text x="28" y="32" text-anchor="middle">{{ classPct(c) }}%</text>
+            </svg>
+            <span><b>{{ 'district.dash.class' | t }} {{ c.classCode }}</b><small class="muted"><span class="ltr">{{ c.covered }}</span> {{ 'district.dash.of' | t }} <span class="ltr">{{ c.total }}</span> {{ 'district.dash.doctorsWord' | t }}</small></span>
+          </div>
+        }
+      </div>
+      @if (classNote()) { <p class="muted note" data-testid="class-note">{{ classNote() }}</p> }
     </section>
   </div>
 
-  <section class="panel">
-    <header class="row"><h2>{{ 'district.dash.salesTitle' | t }}</h2></header>
-    <div class="legend"><span><i class="done"></i>{{ 'district.dash.salesToDate' | t }}</span><span><i class="fc"></i>{{ 'district.dash.salesForecast' | t }}</span><span><i class="tgt"></i>{{ 'district.dash.target' | t }}</span></div>
-    @for (l of lines(); track l.name) {
-      <div class="line" data-testid="line">
-        <span>{{ l.name }}</span>
-        <span class="ltrack" role="img" [attr.aria-label]="l.name">
-          <i class="fc" [style.width.%]="l.forecastW"></i><i class="done" [style.width.%]="l.actualW"></i><i class="tgt" [style.insetInlineStart.%]="l.targetW"></i>
-        </span>
-        <span class="ltr">{{ money(l.actual) }} / {{ money(l.target) }}</span>
-        <p-tag [severity]="sev(l.tone)" [value]="l.share === null ? '–' : (l.share * 100).toFixed(0) + '%'" />
-      </div>
-    }
-    <p class="muted">{{ 'district.dash.forecastNote' | t }}</p>
-  </section>
-
-  <section class="panel">
-    <header class="row"><h2>{{ 'district.dash.repsTitle' | t }}</h2><a class="link" routerLink="/approvals" data-testid="to-approvals">{{ 'district.dash.openInbox' | t }}</a></header>
-    <table class="grid" data-testid="reps">
-      <thead><tr>
-        <th>{{ 'district.dash.rep' | t }}</th><th>{{ 'district.dash.visits' | t }}</th><th>{{ 'district.dash.adherence' | t }}</th><th>{{ 'district.dash.coverage' | t }}</th>
-        <th>{{ 'district.dash.offSchedule' | t }}</th><th>{{ 'district.dash.samples' | t }}</th><th>{{ 'district.dash.lastSync' | t }}</th>
-      </tr></thead>
-      <tbody>
-        @for (r of reps(); track r.repId) {
-          <tr data-testid="rep">
-            <td>{{ r.repName }}</td>
-            <td class="ltr">{{ r.done }} / {{ r.planned }}</td>
-            <td class="ltr" [class.warn]="ratio(r) < 0.8">{{ pctText(repPct(r)) }}</td>
-            <td class="ltr">{{ pctText(covPct(r)) }}</td>
-            <td class="ltr">{{ r.offSchedule }}</td>
-            <td class="ltr">{{ r.samples }}</td>
-            <td [class.warn]="stale(r)" class="ltr">{{ when(r.lastSync) }}</td>
-          </tr>
+  <div class="grid2">
+    <div class="stack">
+      <section class="panel">
+        <header class="row"><h2>{{ 'district.dash.salesTitle' | t }} <span class="ltr">Q{{ quarter() }}</span></h2><button type="button" class="btn" (click)="exportSales()" data-testid="export-sales"><app-icon name="download" />Excel</button></header>
+        <div class="legend"><span><i class="done"></i>{{ 'district.dash.salesToDate' | t }}</span><span><i class="fc"></i>{{ 'district.dash.salesForecast' | t }}</span><span><i class="tgt"></i>{{ 'district.dash.target' | t }}</span></div>
+        @for (l of lines(); track l.name) {
+          <div class="line" data-testid="line">
+            <span>{{ l.name }}</span>
+            <span class="ltrack" role="img" [attr.aria-label]="l.name">
+              <i class="fc" [style.width.%]="l.forecastW"></i><i class="done" [style.width.%]="l.actualW"></i><i class="tgt" [style.insetInlineStart.%]="l.targetW"></i>
+            </span>
+            <span class="ltr">{{ millions(l.actual) }} / {{ millions(l.target) }}M</span>
+            <span class="chip" [class]="'chip ' + tone(l.share)">{{ l.share === null ? '–' : (l.share * 100).toFixed(0) + '%' }}</span>
+          </div>
         }
-      </tbody>
-    </table>
+        <p class="muted note">{{ 'district.dash.forecastNote' | t }}</p>
+      </section>
+      <section class="panel">
+        <header class="row"><h2 data-testid="week-title">{{ fill('district.dash.weekTitle', { w: d.weekPlans.week, a: week().approved, n: week().waiting, x: week().notSent }) }}</h2></header>
+        <div class="wk">
+          @for (r of weekRows(); track r.repId) {
+            <div class="wkrow" data-testid="week-row">
+              <span class="av">{{ initials(r.repName) }}</span>
+              <span class="grow">{{ r.repName }}</span>
+              <small class="muted ltr">{{ dueText(r) }}</small>
+              <span class="chip" [class]="'chip st-' + r.status"><app-icon [name]="weekIcon(r.status)" />{{ 'district.dash.wk.' + r.status | t }}</span>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+    <section class="panel">
+      <header class="row"><h2>{{ 'district.dash.waiting' | t }} <span class="chip tealchip" data-testid="waiting-count">{{ d.waiting.length }}</span></h2><a class="btn ghost" routerLink="/approvals" data-testid="to-approvals">{{ 'district.dash.openInbox' | t }}</a></header>
+      <div class="appr">
+        @for (w of d.waiting; track $index) {
+          <a class="it" [routerLink]="w.link" data-testid="waiting">
+            <span class="ico"><app-icon [name]="waitingIcon(w.kind)" /></span>
+            <span class="grow"><b>{{ w.repName }}</b><small class="muted">{{ w.text }}</small></span>
+            <app-icon name="right" class="flip" />
+          </a>
+        } @empty { <p class="muted">{{ 'district.appr.empty' | t }}</p> }
+      </div>
+    </section>
+  </div>
+
+  <section class="panel table-panel">
+    <header class="row">
+      <h2>{{ 'district.dash.repsIn' | t }} {{ monthName() }}, {{ 'district.dash.lowestFirst' | t }}</h2>
+      <span class="actions">
+        <button type="button" class="btn" (click)="exportReps()" data-testid="export-reps"><app-icon name="download" />Excel</button>
+        <button type="button" class="btn" (click)="print()" data-testid="print"><app-icon name="printer" />{{ 'district.dash.print' | t }}</button>
+      </span>
+    </header>
+    <div class="scroll">
+      <table class="grid" data-testid="reps">
+        <thead><tr>
+          <th>{{ 'district.dash.rep' | t }}</th><th>{{ 'district.dash.visits' | t }}</th><th class="r">{{ 'district.dash.adherence' | t }}</th><th class="r">{{ 'district.dash.coverage' | t }}</th>
+          <th class="r">{{ 'district.dash.offSchedule' | t }}</th><th class="r">{{ 'district.dash.samples' | t }}</th><th>{{ 'district.dash.lastSync' | t }}</th>
+        </tr></thead>
+        <tbody>
+          @for (r of reps(); track r.repId) {
+            <tr data-testid="rep">
+              <td><span class="who"><span class="av">{{ initials(r.repName) }}</span>{{ r.repName }}</span></td>
+              <td>
+                <span class="mini">
+                  <span class="barwrap" role="img" [attr.aria-label]="pctText(repPct(r))"><i [class.amber]="behind(r)" [style.width.%]="(ratio(r) > 1 ? 1 : ratio(r)) * 100"></i></span>
+                  <span class="ltr">{{ r.done }} / {{ r.planned }}</span>
+                </span>
+              </td>
+              <td class="r ltr" [class.warn]="behind(r)">{{ pctText(repPct(r)) }}</td>
+              <td class="r ltr" [class.warn]="covRatio(r) < 0.8">{{ pctText(covPct(r)) }}</td>
+              <td class="r ltr">{{ r.offSchedule }}</td>
+              <td class="r ltr">{{ money(r.samples) }}</td>
+              <td [class.warn]="stale(r)" data-testid="sync">@if (stale(r)) { <app-icon name="cloudOff" /> } <span class="ltr">{{ when(r.lastSync) }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   </section>
 }

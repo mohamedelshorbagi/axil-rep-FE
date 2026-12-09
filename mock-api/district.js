@@ -16,12 +16,27 @@ module.exports = function createDistrict({ HttpError, need, page }) {
     return {
       month: m, repCount: rows.length, doctorCount: sum('doctors'),
       adherence: { done: sum('done'), planned: sum('planned'), previousPct: 80 },
-      coverage: { covered: sum('covered'), total: sum('doctors') },
+      coverage: { covered: sum('covered'), total: sum('doctors'), previousPct: 77 },
       offSchedule: { count: sum('offSchedule'), previous: 5 },
-      samplesGiven: { units: sum('samples'), products: prods.length },
+      samplesGiven: { units: sum('samples'), products: prods.length, pendingRequests: requests.filter((r) => r.status === 'pending').length },
       visitsPerDay: Array.from({ length: 10 }, (_, i) => ({ day: `${m}-${String(i + 1).padStart(2, '0')}`, planned: 8, done: 5 + (i % 4) })),
       coverageByClass: [{ classCode: 'A', covered: 22, total: 24 }, { classCode: 'B', covered: 31, total: 40 }, { classCode: 'C', covered: 12, total: 29 }],
-      sales: { elapsedDays: 55, periodDays: 92, lines: [{ name: 'Mock Line A', actual: 4_200_000, target: 6_500_000 }, { name: 'Mock Line B', actual: 3_100_000, target: 4_000_000 }] },
+      sales: { elapsedDays: Math.min(92, ((Number(m.slice(5, 7)) - 1) % 3) * 30 + 25), periodDays: 92, lines: [{ name: 'Mock Line A', actual: 4_200_000, target: 6_500_000 }, { name: 'Mock Line B', actual: 3_100_000, target: 4_000_000 }] },
+      trends: { adherence: [0.78, 0.8, 0.82, 0.83], coverage: [0.74, 0.77, 0.78, 0.79], offSchedule: [8, 6, 5, 3], samples: [140, 160, 150, 170], sales: [2.1, 3.9, 5.6, 7.3] },
+      weekPlans: {
+        week: 50, dueDate: '2026-12-03',
+        rows: [
+          { repId: reps[1].id, repName: reps[1].name, status: 'waiting', visits: 38 },
+          { repId: reps[0].id, repName: reps[0].name, status: 'approved', visits: 40 },
+          { repId: reps[2].id, repName: reps[2].name, status: 'not_sent', visits: null },
+        ],
+      },
+      waiting: [
+        { kind: 'plan', repName: reps[1].name, text: 'Week 50 plan, 38 visits', link: '/plans' },
+        { kind: 'expense', repName: reps[0].name, text: 'Expense claim for fuel, EGP 240', link: '/expenses' },
+        { kind: 'samples', repName: reps[1].name, text: 'Asks for 30 more units of Mock Product 3', link: '/samples/requests' },
+        { kind: 'joint', repName: reps[0].name, text: 'Doctor asked to meet the manager', link: '/joint-visits' },
+      ],
       reps: rows,
     };
   };
