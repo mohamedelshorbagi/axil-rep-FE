@@ -4,6 +4,9 @@ Angular web application for all management personas (admin, district manager, su
 
 | Document | Content |
 |---|---|
+| DEVELOPER_GUIDE.md | How to run, build, test, configure, deploy and add a screen |
+| API_REFERENCE.md | Every endpoint the app calls, with DTOs |
+| DATA_MODEL.md | Database entities, gaps and build order |
 | STACK.md | Technologies, versions and approval status |
 | ARCHITECTURE.md | Architecture style, boundaries, data flow, decisions |
 | DEVELOPMENT_WORKFLOW.md | Task lifecycle from selection to merge |
