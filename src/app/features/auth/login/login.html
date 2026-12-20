@@ -1,12 +1,13 @@
 <main class="login">
   <section class="art">
-    <div class="brand">
+    <div class="brand" [class.logo-card]="!!logoUrl">
       @if (logoUrl) {
-        <img [src]="logoUrl" [alt]="company" class="logo" />
+        <img [src]="logoUrl" alt="" class="logo" data-testid="login-logo" />
       } @else {
         <span class="mark" aria-hidden="true"><app-icon name="plus" /></span>
       }
-      <h1>{{ company }}</h1>
+      <!-- the logo already shows the name; the heading stays for screen readers -->
+      <h1 [class.sr-only]="!!logoUrl">{{ company }}</h1>
     </div>
     <p class="headline">{{ 'login.headline' | t }}</p>
     <p class="tagline">{{ 'login.tagline' | t }}</p>

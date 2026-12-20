@@ -1,0 +1,33 @@
+# Apache / LiteSpeed configuration for the Angular single-page app
+# (IIS hosts use web.config instead).
+# Angular routes (/login, /orders/..., etc.) exist only in the browser, so a page
+# refresh or deep link asks the server for a path it does not have and gets a 404.
+# Every request that is not a real file or folder is sent back to index.html, and
+# the Angular router then shows the right screen.
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Serve real files (js, css, i18n, config.json, ...) and folders as they are.
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Leave a same-origin backend (apiBaseUrl "/api") untouched.
+  RewriteRule ^api(/|$) - [L]
+
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# Always re-fetch index.html and the per-company runtime config so a new deploy is picked up.
+<IfModule mod_headers.c>
+  <FilesMatch "^(index\.html|config\.json)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
+</IfModule>
+
+# Do not serve the IIS config file as plain text on Apache/LiteSpeed hosts.
+<Files "web.config">
+  Require all denied
+</Files>

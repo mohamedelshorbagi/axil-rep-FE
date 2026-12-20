@@ -52,7 +52,7 @@ describe('Rep menu', () => {
     const routes = visibleMenu(MENU, (p) => perms.includes(p), () => true, (r) => r === 'medical_rep').map((m) => m.route);
     expect(routes).toEqual(expect.arrayContaining(['/rep/today', '/rep/plan', '/rep/doctors', '/rep/samples', '/rep/expenses', '/rep/products']));
     expect(routes).not.toContain('/doctors');
-    expect(routes).not.toContain('/dashboard');
+    expect(routes).toContain('/dashboard');
     expect(routes).toContain('/rep/visits');
     expect(new Set(routes).size).toBe(routes.length);
   });

@@ -61,7 +61,8 @@ export function mergeRemote(base: AppConfig, remote: unknown): AppConfig {
   return {
     ...base,
     companyName: str(r['companyName'], base.companyName),
-    logoUrl: typeof r['logoUrl'] === 'string' ? r['logoUrl'] : base.logoUrl,
+    // an empty logo from the backend keeps the one the deployment's config.json names
+    logoUrl: str(r['logoUrl'], base.logoUrl),
     primaryColor: /^#[0-9a-fA-F]{6}$/.test(color) ? color : base.primaryColor,
     defaultLocale,
     supportedLocales,

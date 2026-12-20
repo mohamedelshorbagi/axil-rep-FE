@@ -1,4 +1,4 @@
-import { MENU, visibleMenu } from './menu';
+import { HOME_ROUTE, MENU, menuModules, visibleMenu } from './menu';
 
 describe('visibleMenu', () => {
   const has = (granted: string[]) => (p: string) => granted.includes(p);
@@ -51,5 +51,21 @@ describe('visibleMenu', () => {
 
   it('shows everything to a user with every permission', () => {
     expect(routes(['users.manage', 'roles.manage', 'modules.manage', 'audit.view', 'pricing.manage', 'master_data.manage', 'catalog.manage', 'registrations.review', 'orders.desk', 'orders.special_discount.decide', 'inventory.view', 'fulfilment.manage', 'doctors.manage', 'plans.review', 'sms.view', 'sales_areas.manage', 'deliveries.view', 'master_data.review', 'forecast.view', 'employee_sales.manage', 'reports.view', 'offers.manage', 'targets.view', 'expenses.approve', 'marketing.request', 'marketing.manage', 'pharmacy_stock.record', 'pharmacy_stock.view', 'field.manage', 'decks.manage', 'field.rep', 'plans.edit', 'expenses.submit', 'district.view', 'joint_visits.manage', 'samples.manage', 'pharmacies.view']).length).toBe(MENU.filter((m) => !m.role && m.route !== '/notifications').length);
+  });
+});
+
+describe('menuModules', () => {
+  it('groups the visible screens by module in menu order and leaves the home screen out', () => {
+    const perms = ['field.rep', 'plans.edit', 'expenses.submit'];
+    const modules = menuModules(visibleMenu(MENU, (p) => perms.includes(p), () => true, (r) => r === 'medical_rep'));
+    expect(modules.map((m) => m.group)).toEqual(['rep', 'me', 'more']);
+    expect(modules[0].items.map((i) => i.route)).toEqual(['/rep/today', '/rep/plan', '/rep/doctors', '/rep/visits']);
+    expect(modules.flatMap((m) => m.items).some((i) => i.route === HOME_ROUTE)).toBe(false);
+    expect(modules.every((m) => !!m.icon)).toBe(true);
+  });
+
+  it('gives a user with no permissions only the overview module with the inbox', () => {
+    const modules = menuModules(visibleMenu(MENU, () => false));
+    expect(modules.map((m) => [m.group, m.items.map((i) => i.route)])).toEqual([['overview', ['/notifications']]]);
   });
 });

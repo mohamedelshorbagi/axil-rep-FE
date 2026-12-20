@@ -519,6 +519,8 @@
   "fulfil.err.qty": "أدخل عددًا صحيحًا من 0 حتى الكمية المقبولة.",
   "fulfil.err.reason": "اذكر سبب إرسال كمية أقل.",
   "fulfil.err.reasonLong": "السبب طويل (500 حرف كحد أقصى).",
+  "nav.allModules": "كل الوحدات",
+  "nav.home": "الرئيسية",
   "nav.group.overview": "نظرة عامة",
   "nav.group.pharmacy": "صيدليتي",
   "nav.group.desk": "المكتب",

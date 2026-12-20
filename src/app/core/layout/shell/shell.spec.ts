@@ -51,9 +51,39 @@ describe('Shell breadcrumb', () => {
     expect(router.url).toBe('/plans');
   });
 
+  it('starts with a link back to the home screen', async () => {
+    const { router, click } = await open('/doctors');
+    await click('crumb-home');
+    expect(router.url).toBe('/dashboard');
+  });
+
   it('drops a search from the address when the screen name is clicked', async () => {
     const { router, click } = await open('/doctors?search=abc');
     await click('crumb-page');
     expect(router.url).toBe('/doctors');
+  });
+});
+
+describe('Shell modules', () => {
+  it('shows no sidebar on the home screen, only the header with the brand and sign-out', async () => {
+    const { el } = await open('/dashboard');
+    expect(el('sidebar')).toBeNull();
+    expect(el('top-brand')?.textContent).toContain('Co');
+    expect(el('top-logout')).not.toBeNull();
+    expect(el('crumb-home')).toBeNull();
+  });
+
+  it('shows only the current module in the sidebar, with a way back to all modules', async () => {
+    const { router, el, click } = await open('/doctors');
+    expect(el('sidebar')).not.toBeNull();
+    expect(el('top-brand')).toBeNull();
+    expect(el('module-title')?.textContent).toContain('nav.group.field');
+    const links = [...el('sidebar')!.querySelectorAll('nav a')].map((a) => a.getAttribute('href'));
+    expect(links).toContain('/doctors');
+    expect(links).toContain('/check-ins');
+    expect(links).not.toContain('/admin/users');
+    expect(links).not.toContain('/warehouse/orders');
+    await click('modules-link');
+    expect(router.url).toBe('/dashboard');
   });
 });

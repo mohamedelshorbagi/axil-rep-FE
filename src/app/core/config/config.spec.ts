@@ -37,6 +37,13 @@ describe('mergeRemote', () => {
     expect(c.modules).toEqual([]);
   });
 
+  it('takes the logo from the backend, but an empty one keeps the deployment file logo', () => {
+    const file = { ...DEFAULT_CONFIG, logoUrl: 'branding/logo.png' };
+    expect(mergeRemote(file, { logoUrl: '' }).logoUrl).toBe('branding/logo.png');
+    expect(mergeRemote(file, {}).logoUrl).toBe('branding/logo.png');
+    expect(mergeRemote(file, { logoUrl: 'https://cdn.example/logo.png' }).logoUrl).toBe('https://cdn.example/logo.png');
+  });
+
   it('keeps the default language inside the supported ones', () => {
     const c = mergeRemote(DEFAULT_CONFIG, { supportedLocales: ['ar'], defaultLocale: 'en' });
     expect(c.defaultLocale).toBe('ar');

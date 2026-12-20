@@ -2,11 +2,19 @@
   <h1>{{ 'dashboard.welcome' | t }}, {{ auth.session()?.name }}</h1>
   <p class="muted">{{ 'dashboard.pick' | t }}</p>
 </header>
-<div class="tiles">
-  @for (item of links(); track item.route) {
-    <a class="tile" [routerLink]="item.route">
-      <span class="ico"><app-icon [name]="item.icon ?? 'dashboard'" /></span>
-      <span>{{ item.labelKey | t }}</span>
+<div class="modules" data-testid="modules">
+  @for (m of modules(); track m.group) {
+    <a class="module" [routerLink]="m.items[0].route" [attr.data-testid]="'module-' + m.group">
+      <span class="head">
+        <span class="ico"><app-icon [name]="m.icon" /></span>
+        <span class="name">{{ 'nav.group.' + m.group | t }}</span>
+        <span class="count">{{ m.items.length }}</span>
+      </span>
+      <span class="screens">
+        @for (item of m.items; track item.route) {
+          <span class="screen">{{ item.labelKey | t }}</span>
+        }
+      </span>
     </a>
   }
 </div>

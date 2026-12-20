@@ -3,7 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { AppConfigService } from '../../core/config/app-config.service';
 import { TPipe } from '../../core/i18n/t.pipe';
-import { MENU, visibleMenu } from '../../core/layout/menu';
+import { MENU, menuModules, visibleMenu } from '../../core/layout/menu';
 import { Icon } from '../../shared/icon/icon';
 
 @Component({
@@ -16,9 +16,9 @@ export class Dashboard {
   protected readonly auth = inject(AuthService);
   private readonly config = inject(AppConfigService);
 
-  /** The same destinations the sidebar offers this user. */
-  protected readonly links = computed(() =>
-    visibleMenu(MENU, (p) => this.auth.hasPermission(p), (m) => this.config.moduleEnabled(m), (r) => this.auth.hasRole(r)).filter((i) => i.route !== '/dashboard'),
+  /** The user's modules; a tile opens the first screen of its module. */
+  protected readonly modules = computed(() =>
+    menuModules(visibleMenu(MENU, (p) => this.auth.hasPermission(p), (m) => this.config.moduleEnabled(m), (r) => this.auth.hasRole(r))),
   );
 }
 

@@ -23,9 +23,37 @@ export interface MenuItem {
   notRole?: string | readonly string[];
 }
 
+/** The home screen: it lists the user's modules and has no sidebar of its own. */
+export const HOME_ROUTE = '/dashboard';
+
+/**
+ * A module is one menu heading (`group`) shown as a tile on the home screen. Inside a module the
+ * sidebar lists only that module's screens.
+ */
+export interface MenuModule {
+  group: MenuGroup;
+  icon: IconName;
+  items: MenuItem[];
+}
+
+export const MODULE_ICONS: Record<MenuGroup, IconName> = {
+  overview: 'dashboard',
+  rep: 'steth',
+  me: 'receipt',
+  more: 'grid',
+  pharmacy: 'store',
+  desk: 'clipboard',
+  field: 'users',
+  warehouse: 'truck',
+  catalog: 'pill',
+  admin: 'shield',
+  samples: 'box',
+  team: 'target',
+};
+
 export const MENU: readonly MenuItem[] = [
-  // a medical rep's home is "My day": they get no dashboard, and their own headings
-  { labelKey: 'menu.dashboard', route: '/dashboard', icon: 'dashboard', group: 'overview', notRole: ['medical_rep', 'district_manager'] },
+  // the home screen lists the modules; it is not a module itself
+  { labelKey: 'menu.dashboard', route: HOME_ROUTE, icon: 'dashboard' },
   { labelKey: 'menu.districtDashboard', route: '/district', icon: 'dashboard', group: 'overview', permission: 'district.view' },
   { labelKey: 'menu.approvals', route: '/approvals', icon: 'check', group: 'overview', anyPermission: ['plans.review', 'expenses.approve', 'marketing.manage', 'samples.manage', 'joint_visits.manage'] },
   { labelKey: 'menu.notifications', route: '/notifications', icon: 'bell', group: 'overview', notRole: 'medical_rep' },
@@ -96,4 +124,15 @@ export function visibleMenu(
       (!i.notRole || ![i.notRole].flat().some(hasRole)) &&
       (i.permission ? has(i.permission) : i.anyPermission ? i.anyPermission.some(has) : true),
   );
+}
+
+/** The visible items as modules, in the order each module's first item appears. The home screen is left out. */
+export function menuModules(items: readonly MenuItem[]): MenuModule[] {
+  const byGroup = new Map<MenuGroup, MenuItem[]>();
+  for (const item of items) {
+    if (item.route === HOME_ROUTE) continue;
+    const group = item.group ?? 'overview';
+    byGroup.set(group, [...(byGroup.get(group) ?? []), item]);
+  }
+  return [...byGroup].map(([group, list]) => ({ group, icon: MODULE_ICONS[group], items: list }));
 }

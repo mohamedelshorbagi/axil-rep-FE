@@ -1,21 +1,22 @@
-<aside class="side">
-  <div class="brand">
+@if (module(); as mod) {
+  <aside class="side" data-testid="sidebar">
     @if (config.logoUrl) {
-      <img [src]="config.logoUrl" [alt]="config.companyName" class="logo" />
+      <a class="brand logo-card" [routerLink]="homeRoute" data-testid="side-logo"><img [src]="config.logoUrl" [alt]="config.companyName" class="logo" /></a>
     } @else {
-      <span class="mark" aria-hidden="true"><app-icon name="plus" /></span>
+      <div class="brand">
+        <span class="mark" aria-hidden="true"><app-icon name="plus" /></span>
+        <span class="company">{{ config.companyName }}</span>
+      </div>
     }
-    <span class="company">{{ config.companyName }}</span>
-  </div>
-  <div class="who">
-    <span class="av" aria-hidden="true">{{ initials() }}</span>
-    <span class="user">{{ auth.session()?.name }}@if (auth.hasRole('medical_rep')) {<small class="role">{{ 'role.medical_rep' | t }}</small>}</span>
-  </div>
-  <nav class="nav" aria-label="Main">
-    @for (g of groups(); track g.group) {
+    <div class="who">
+      <span class="av" aria-hidden="true">{{ initials() }}</span>
+      <span class="user">{{ auth.session()?.name }}@if (auth.hasRole('medical_rep')) {<small class="role">{{ 'role.medical_rep' | t }}</small>}</span>
+    </div>
+    <a class="nav-item back" [routerLink]="homeRoute" data-testid="modules-link"><app-icon name="grid" /><span>{{ 'nav.allModules' | t }}</span></a>
+    <nav class="nav" [attr.aria-label]="'nav.group.' + mod.group | t">
       <div class="ngroup">
-        <small>{{ 'nav.group.' + g.group | t }}</small>
-        @for (item of g.items; track item.route) {
+        <span class="mhead" data-testid="module-title"><app-icon [name]="mod.icon" />{{ 'nav.group.' + mod.group | t }}</span>
+        @for (item of mod.items; track item.route) {
           <a class="nav-item" [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.route === '/notifications' }">
             <app-icon [name]="item.icon ?? 'dashboard'" />
             <span>{{ item.labelKey | t }}</span>
@@ -25,17 +26,29 @@
           </a>
         }
       </div>
-    }
-  </nav>
-  <div class="foot">
-    <button type="button" class="nav-item" (click)="settingsOpen.set(true)" data-testid="settings-link"><app-icon name="settings" /><span>{{ 'settings.title' | t }}</span></button>
-    <p-button [label]="'common.logout' | t" severity="secondary" variant="text" size="small" (onClick)="logout()" data-testid="logout" />
-  </div>
-</aside>
+    </nav>
+    <div class="foot">
+      <button type="button" class="nav-item" (click)="settingsOpen.set(true)" data-testid="settings-link"><app-icon name="settings" /><span>{{ 'settings.title' | t }}</span></button>
+      <p-button [label]="'common.logout' | t" severity="secondary" variant="text" size="small" (onClick)="logout()" data-testid="logout" />
+    </div>
+  </aside>
+}
 <div class="main">
   <header class="top">
+    @if (!module()) {
+      <a class="top-brand" [routerLink]="homeRoute" data-testid="top-brand">
+        @if (config.logoUrl) {
+          <img [src]="config.logoUrl" [alt]="config.companyName" class="logo" />
+        } @else {
+          <span class="mark" aria-hidden="true"><app-icon name="plus" /></span>
+          <span class="company">{{ config.companyName }}</span>
+        }
+      </a>
+    }
     <nav class="crumb" aria-label="Breadcrumb" data-testid="crumb">
       @if (here(); as page) {
+        <a [routerLink]="homeRoute" data-testid="crumb-home">{{ 'nav.home' | t }}</a>
+        <app-icon name="right" class="flip" />
         <a [routerLink]="groupRoute()" data-testid="crumb-group">{{ 'nav.group.' + (page.group ?? 'overview') | t }}</a>
         <app-icon name="right" class="flip" />
         <a [routerLink]="page.route" [class.current]="!below()" [attr.aria-current]="below() ? null : 'page'" data-testid="crumb-page">{{ page.labelKey | t }}</a>
@@ -48,6 +61,10 @@
     <app-global-search [menu]="menu()" />
     <app-notification-bell />
     <button type="button" class="iconbtn" [attr.aria-label]="'settings.title' | t" (click)="settingsOpen.set(true)" data-testid="settings-button"><app-icon name="settings" /></button>
+    @if (!module()) {
+      <span class="top-user" [title]="auth.session()?.name ?? ''"><span class="av" aria-hidden="true">{{ initials() }}</span></span>
+      <button type="button" class="iconbtn" [attr.aria-label]="'common.logout' | t" [title]="'common.logout' | t" (click)="logout()" data-testid="top-logout"><app-icon name="logout" class="flip" /></button>
+    }
   </header>
   <main class="content app-content"><router-outlet /></main>
 </div>

@@ -1,6 +1,6 @@
 {
-  "apiBaseUrl": "/api",
+  "apiBaseUrl": "https://vaxil.runasp.net",
   "companyName": "AXIL-REP",
-  "logoUrl": "",
+  "logoUrl": "branding/logo.png",
   "mapsApiKey": ""
 }

@@ -11,7 +11,7 @@ import { TPipe } from '../../i18n/t.pipe';
 import { NotificationsApi } from '../../notifications/notifications.api';
 import { WebPush } from '../../notifications/web-push.service';
 import { GlobalSearch } from '../global-search/global-search';
-import { MENU, MenuGroup, MenuItem, visibleMenu } from '../menu';
+import { HOME_ROUTE, MENU, menuModules, visibleMenu } from '../menu';
 import { NotificationBell } from '../notification-bell/notification-bell';
 import { SettingsPanel } from '../settings-panel/settings-panel';
 
@@ -20,6 +20,8 @@ import { SettingsPanel } from '../settings-panel/settings-panel';
   imports: [RouterOutlet, RouterLink, RouterLinkActive, Button, Icon, TPipe, GlobalSearch, NotificationBell, SettingsPanel],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
+  // the sidebar belongs to a module: the home screen and pages outside every module have none
+  host: { '[class.no-side]': '!module()' },
 })
 export class Shell {
   protected readonly auth = inject(AuthService);
@@ -44,19 +46,24 @@ export class Shell {
       });
   }
 
-  /** The menu item of the current page: the one whose route is the longest match. */
+  protected readonly homeRoute = HOME_ROUTE;
+
+  /** The menu item of the current page: the one whose route is the longest match. The home screen is not one. */
   protected readonly here = computed(() => {
     const path = this.url().split(/[?#]/)[0];
     return this.menu()
-      .filter((m) => path === m.route || path.startsWith(`${m.route}/`))
+      .filter((m) => m.route !== HOME_ROUTE && (path === m.route || path.startsWith(`${m.route}/`)))
       .sort((a, b) => b.route.length - a.route.length)[0];
   });
 
-  /** A heading has no page of its own: it opens the first screen the user has under it. */
-  protected readonly groupRoute = computed(() => {
+  /** The module the current page belongs to. None on the home screen and on pages outside every module (forbidden, not found). */
+  protected readonly module = computed(() => {
     const group = this.here()?.group ?? 'overview';
-    return this.menu().find((m) => (m.group ?? 'overview') === group)?.route;
+    return this.here() ? this.modules().find((m) => m.group === group) : undefined;
   });
+
+  /** A heading has no page of its own: it opens the first screen the user has under it. */
+  protected readonly groupRoute = computed(() => this.module()?.items[0]?.route);
 
   /** True on a page below a menu screen, such as one weekly plan. */
   protected readonly below = computed(() => {
@@ -66,12 +73,8 @@ export class Shell {
 
   protected readonly menu = computed(() => visibleMenu(MENU, (p) => this.auth.hasPermission(p), (m) => this.appConfig.moduleEnabled(m), (r) => this.auth.hasRole(r)));
 
-  /** The visible items under their headings, in the order the headings first appear. */
-  protected readonly groups = computed(() => {
-    const byGroup = new Map<MenuGroup, MenuItem[]>();
-    for (const item of this.menu()) byGroup.set(item.group ?? 'overview', [...(byGroup.get(item.group ?? 'overview') ?? []), item]);
-    return [...byGroup].map(([group, items]) => ({ group, items }));
-  });
+  /** The visible items grouped as modules, in the order the modules first appear. */
+  protected readonly modules = computed(() => menuModules(this.menu()));
 
   protected readonly initials = computed(() =>
     (this.auth.session()?.name ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase(),

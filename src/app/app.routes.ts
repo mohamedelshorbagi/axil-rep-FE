@@ -1,24 +1,8 @@
-import { inject } from '@angular/core';
-import { Router, Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 import { anonymousGuard, authGuard, permissionGuard, roleGuard } from './core/auth/auth.guards';
-import { AuthService } from './core/auth/auth.service';
-import { AppConfigService } from './core/config/app-config.service';
 import { Shell } from './core/layout/shell/shell';
 import { Login } from './features/auth/login/login';
 import { Dashboard, Forbidden, NotFound } from './features/pages/pages';
-
-/** A medical rep's home is their day, not the dashboard. */
-const repHome = () => {
-  const auth = inject(AuthService);
-  const rep = auth.hasRole('medical_rep') && auth.hasPermission('field.rep') && inject(AppConfigService).moduleEnabled('visits');
-  return rep ? inject(Router).createUrlTree(['/rep/today']) : true;
-};
-
-/** A district manager's home is the district dashboard, not the generic one. */
-const districtHome = () => {
-  const auth = inject(AuthService);
-  return auth.hasRole('district_manager') && auth.hasPermission('district.view') ? inject(Router).createUrlTree(['/district']) : true;
-};
 
 export const routes: Routes = [
   // public: a pharmacy applies and checks the answer without signing in
@@ -30,7 +14,8 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-      { path: 'dashboard', component: Dashboard, canActivate: [repHome, districtHome] },
+      // the home screen lists the user's modules for every role
+      { path: 'dashboard', component: Dashboard },
       { path: 'forbidden', component: Forbidden },
       {
         path: 'admin/users',
