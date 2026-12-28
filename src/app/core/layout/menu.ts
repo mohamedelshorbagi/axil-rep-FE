@@ -91,8 +91,10 @@ export const MENU: readonly MenuItem[] = [
   { labelKey: 'menu.roi', route: '/roi', icon: 'grid', group: 'field', permission: 'marketing.manage', module: 'marketing' },
   { labelKey: 'menu.plans', route: '/plans', icon: 'clipboard', group: 'field', permission: 'plans.review', module: 'weekly_plans' },
   { labelKey: 'menu.coreRate', route: '/core-rate', icon: 'target', group: 'team', anyRole: ['district_manager', 'area_manager', 'bu_manager', 'admin'], module: 'weekly_plans' },
+  { labelKey: 'menu.frequency', route: '/frequency', icon: 'steth', group: 'team', anyRole: ['district_manager', 'area_manager', 'bu_manager', 'admin'], module: 'weekly_plans' },
   // the rep's own figures sit with their other personal screens
   { labelKey: 'menu.coreRate', route: '/core-rate', icon: 'target', group: 'me', role: 'medical_rep', module: 'weekly_plans' },
+  { labelKey: 'menu.frequency', route: '/frequency', icon: 'steth', group: 'me', role: 'medical_rep', module: 'weekly_plans' },
   { labelKey: 'menu.joinVisits', route: '/join-visits', icon: 'users', group: 'field', permission: 'plans.edit', anyRole: ['district_manager', 'area_manager'], module: 'weekly_plans' },
   { labelKey: 'menu.jointVisits', route: '/joint-visits', icon: 'users', group: 'field', permission: 'joint_visits.manage', module: 'visits' },
   { labelKey: 'menu.nearbyPharmacies', route: '/pharmacies', icon: 'store', group: 'field', permission: 'pharmacies.view', module: 'visits' },

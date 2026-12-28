@@ -9,11 +9,11 @@
     <p class="muted"><bdi dir="ltr">{{ d.visit.createdAt | date: 'short' }}</bdi></p>
   </div></header>
 
-  <section class="rp-panel" [class.rp-warn]="!d.visit.withinZone" data-testid="banner">
+  <section class="rp-panel" [class.rp-warn]="d.visit.withinZone === false" data-testid="banner">
     <div class="rp-row">
       <p-tag severity="info" [value]="'visits.status.' + d.visit.status | t" />
       @if (d.visit.distanceM !== null) { <span>{{ d.visit.distanceM | number: '1.0-0' }} {{ 'checkIns.meters' | t }}</span> }
-      @if (!d.visit.withinZone) { <p-tag severity="warn" [value]="'visits.far' | t" /> }
+      @if (d.visit.withinZone === false) { <p-tag severity="warn" [value]="'visits.far' | t" /> }
       @if (d.visit.reason) { <span class="muted">{{ d.visit.reason }}</span> }
     </div>
   </section>

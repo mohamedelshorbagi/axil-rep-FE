@@ -1631,5 +1631,12 @@
   "coreRate.remove": "حذف",
   "coreRate.saved": "تم الحفظ.",
   "common.close": "إغلاق",
-  "reports.print": "طباعة"
+  "reports.print": "طباعة",
+  "menu.frequency": "تكرار زيارة الأطباء",
+  "frequency.title": "تكرار زيارة الأطباء",
+  "frequency.subtitle": "الزيارات المكتملة لكل طبيب خلال الشهر. الزيارة الثنائية أو الثلاثية تُحسب مرة واحدة.",
+  "frequency.month": "الشهر",
+  "frequency.doctor": "الطبيب",
+  "frequency.byEmployee": "حسب الموظف",
+  "frequency.none": "لا توجد زيارات مكتملة في هذا الشهر."
 }

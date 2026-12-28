@@ -69,6 +69,9 @@ export class PlanReview implements OnInit {
     this.api.options(id).subscribe({ next: (o) => this.options.set(o), error: () => undefined });
   }
 
+  /** The stored visit behind a row, with who joined it. */
+  protected stored(key: string) { return this.plan()?.days.flatMap((d) => d.items).find((i) => i.id === key); }
+  protected cancelledVisits() { return this.plan()?.days.flatMap((d) => d.items.filter((i) => i.cancelled)) ?? []; }
   protected dayName(day: string): string { return this.i18n.t(`doctors.day.${isoDay(day)}`); }
   protected touch(): void { this.tick.update((n) => n + 1); }
   protected classACoverage(p: Plan): string { return p.stats.classATotal === 0 ? '–' : `${Math.round((p.stats.classACovered / p.stats.classATotal) * 100)}%`; }
