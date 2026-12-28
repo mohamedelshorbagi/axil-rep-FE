@@ -19,6 +19,8 @@ export interface MenuItem {
   module?: string;
   /** Shown only to accounts with this role (the pharmacy web has no permissions: a pharmacy account is recognised by its role). */
   role?: string;
+  /** Shown only to accounts with one of these roles. */
+  anyRole?: readonly string[];
   /** Hidden from accounts with this role, which has a screen of its own for the same thing. */
   notRole?: string | readonly string[];
 }
@@ -88,6 +90,7 @@ export const MENU: readonly MenuItem[] = [
   { labelKey: 'menu.marketing', route: '/marketing', icon: 'receipt', group: 'field', anyPermission: ['marketing.request', 'marketing.manage'], module: 'marketing', notRole: 'medical_rep' },
   { labelKey: 'menu.roi', route: '/roi', icon: 'grid', group: 'field', permission: 'marketing.manage', module: 'marketing' },
   { labelKey: 'menu.plans', route: '/plans', icon: 'clipboard', group: 'field', permission: 'plans.review', module: 'weekly_plans' },
+  { labelKey: 'menu.joinVisits', route: '/join-visits', icon: 'users', group: 'field', permission: 'plans.edit', anyRole: ['district_manager', 'area_manager'], module: 'weekly_plans' },
   { labelKey: 'menu.jointVisits', route: '/joint-visits', icon: 'users', group: 'field', permission: 'joint_visits.manage', module: 'visits' },
   { labelKey: 'menu.nearbyPharmacies', route: '/pharmacies', icon: 'store', group: 'field', permission: 'pharmacies.view', module: 'visits' },
   { labelKey: 'menu.sampleAllocation', route: '/samples/allocation', icon: 'box', group: 'samples', permission: 'samples.manage', module: 'visits' },
@@ -122,6 +125,7 @@ export function visibleMenu(
     (i) =>
       (!i.module || moduleEnabled(i.module)) &&
       (!i.role || hasRole(i.role)) &&
+      (!i.anyRole || i.anyRole.some(hasRole)) &&
       (!i.notRole || ![i.notRole].flat().some(hasRole)) &&
       (i.permission ? has(i.permission) : i.anyPermission ? i.anyPermission.some(has) : true),
   );

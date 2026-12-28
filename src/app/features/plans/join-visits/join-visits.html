@@ -1,0 +1,29 @@
+<header class="page-head"><div>
+  <h1>{{ 'join.title' | t }}</h1><p class="muted">{{ 'join.subtitle' | t }}</p>
+</div></header>
+<div class="fchips">
+  @for (w of weeks(); track w.weekStart) {
+    <button type="button" [attr.aria-pressed]="w.weekStart === weekStart()" (click)="open(w.weekStart)" data-testid="week">{{ range(w.weekStart) }}</button>
+  }
+</div>
+@if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
+@if (failed()) { <p-message severity="error" data-testid="error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (loaded() && days().length === 0 && !failed()) { <p class="muted" data-testid="empty">{{ 'join.none' | t }}</p> }
+
+@for (d of days(); track d.day) {
+  <section class="rp-card">
+    <header><h2>{{ dayName(d.day) }}</h2></header>
+    @for (v of d.visits; track v.itemId) {
+      <div class="rp-item" data-testid="visit">
+        <span>
+          <strong><bdi dir="ltr">{{ v.time }}</bdi> · {{ v.name }}</strong>
+          <small>{{ v.ownerName }}@for (p of v.participants; track p.userId) { + {{ p.name }} }</small>
+        </span>
+        <p-tag [severity]="v.visitType > 1 ? 'success' : 'secondary'" [value]="'visit.type.' + v.visitType | t" data-testid="type" />
+        @if (made(v)) { <small class="muted">{{ 'visit.done' | t }}</small> }
+        @else if (joined(v)) { <p-button size="small" severity="secondary" [label]="'join.leave' | t" [disabled]="busy()" (onClick)="leave(v)" data-testid="leave" /> }
+        @else if (!full(v)) { <p-button size="small" [label]="'join.join' | t" [disabled]="busy()" (onClick)="join(v)" data-testid="join" /> }
+      </div>
+    }
+  </section>
+}
