@@ -1,0 +1,94 @@
+<header class="page-head">
+  <div>
+    <h1>{{ 'emp.title' | t }}</h1>
+    <p class="muted">{{ 'emp.subtitle' | t }}</p>
+  </div>
+</header>
+
+@if (notice(); as n) {
+  <p-message [severity]="n.severity" [closable]="true" (onClose)="notice.set(null)" data-testid="notice">{{ n.text }}</p-message>
+}
+
+<ng-template #branch let-nodes>
+  <ul>
+    @for (n of nodes; track n.member.id) {
+      <li>
+        <div class="node" [class.inactive]="!n.member.isActive" [attr.data-testid]="'node-' + n.member.id">
+          <b>{{ n.member.fullName }}</b>
+          <span class="role">{{ roleNames(n.member) }}</span>
+          @if (!n.member.isActive) {
+            <p-tag severity="secondary" [value]="'users.inactive' | t" />
+          }
+          @if (canChange(n.member)) {
+            <p-button size="small" severity="secondary" variant="text" [label]="'emp.change' | t" (onClick)="openChange(n.member)" />
+          }
+        </div>
+        @if (n.children.length) {
+          <ng-container *ngTemplateOutlet="branch; context: { $implicit: n.children }" />
+        }
+      </li>
+    }
+  </ul>
+</ng-template>
+
+@if (loading()) {
+  <p class="muted">{{ 'common.loading' | t }}</p>
+} @else {
+  <div class="trees">
+    @for (tree of trees(); track tree.kind) {
+      <section class="tree" [attr.data-testid]="'tree-' + tree.kind">
+        <h2>{{ 'hierarchy.' + tree.kind | t }}</h2>
+        @if (tree.roots.length) {
+          <ng-container *ngTemplateOutlet="branch; context: { $implicit: tree.roots }" />
+        } @else {
+          <p class="muted">{{ 'emp.empty' | t }}</p>
+        }
+        @if (tree.unplaced.length) {
+          <div class="unplaced" [attr.data-testid]="'unplaced-' + tree.kind">
+            <h3>{{ 'emp.unplaced' | t }}</h3>
+            <p class="muted">{{ 'emp.unplacedHint' | t }}</p>
+            <ng-container *ngTemplateOutlet="branch; context: { $implicit: tree.unplaced }" />
+          </div>
+        }
+      </section>
+    }
+  </div>
+}
+
+<p-dialog
+  [visible]="editing() !== null"
+  (visibleChange)="!$event && editing.set(null)"
+  [modal]="true"
+  [style]="{ width: '28rem', maxWidth: '95vw' }"
+  [header]="'emp.change' | t"
+>
+  @if (editing(); as m) {
+    <form class="form" (ngSubmit)="save()">
+      <p><b>{{ m.fullName }}</b>&ngsp;<span class="muted">{{ roleNames(m) }}</span></p>
+      <label for="manager">{{ 'users.reportsTo' | t }} ({{ parentRoleNames(m) }})</label>
+      <p-select
+        inputId="manager"
+        name="manager"
+        [options]="managerOptions()"
+        optionLabel="fullName"
+        optionValue="id"
+        [(ngModel)]="managerId"
+        [showClear]="true"
+        [filter]="true"
+        [fluid]="true"
+        appendTo="body"
+        [placeholder]="'users.none' | t"
+      />
+      @if (!managerOptions().length) {
+        <small class="muted" data-testid="no-options">{{ 'emp.noManager' | t }} {{ parentRoleNames(m) }}</small>
+      }
+      @if (formError()) {
+        <p-message severity="error" data-testid="form-error">{{ formError() }}</p-message>
+      }
+      <div class="dialog-actions">
+        <p-button type="button" severity="secondary" [label]="'common.cancel' | t" (onClick)="editing.set(null)" />
+        <p-button type="submit" [label]="'common.save' | t" [loading]="saving()" data-testid="save-manager" />
+      </div>
+    </form>
+  }
+</p-dialog>

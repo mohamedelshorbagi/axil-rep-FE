@@ -30,6 +30,12 @@ export const routes: Routes = [
         data: { permission: 'roles.manage' },
       },
       {
+        path: 'admin/hierarchy',
+        loadComponent: () => import('./features/admin/hierarchy/hierarchy').then((m) => m.AdminHierarchy),
+        canActivate: [permissionGuard],
+        data: { permission: 'hierarchy.view' },
+      },
+      {
         path: 'admin/modules',
         loadComponent: () => import('./features/admin/modules/modules').then((m) => m.AdminModules),
         canActivate: [permissionGuard],

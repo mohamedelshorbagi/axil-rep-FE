@@ -103,6 +103,7 @@ export const MENU: readonly MenuItem[] = [
   { labelKey: 'menu.products', route: '/catalog/products', icon: 'pill', group: 'catalog', anyPermission: ['catalog.manage', 'catalog.availability'], module: 'catalog' },
   { labelKey: 'menu.registrations', route: '/registrations', icon: 'store', group: 'desk', permission: 'registrations.review' },
   { labelKey: 'menu.users', route: '/admin/users', icon: 'users', group: 'admin', permission: 'users.manage' },
+  { labelKey: 'menu.hierarchy', route: '/admin/hierarchy', icon: 'layers', group: 'admin', permission: 'hierarchy.view' },
   { labelKey: 'menu.roles', route: '/admin/roles', icon: 'shield', group: 'admin', permission: 'roles.manage' },
   { labelKey: 'menu.modules', route: '/admin/modules', icon: 'grid', group: 'admin', permission: 'modules.manage' },
   { labelKey: 'menu.pricing', route: '/admin/pricing', icon: 'tag', group: 'admin', permission: 'pricing.manage' },

@@ -1564,5 +1564,22 @@
   "district.report.titleTop": "{product} الأكثر توزيعًا",
   "district.alloc.titleOf": "توزيع عينات {month}",
   "district.alloc.assumed": "من يوزع: مفترض مدير المنطقة",
-  "district.alloc.saveAllocation": "حفظ التوزيع"
+  "district.alloc.saveAllocation": "حفظ التوزيع",
+  "menu.hierarchy": "الهيكل الوظيفي",
+  "emp.title": "الهيكل الوظيفي",
+  "emp.subtitle": "من يتبع من. كل وظيفة تتبع المستوى الأعلى منها مباشرة.",
+  "emp.change": "تغيير المدير",
+  "emp.saved": "تم تحديث المدير",
+  "emp.empty": "لا يوجد موظفون بعد",
+  "emp.unplaced": "يحتاج إلى مدير",
+  "emp.unplacedHint": "لا يوجد مدير، أو المدير ليس في المستوى الأعلى مباشرة.",
+  "emp.noManager": "لا يوجد مستخدم نشط بهذه الوظيفة بعد:",
+  "role.admin": "مدير النظام",
+  "role.bu_manager": "مدير وحدة الأعمال",
+  "role.area_manager": "مدير المنطقة",
+  "role.district_manager": "مدير الحي",
+  "role.sales_manager": "مدير المبيعات",
+  "role.sales_supervisor": "مشرف المبيعات",
+  "role.tele_sales": "مبيعات هاتفية",
+  "role.sales_rep": "مندوب مبيعات"
 }

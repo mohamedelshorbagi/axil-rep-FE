@@ -10,7 +10,7 @@ Paths are relative to the API base URL (`/api` in development). All requests exc
 
 | Area | Endpoints | In backend | Still to build |
 |---|---:|---:|---:|
-| [Administration](#administration) | 19 | 19 | 0 |
+| [Administration](#administration) | 21 | 21 | 0 |
 | [Authentication](#authentication) | 3 | 3 | 0 |
 | [Catalog](#catalog) | 4 | 4 | 0 |
 | [Company configuration](#company-configuration) | 1 | 1 | 0 |
@@ -40,7 +40,7 @@ Paths are relative to the API base URL (`/api` in development). All requests exc
 | [Targets and expenses](#targets-and-expenses) | 3 | 0 | 3 |
 | [Web push](#web-push) | 3 | 2 | 1 |
 | [Weekly plan review](#weekly-plan-review) | 5 | 0 | 5 |
-| **Total** | **204** | **81** | **123** |
+| **Total** | **206** | **83** | **123** |
 
 ## Administration
 
@@ -55,6 +55,8 @@ Client: [`src/app/core/admin/admin.api.ts`](../src/app/core/admin/admin.api.ts)
 | PUT | `/admin/users/{id}/scopes` |  | `{ scopes }` where `scopes: Scope[]` | `UserSummary` | yes | yes |
 | PUT | `/admin/users/{id}/active` |  | `{ enabled }` where `enabled: boolean` | `UserSummary` | yes | yes |
 | POST | `/admin/users/{id}/password-link` |  | `{}` | `void` | yes | yes |
+| GET | `/admin/hierarchy` |  |  | `HierarchyMember[]` | yes | yes |
+| PUT | `/admin/hierarchy/{id}/manager` |  | `{ managerId }` where `managerId: string \| null` | `HierarchyMember` | yes | yes |
 | GET | `/admin/roles` |  |  | `RoleInfo[]` | yes | yes |
 | GET | `/admin/permissions` |  |  | `PermissionInfo[]` | yes | yes |
 | PUT | `/admin/roles/{roleId}/permissions` |  | `{ codes }` where `codes: string[]` | `RoleInfo` | yes | yes |

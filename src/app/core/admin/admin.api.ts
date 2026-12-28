@@ -22,6 +22,14 @@ export interface UserSummary {
   scopes: Scope[];
 }
 
+export interface HierarchyMember {
+  id: string;
+  fullName: string;
+  isActive: boolean;
+  roles: string[];
+  managerId: string | null;
+}
+
 export interface Page<T> {
   items: T[];
   total: number;
@@ -115,6 +123,14 @@ export class AdminApi {
 
   sendPasswordLink(id: string): Observable<void> {
     return this.http.post<void>(`${this.base}/users/${id}/password-link`, {});
+  }
+
+  listHierarchy(): Observable<HierarchyMember[]> {
+    return this.http.get<HierarchyMember[]>(`${this.base}/hierarchy`);
+  }
+
+  setManager(id: string, managerId: string | null): Observable<HierarchyMember> {
+    return this.http.put<HierarchyMember>(`${this.base}/hierarchy/${id}/manager`, { managerId });
   }
 
   listRoles(): Observable<RoleInfo[]> {

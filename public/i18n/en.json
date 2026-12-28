@@ -1564,5 +1564,22 @@
   "district.report.titleTop": "{product} is the most handed-out sample",
   "district.alloc.titleOf": "{month} sample allocation",
   "district.alloc.assumed": "Who allocates: assumed district manager",
-  "district.alloc.saveAllocation": "Save allocation"
+  "district.alloc.saveAllocation": "Save allocation",
+  "menu.hierarchy": "Employee hierarchy",
+  "emp.title": "Employee hierarchy",
+  "emp.subtitle": "Who reports to whom. Each role reports to the level directly above it.",
+  "emp.change": "Change manager",
+  "emp.saved": "Manager updated",
+  "emp.empty": "No employees yet",
+  "emp.unplaced": "Needs a manager",
+  "emp.unplacedHint": "No manager, or one who is not at the level above.",
+  "emp.noManager": "There is no active user with this role yet:",
+  "role.admin": "Admin",
+  "role.bu_manager": "BU Manager",
+  "role.area_manager": "Area Manager",
+  "role.district_manager": "District Manager",
+  "role.sales_manager": "Sales Manager",
+  "role.sales_supervisor": "Sales Supervisor",
+  "role.tele_sales": "Tele Sales",
+  "role.sales_rep": "Sales Rep"
 }

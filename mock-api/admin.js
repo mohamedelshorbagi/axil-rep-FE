@@ -50,6 +50,20 @@ module.exports = function createAdmin({ HttpError, need, page, products, lines, 
   staff.push({ id: 'u-sr1', fullName: 'Mock Sales Rep 1', email: 'sales.rep@mock.test', phone: '01000000099', locale: 'en', isActive: true,
     mustSetPassword: false, managerId: null, lastLoginAt: null, roles: ['sales_rep'], scopes: [] });
 
+  // one person per level, so the hierarchy screen has something to show
+  const person = (id, fullName, role, managerId) => ({ id, fullName, email: `${id}@mock.test`, phone: `012000${id.length}${staff.length}`, locale: 'en',
+    isActive: true, mustSetPassword: false, managerId, lastLoginAt: null, roles: [role], scopes: [] });
+  staff.push(person('u-bu1', 'Mock BU Manager', 'bu_manager', 'u-ad1'));
+  staff.push(person('u-am1', 'Mock Area Manager', 'area_manager', 'u-bu1'));
+  staff.push(person('u-sv1', 'Mock Sales Supervisor', 'sales_supervisor', 'u-sm1'));
+  for (const [id, managerId] of [['u-dm1', 'u-am1'], ['u-mr1', 'u-dm1'], ['u-sm1', 'u-ad1'], ['u-ts1', 'u-sv1']]) {
+    const u = staff.find((x) => x.id === id);
+    if (u) u.managerId = managerId;
+  }
+  const PARENT_ROLE = { bu_manager: 'admin', area_manager: 'bu_manager', district_manager: 'area_manager', medical_rep: 'district_manager',
+    sales_manager: 'admin', sales_supervisor: 'sales_manager', tele_sales: 'sales_supervisor', sales_rep: 'sales_supervisor' };
+  const member = (u) => ({ id: u.id, fullName: u.fullName, isActive: u.isActive, roles: u.roles, managerId: u.managerId });
+
   const rules = [
     ['cash_discount_pct', 2, 'percent', 'Discount on cash orders'],
     ['special_discount_threshold_egp', 5000, 'egp', 'Orders from this value may ask for a special discount'],
@@ -236,6 +250,25 @@ module.exports = function createAdmin({ HttpError, need, page, products, lines, 
       else Object.assign(u, body);
       log(caller, 'update', 'user', u.id, null, body);
       return u;
+    }
+
+    // employee hierarchy
+    if (path === '/admin/hierarchy' && method === 'GET') {
+      need(caller, 'hierarchy.view');
+      return staff.filter((u) => u.roles.some((r) => r === 'admin' || r in PARENT_ROLE)).map(member);
+    }
+    if ((m = /^\/admin\/hierarchy\/([^/]+)\/manager$/.exec(path)) && method === 'PUT') {
+      need(caller, 'hierarchy.manage');
+      const u = find(staff, m[1]);
+      if (body.managerId) {
+        const boss = find(staff, body.managerId);
+        if (!boss.isActive) throw new HttpError(400, 'The manager is not active');
+        if (!u.roles.some((r) => boss.roles.includes(PARENT_ROLE[r]))) throw new HttpError(400, 'This employee must report to the level directly above');
+      }
+      const before = { managerId: u.managerId };
+      u.managerId = body.managerId || null;
+      log(caller, 'user.manager', 'user', u.id, before, { managerId: u.managerId });
+      return member(u);
     }
 
     // roles, modules, pricing, audit

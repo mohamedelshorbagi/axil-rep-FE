@@ -163,8 +163,10 @@ export class AdminUsers implements OnInit {
       });
       return;
     }
-    const steps: Observable<unknown>[] = [this.api.updateUser(edit.id, this.form)];
+    // roles first: the server checks a new manager against the roles the user holds
+    const steps: Observable<unknown>[] = [];
     if (!sameSet(edit.roles, this.roleCodes)) steps.push(this.api.setUserRoles(edit.id, this.roleCodes));
+    steps.push(this.api.updateUser(edit.id, this.form));
     if (this.allData !== edit.scopes.some((s) => s.type === 'global')) steps.push(this.api.setUserScopes(edit.id, scopes));
     concat(...steps)
       .pipe(last())
