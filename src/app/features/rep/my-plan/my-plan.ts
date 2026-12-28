@@ -44,6 +44,11 @@ export class RepPlan implements OnInit {
   protected readonly failed = signal(false);
   protected readonly notice = signal<{ severity: 'success' | 'error' | 'warn'; text: string } | null>(null);
   protected readonly editable = computed(() => !['submitted', 'approved'].includes(this.week()?.plan?.status ?? ''));
+  /** The server gave this account nobody to visit, so the add-a-visit lists have no names. */
+  protected readonly nobody = computed(() => {
+    const o = this.options();
+    return !!o && o.doctors.length === 0 && o.pharmacies.length === 0;
+  });
   protected readonly visitCount = computed(() => this.days().reduce((n, d) => n + d.items.length, 0));
   protected readonly todayDay = localDay();
   /** The rep chose to fill an empty week by hand. */

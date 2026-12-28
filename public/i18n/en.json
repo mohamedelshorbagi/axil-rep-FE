@@ -1259,6 +1259,7 @@
   "rep.plan.outsideReason": "Why outside the usual hours?",
   "rep.plan.remove": "Remove",
   "rep.plan.addVisit": "Add a visit…",
+  "rep.plan.nobody": "No doctors or pharmacies are assigned to you, so you cannot add visits. Ask an administrator or your manager to assign them.",
   "rep.weekday.0": "Sunday",
   "rep.weekday.1": "Monday",
   "rep.weekday.2": "Tuesday",

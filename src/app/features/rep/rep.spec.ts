@@ -204,9 +204,9 @@ describe('My weekly plan', () => {
     pharmacies: [],
     doctors: [{ id: 'd1', name: 'Dr One', classCode: 'A', visitDays: null, visitFrom: null, visitTo: null }],
   };
-  const start = (status: string | null) => {
+  const start = (status: string | null, given: object = options) => {
     const t = open(RepPlan);
-    t.one('/api/plans/mine/options').flush(options);
+    t.one('/api/plans/mine/options').flush(given);
     t.one('/api/plans/mine/overview').flush({ weeks: [{ weekStart: localDay(), plan: status ? plan(status) : null }] });
     t.f.detectChanges();
     return t;
@@ -233,6 +233,25 @@ describe('My weekly plan', () => {
     press('scratch');
     expect(all('day').length).toBe(7);
     expect(all('save').length).toBe(1);
+  });
+
+  it('goes back to the placeholder after adding a visit, so the same one can be picked again', () => {
+    const { f, all, press } = start(null);
+    press('scratch');
+    const pick = all('add')[0] as HTMLSelectElement;
+    for (let n = 0; n < 2; n++) {
+      pick.value = 'd:d1';
+      pick.dispatchEvent(new Event('change'));
+      f.detectChanges();
+      expect(pick.value).toBe('');
+    }
+    expect(all('item').length).toBe(2);
+  });
+
+  it('says so when no doctors or pharmacies are assigned', () => {
+    expect(start(null).all('nobody').length).toBe(0);
+    TestBed.resetTestingModule();
+    expect(start(null, { ...options, doctors: [] }).all('nobody').length).toBe(1);
   });
 
   it('is read only once sent or approved', () => {
