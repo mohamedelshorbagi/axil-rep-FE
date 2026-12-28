@@ -1,7 +1,7 @@
+import { EmptyState, ErrorState } from '../../../shared/state/state';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Message } from 'primeng/message';
 import { Tag } from 'primeng/tag';
 import { Doctor, DoctorsApi, LinkedPharmacy } from '../../../core/doctors/doctors.api';
 import { I18nService } from '../../../core/i18n/i18n.service';
@@ -12,7 +12,7 @@ import { DoctorRequest, RepApi, RepVisit } from '../../../core/rep/rep.api';
 /** One doctor: profile, visiting rules, linked pharmacies, requests and past visits; start a visit here or at a pharmacy. */
 @Component({
   selector: 'app-rep-doctor',
-  imports: [DatePipe, RouterLink, Message, Tag, TPipe],
+  imports: [DatePipe, RouterLink, Tag, TPipe, EmptyState, ErrorState],
   templateUrl: './doctor-profile.html',
   styleUrl: './doctor-profile.scss',
 })

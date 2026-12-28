@@ -1,3 +1,6 @@
+import { Icon } from '../../../shared/icon/icon';
+import { StatusChip } from '../../../shared/status/status';
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
@@ -9,7 +12,6 @@ import { InputNumber } from 'primeng/inputnumber';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { Paginator, PaginatorState } from 'primeng/paginator';
-import { Tag } from 'primeng/tag';
 import { Textarea } from 'primeng/textarea';
 import { DeskApi, DeskOrder, DeskOrderSummary, QuantityEdit, deskActions } from '../../../core/orders/desk.api';
 import { PharmacySmsCard } from '../pharmacy-sms-card/pharmacy-sms-card';
@@ -48,7 +50,7 @@ type Mode = 'edit' | 'reject' | 'cancel' | null;
 /** Tele sales: the queue of incoming orders, quantity changes, accept, reject and cancel. */
 @Component({
   selector: 'app-order-desk',
-  imports: [FormsModule, DatePipe, Button, PharmacySmsCard, InputNumber, InputText, Message, Paginator, Tag, Textarea, TPipe],
+  imports: [FormsModule, DatePipe, Button, PharmacySmsCard, InputNumber, InputText, Message, Paginator, Textarea, TPipe, EmptyState, ErrorState, Skeleton, StatusChip, Icon],
   templateUrl: './order-desk.html',
   styleUrl: './order-desk.scss',
 })

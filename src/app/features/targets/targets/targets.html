@@ -6,12 +6,13 @@
 </div>
 
 @if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
-@if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (loadFailed()) { <app-error data-testid="load-error" [text]="'orders.err.failed' | t" (retry)="load()" /> }
 @if (report(); as r) {
-  @if (r.lines.length === 0) { <p class="muted" data-testid="empty">{{ 'targets.empty' | t }}</p> }
+  @if (r.lines.length === 0) { <app-empty data-testid="empty" [text]="'targets.empty' | t" /> }
   @else {
+      <app-columns [table]="cols1" key="targets-1" />
     <div class="scroll">
-      <table class="tbl" data-testid="report">
+      <table #cols1 class="tbl" data-testid="report">
         <thead><tr><th>{{ 'plans.rep' | t }}</th><th>{{ 'targets.metric' | t }}</th><th class="r">{{ 'targets.target' | t }}</th><th class="r">{{ 'targets.achieved' | t }}</th><th class="r">%</th></tr></thead>
         <tbody>
           @for (l of r.lines; track l.repId + l.metric) {

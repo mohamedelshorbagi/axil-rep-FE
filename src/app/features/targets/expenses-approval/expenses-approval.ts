@@ -1,3 +1,5 @@
+import { StatusChip } from '../../../shared/status/status';
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -5,7 +7,6 @@ import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { Message } from 'primeng/message';
 import { Paginator, PaginatorState } from 'primeng/paginator';
-import { Tag } from 'primeng/tag';
 import { Textarea } from 'primeng/textarea';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TPipe } from '../../../core/i18n/t.pipe';
@@ -16,7 +17,7 @@ const PAGE_SIZE = 20;
 /** Managers decide reps' expense claims in their areas: approve, or reject with a reason. The receipt file itself cannot be shown until file storage exists. */
 @Component({
   selector: 'app-expenses-approval',
-  imports: [FormsModule, Button, Dialog, Message, Paginator, Tag, Textarea, TPipe],
+  imports: [FormsModule, Button, Dialog, Message, Paginator, Textarea, TPipe, EmptyState, ErrorState, Skeleton, StatusChip],
   templateUrl: './expenses-approval.html',
   styleUrl: './expenses-approval.scss',
 })
@@ -68,7 +69,7 @@ export class ExpensesApproval implements OnInit {
     });
   }
 
-  private load(): void {
+  protected load(): void {
     this.api.expenses(this.status(), this.first(), PAGE_SIZE).subscribe({
       next: (p) => { this.items.set(p.items); this.total.set(p.total); this.totalAmount.set(p.totalAmount); this.loaded.set(true); this.loadFailed.set(false); },
       error: () => this.loadFailed.set(true),

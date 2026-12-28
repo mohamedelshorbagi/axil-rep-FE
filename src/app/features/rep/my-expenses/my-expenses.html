@@ -27,8 +27,9 @@
 
 <section class="rp-card">
   @if (items().length > 0) {
+      <app-columns [table]="cols1" key="my-expenses-1" />
     <div class="rp-scroll">
-      <table class="rp-table">
+      <table #cols1 class="rp-table">
         <thead><tr>
           <th>{{ 'rep.col.date' | t }}</th><th>{{ 'rep.col.type' | t }}</th><th class="num">{{ 'rep.col.amount' | t }}</th><th>{{ 'rep.col.status' | t }}</th><th>{{ 'rep.col.note' | t }}</th>
         </tr></thead>
@@ -38,12 +39,12 @@
               <td><bdi dir="ltr">{{ x.expenseDate }}</bdi></td>
               <td>{{ lang() === 'ar' ? x.typeNameAr : x.typeNameEn }}</td>
               <td class="num"><bdi dir="ltr">{{ x.amount.toFixed(2) }}</bdi></td>
-              <td><p-tag [severity]="x.status === 'approved' ? 'success' : x.status === 'rejected' ? 'danger' : 'info'" [value]="'expenses.status.' + x.status | t" /></td>
+              <td><app-status [status]="x.status" [label]="'expenses.status.' + x.status | t" /></td>
               <td>{{ x.rejectReason || x.description || '—' }}</td>
             </tr>
           }
         </tbody>
       </table>
     </div>
-  } @else { <p class="muted" data-testid="empty">{{ 'expenses.empty' | t }}</p> }
+  } @else { <app-empty data-testid="empty" [text]="'expenses.empty' | t" /> }
 </section>

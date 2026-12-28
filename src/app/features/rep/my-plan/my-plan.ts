@@ -1,3 +1,5 @@
+import { StatusChip } from '../../../shared/status/status';
+import { EmptyState, ErrorState } from '../../../shared/state/state';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -28,7 +30,7 @@ export function draftWeek(week: PlanWeek): DraftDay[] {
  */
 @Component({
   selector: 'app-rep-plan',
-  imports: [FormsModule, Button, Message, Tag, TPipe, Icon],
+  imports: [FormsModule, Button, Message, Tag, TPipe, Icon, EmptyState, ErrorState, StatusChip],
   templateUrl: './my-plan.html',
 })
 export class RepPlan implements OnInit {

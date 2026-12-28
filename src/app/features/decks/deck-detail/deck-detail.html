@@ -7,7 +7,7 @@
   </form>
 
   <h3>{{ 'decks.versions' | t }}</h3>
-  @if (o.versions.length === 0) { <p class="muted">{{ 'decks.noVersions' | t }}</p> }
+  @if (o.versions.length === 0) { <app-empty [text]="'decks.noVersions' | t" /> }
   @for (v of o.versions; track v.id) {
     <div class="version" data-testid="version">
       <b><bdi dir="ltr">v{{ v.versionNo }}</bdi></b>

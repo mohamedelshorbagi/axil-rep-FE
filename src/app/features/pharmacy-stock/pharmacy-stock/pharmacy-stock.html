@@ -11,8 +11,8 @@
 @if (chosen(); as c) {
   <h2 data-testid="chosen">{{ c.name }}</h2>
   @if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
-  @if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
-  @if (loaded() && lines().length === 0) { <p class="muted" data-testid="empty">{{ 'pstock.empty' | t }}</p> }
+  @if (loadFailed()) { <app-error data-testid="load-error" [text]="'orders.err.failed' | t" (retry)="load()" /> }
+  @if (loaded() && lines().length === 0) { <app-empty data-testid="empty" [text]="'pstock.empty' | t" /> }
   @if (lines().length > 0) {
     <div class="scroll"><table class="tbl" data-testid="latest">
       <thead><tr><th>{{ 'pstock.product' | t }}</th><th class="r">{{ 'pstock.quantity' | t }}</th><th>{{ 'pstock.recordedAt' | t }}</th><th></th></tr></thead>

@@ -1,3 +1,5 @@
+import { Icon } from '../../../shared/icon/icon';
+import { EmptyState } from '../../../shared/state/state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -10,7 +12,7 @@ import { NOT_VISITED_TYPES, REPORTS, ReportFilters, ReportKey, ReportTable, Repo
 /** Management reports: choose one, set its filters, see the table, download it as CSV or print it. What a user sees is limited to their areas by the server. */
 @Component({
   selector: 'app-reports',
-  imports: [FormsModule, Button, Message, TPipe],
+  imports: [FormsModule, Button, Message, TPipe, EmptyState, Icon],
   templateUrl: './reports.html',
   styleUrl: './reports.scss',
 })

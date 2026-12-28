@@ -1,5 +1,5 @@
 <header class="page-head"><div><h1>{{ 'points.title' | t }}</h1><p class="muted">{{ 'points.subtitle' | t }}</p></div></header>
-@if (failed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (failed()) { <app-error data-testid="load-error" [text]="'orders.err.failed' | t" (retry)="failed.set(false); ngOnInit()" /> }
 
 @if (summary(); as s) {
   <section class="balance" data-testid="balance">

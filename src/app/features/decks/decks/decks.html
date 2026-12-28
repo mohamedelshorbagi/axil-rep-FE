@@ -11,7 +11,7 @@
   }
 </div>
 
-@if (loaded() && shown().length === 0) { <p class="muted" data-testid="empty">{{ 'decks.empty' | t }}</p> }
+@if (loaded() && shown().length === 0) { <app-empty data-testid="empty" [text]="'decks.empty' | t" /> }
 <div class="gallery">
   @for (c of shown(); track c.deck.id) {
     <article class="deck" data-testid="deck">
@@ -40,7 +40,7 @@
   }
 </div>
 
-<p-dialog [visible]="uploading()" (visibleChange)="uploading.set($event)" [modal]="true" [header]="'decks.uploadTitle' | t" [style]="{ width: '34rem', maxWidth: '95vw' }">
+<p-dialog [visible]="uploading()" (visibleChange)="uploading.set($event)" [modal]="true" [header]="'decks.uploadTitle' | t" styleClass="dlg-md">
   <form class="form" (ngSubmit)="create()" data-testid="upload-form">
     <label class="drop" (dragover)="$event.preventDefault()" (drop)="drop($event)">
       <app-icon name="layers" />
@@ -67,6 +67,6 @@
   </form>
 </p-dialog>
 
-<p-dialog [visible]="openId() !== null" (visibleChange)="$event || openId.set(null)" [modal]="true" [header]="openTitle()" [style]="{ width: '52rem', maxWidth: '95vw' }">
+<p-drawer [visible]="openId() !== null" (visibleChange)="$event || openId.set(null)" [modal]="true" [header]="openTitle()" styleClass="drawer-lg" [position]="drawerSide()">
   @if (openId(); as id) { <app-deck-detail [deckId]="id" (changed)="load()" /> }
-</p-dialog>
+</p-drawer>

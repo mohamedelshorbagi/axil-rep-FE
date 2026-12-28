@@ -10,12 +10,14 @@
   <input pInputText type="search" [(ngModel)]="search" (keyup.enter)="reload()" [placeholder]="'registrations.search' | t" data-testid="search" />
   <p-button severity="secondary" [label]="'common.search' | t" (onClick)="reload()" />
 </div>
+<app-saved-filters key="registrations" [target]="filterTarget" [fields]="savedFields" (changed)="reload()" />
 
 @if (notice(); as n) {
   <p-message [severity]="n.severity" [closable]="true" (onClose)="notice.set(null)" data-testid="notice">{{ n.text }}</p-message>
 }
 
-<table class="grid">
+<app-columns [table]="cols1" key="registrations-1" />
+<table #cols1 class="grid">
   <thead>
     <tr>
       <th>{{ 'registrations.submitted' | t }}</th>
@@ -35,7 +37,7 @@
           @if (it.possibleMatch) { <p-tag severity="warn" [value]="'registrations.possibleMatch' | t" data-testid="match-chip" /> }
         </td>
         <td class="ltr">{{ it.request.phone }}</td>
-        <td><p-tag [severity]="severity(it.request.status)" [value]="'registrations.st.' + it.request.status | t" /></td>
+        <td><app-status [status]="it.request.status" [label]="'registrations.st.' + it.request.status | t" /></td>
         <td class="row-actions"><p-button severity="secondary" [text]="true" [label]="'registrations.review' | t" (onClick)="open(it)" data-testid="open" /></td>
       </tr>
     } @empty {
@@ -45,7 +47,7 @@
 </table>
 <p-paginator [rows]="pageSize" [first]="first()" [totalRecords]="total()" (onPageChange)="page($event)" />
 
-<p-dialog [visible]="detail() !== null" (visibleChange)="$event ? null : closeDetail()" [modal]="true" [style]="{ width: '52rem', maxWidth: '95vw' }" [header]="'registrations.details' | t">
+<p-drawer [visible]="detail() !== null" (visibleChange)="$event ? null : closeDetail()" [modal]="true" styleClass="drawer-lg" [position]="drawerSide()" [header]="'registrations.details' | t">
   @if (detail(); as d) {
     <div class="detail" data-testid="detail">
       <dl>
@@ -72,10 +74,10 @@
       @if (d.request.documents.length) {
         <div class="docs">
           @for (doc of d.request.documents; track doc.id) {
-            <p-button severity="secondary" icon="pi pi-file" [label]="docLabel(doc)" (onClick)="openDocument(d, doc)" data-testid="doc" />
+            <p-button severity="secondary" [label]="docLabel(doc)" (onClick)="openDocument(d, doc)" data-testid="doc"><ng-template #icon><app-icon name="file" /></ng-template></p-button>
           }
         </div>
-      } @else { <p class="muted">{{ 'registrations.noDocuments' | t }}</p> }
+      } @else { <app-empty [text]="'registrations.noDocuments' | t" /> }
 
       @if (d.request.status === 'pending') {
         @if (!d.request.requestedCode) {
@@ -103,7 +105,7 @@
           }
         }
         @if (actionError()) { <p-message severity="error" data-testid="action-error">{{ actionError() }}</p-message> }
-        <div class="dialog-actions">
+        <div class="save-bar">
           <p-button severity="danger" [outlined]="true" [label]="'registrations.reject' | t" (onClick)="openReject()" data-testid="reject" />
           <p-button [label]="'registrations.accept' | t" [loading]="busy()" (onClick)="accept(d)" data-testid="accept" />
         </div>
@@ -114,9 +116,9 @@
       }
     </div>
   }
-</p-dialog>
+</p-drawer>
 
-<p-dialog [visible]="rejectOpen()" (visibleChange)="rejectOpen.set($event)" [modal]="true" [style]="{ width: '32rem', maxWidth: '95vw' }" [header]="'registrations.rejectTitle' | t">
+<p-dialog [visible]="rejectOpen()" (visibleChange)="rejectOpen.set($event)" [modal]="true" styleClass="dlg-md" [header]="'registrations.rejectTitle' | t">
   <form class="form" (ngSubmit)="reject()" novalidate data-testid="reject-form">
     <label for="reason">{{ 'registrations.reason' | t }}</label>
     <textarea pTextarea id="reason" name="reason" rows="4" [(ngModel)]="reason" [fluid]="true" [placeholder]="'registrations.reasonHint' | t" data-testid="reason"></textarea>

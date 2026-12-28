@@ -1,3 +1,7 @@
+import { Icon } from '../../../shared/icon/icon';
+import { Columns } from '../../../shared/columns/columns';
+import { SavedFilters } from '../../../shared/saved-filters/saved-filters';
+import { FilterField } from '../../../shared/saved-filters/saved-filters';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -46,7 +50,7 @@ export function validateProduct(f: ProductInput): Record<string, string> {
 /** W-24: the product list and the edit dialog (English and Arabic fields), plus the availability switch. */
 @Component({
   selector: 'app-products',
-  imports: [FormsModule, Button, Checkbox, Dialog, InputNumber, InputText, Message, Paginator, Select, Tag, Textarea, TPipe],
+  imports: [FormsModule, Button, Checkbox, Dialog, InputNumber, InputText, Message, Paginator, Select, Tag, Textarea, TPipe, SavedFilters, Columns, Icon],
   templateUrl: './products.html',
   styleUrls: ['../../admin/admin.scss', './products.scss'],
 })
@@ -211,4 +215,11 @@ export class Products implements OnInit {
       descriptionEn: null, descriptionAr: null, useEn: null, useAr: null, howToEn: null, howToAr: null, storageEn: null, storageAr: null, active: true,
     };
   }
+
+  protected readonly filterTarget = this;
+  protected readonly savedFields: FilterField[] = [
+    { key: 'search', label: 'common.search' },
+    { key: 'lineId', label: 'products.allLines', text: (v: unknown) => { const l = this.lines().find((x) => x.id === v); return l && l[this.lineLabelField()]; } },
+    { key: 'includeInactive', label: 'products.showInactive' },
+  ];
 }

@@ -15,10 +15,11 @@
 @if (error(); as e) { <p-message severity="error" data-testid="error">{{ e }}</p-message> }
 
 @if (report(); as r) {
-  @if (r.doctors.length === 0) { <p class="muted" data-testid="empty">{{ 'frequency.none' | t }}</p> }
+  @if (r.doctors.length === 0) { <app-empty data-testid="empty" [text]="'frequency.none' | t" /> }
   @else {
+      <app-columns [table]="cols1" key="frequency-1" />
     <div class="scroll">
-      <table class="tbl">
+      <table #cols1 class="tbl">
         <thead><tr>
           <th>{{ 'frequency.doctor' | t }}</th><th>{{ 'coreRate.actual' | t }}</th><th>{{ 'visit.type.1' | t }}</th><th>{{ 'visit.type.2' | t }}</th>
           <th>{{ 'visit.type.3' | t }}</th><th>{{ 'frequency.byEmployee' | t }}</th>

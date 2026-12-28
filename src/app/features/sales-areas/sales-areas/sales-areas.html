@@ -21,8 +21,9 @@
       <p-button size="small" severity="secondary" variant="text" [label]="'salesAreas.close' | t" (onClick)="form.set(null)" />
     </div>
   }
+    <app-columns [table]="cols1" key="sales-areas-1" />
   <div class="scroll">
-    <table class="tbl">
+    <table #cols1 class="tbl">
       <thead><tr><th>{{ 'salesAreas.code' | t }}</th><th>{{ 'salesAreas.name' | t }}</th><th class="r">{{ 'salesAreas.count' | t }}</th><th></th></tr></thead>
       <tbody>
         @for (a of shownAreas(); track a.id) {
@@ -52,9 +53,10 @@
     } @else { <small class="muted" data-testid="no-staff">{{ 'salesAreas.noStaff' | t }}</small> }
     <p-button size="small" [label]="'salesAreas.assign' | t" [disabled]="busy() || selected().size === 0 || !(toArea || toTele || toRep)" (onClick)="assign()" data-testid="assign" />
   </div>
-  @if (loaded() && rows().length === 0) { <p class="muted" data-testid="empty">{{ 'salesAreas.empty' | t }}</p> }
+  @if (loaded() && rows().length === 0) { <app-empty data-testid="empty" [text]="'salesAreas.empty' | t" /> }
+    <app-columns [table]="cols2" key="sales-areas-2" />
   <div class="scroll">
-    <table class="tbl">
+    <table #cols2 class="tbl">
       <thead><tr>
         <th><input type="checkbox" [checked]="allSelected()" (change)="toggleAll()" [attr.aria-label]="'salesAreas.selectAll' | t" data-testid="select-all" /></th>
         <th>{{ 'salesAreas.code' | t }}</th><th>{{ 'salesAreas.pharmacy' | t }}</th><th>{{ 'salesAreas.area' | t }}</th><th>{{ 'salesAreas.tele' | t }}</th><th>{{ 'salesAreas.rep' | t }}</th>

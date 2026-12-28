@@ -1,8 +1,10 @@
+import { Columns } from '../../../shared/columns/columns';
+import { StatusChip } from '../../../shared/status/status';
+import { EmptyState } from '../../../shared/state/state';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
-import { Tag } from 'primeng/tag';
 import { concatMap } from 'rxjs';
 import { FilesApi } from '../../../core/files/files.api';
 import { I18nService } from '../../../core/i18n/i18n.service';
@@ -15,7 +17,7 @@ const RECEIPT_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf
 /** The rep's expense claims: send one with its receipt, and follow the manager's decision. */
 @Component({
   selector: 'app-rep-expenses',
-  imports: [FormsModule, Button, Message, Tag, TPipe],
+  imports: [FormsModule, Button, Message, TPipe, EmptyState, StatusChip, Columns],
   templateUrl: './my-expenses.html',
 })
 export class RepExpenses implements OnInit {

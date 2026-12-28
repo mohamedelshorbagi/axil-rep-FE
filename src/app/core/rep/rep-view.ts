@@ -8,7 +8,7 @@ export const named = (list: Named[], id: string | null, lang: string): string =>
 
 /** A yyyy-mm-dd day in words of the screen's language. */
 export function formatDay(day: string, lang: string, options: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' }): string {
-  return new Intl.DateTimeFormat(lang === 'ar' ? 'ar' : 'en-GB', { ...options, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+  return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-u-nu-latn' : 'en-GB', { ...options, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 }
 
 /** ISO week number of the week that starts on this day (a week may start on Sunday, so the day after decides). */

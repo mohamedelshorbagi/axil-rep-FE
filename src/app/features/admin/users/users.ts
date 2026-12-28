@@ -1,3 +1,7 @@
+import { Icon } from '../../../shared/icon/icon';
+import { Columns } from '../../../shared/columns/columns';
+import { SavedFilters } from '../../../shared/saved-filters/saved-filters';
+import { FilterField } from '../../../shared/saved-filters/saved-filters';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -23,7 +27,7 @@ const GLOBAL: Scope = { type: 'global', ref: null };
 /** W-31: users and roles. Table, add/edit dialog, activate/deactivate, send password link. */
 @Component({
   selector: 'app-admin-users',
-  imports: [DatePipe, FormsModule, Button, Checkbox, Dialog, InputText, Message, MultiSelect, Paginator, Select, Tag, TPipe],
+  imports: [DatePipe, FormsModule, Button, Checkbox, Dialog, InputText, Message, MultiSelect, Paginator, Select, Tag, TPipe, SavedFilters, Columns, Icon],
   templateUrl: './users.html',
   styleUrl: '../admin.scss',
 })
@@ -211,6 +215,12 @@ export class AdminUsers implements OnInit {
   private blank(): UserForm {
     return { fullName: '', email: null, phone: null, locale: this.i18n.lang(), managerId: null };
   }
+
+  protected readonly filterTarget = this;
+  protected readonly savedFields: FilterField[] = [
+    { key: 'search', label: 'common.search' },
+    { key: 'status', label: 'users.status', text: (v: unknown) => this.statusOptions().find((o) => o.value === v)?.label },
+  ];
 }
 
 function sameSet(a: readonly string[], b: readonly string[]): boolean {

@@ -3,7 +3,7 @@
     <h1>{{ 'master.title' | t }}</h1>
     <p class="muted">{{ 'master.subtitle' | t }}</p>
   </div>
-  <p-button [label]="'master.add' | t" icon="pi pi-plus" (onClick)="openForm(null)" data-testid="add-item" />
+  <p-button [label]="'master.add' | t" (onClick)="openForm(null)" data-testid="add-item"><ng-template #icon><app-icon name="plus" /></ng-template></p-button>
 </header>
 
 <p-tabs [value]="list()" (valueChange)="select($any($event))">
@@ -18,7 +18,8 @@
   <p-message [severity]="n.severity" [closable]="true" (onClose)="notice.set(null)" data-testid="notice">{{ n.text }}</p-message>
 }
 
-<table class="grid">
+<app-columns [table]="cols1" key="master-data-1" />
+<table #cols1 class="grid">
   <thead>
     <tr>
       <th>{{ 'master.code' | t }}</th>
@@ -58,7 +59,7 @@
   [visible]="formOpen()"
   (visibleChange)="formOpen.set($event)"
   [modal]="true"
-  [style]="{ width: '30rem', maxWidth: '95vw' }"
+  styleClass="dlg-sm"
   [header]="(editing() ? 'master.edit' : 'master.add') | t"
 >
   <form class="form" (ngSubmit)="saveForm()" (input)="revalidate()" novalidate data-testid="master-form">
@@ -130,7 +131,7 @@
   [visible]="deleting() !== null"
   (visibleChange)="!$event && deleting.set(null)"
   [modal]="true"
-  [style]="{ width: '26rem', maxWidth: '95vw' }"
+  styleClass="dlg-sm"
   [header]="'master.delete' | t"
 >
   <p>{{ 'master.deleteText' | t }} <b>{{ deleting()?.nameEn }}</b></p>

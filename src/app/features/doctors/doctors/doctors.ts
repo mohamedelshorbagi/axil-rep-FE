@@ -1,3 +1,7 @@
+import { Icon } from '../../../shared/icon/icon';
+import { SavedFilters } from '../../../shared/saved-filters/saved-filters';
+import { FilterField } from '../../../shared/saved-filters/saved-filters';
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
@@ -33,7 +37,7 @@ function apiMessage(e: unknown): string | null {
 /** Doctors: a searchable list, manual add and edit, linked pharmacies, assigning and moving a doctor to a rep with its history. */
 @Component({
   selector: 'app-doctors',
-  imports: [FormsModule, DatePipe, Button, Checkbox, Dialog, InputNumber, InputText, Message, Paginator, Tag, TPipe],
+  imports: [FormsModule, DatePipe, Button, Checkbox, Dialog, InputNumber, InputText, Message, Paginator, Tag, TPipe, EmptyState, ErrorState, Skeleton, SavedFilters, Icon],
   templateUrl: './doctors.html',
   styleUrl: './doctors.scss',
 })
@@ -226,4 +230,14 @@ export class Doctors implements OnInit {
     this.busy.set(false);
     this.notice.set({ severity: 'error', text: apiMessage(e) ?? this.i18n.t('orders.err.failed') });
   }
+
+  protected readonly savedFields: FilterField[] = [
+    { key: 'search', label: 'common.search' },
+    { key: 'areaId', label: 'doctors.anyArea', text: (v: unknown) => this.lookup(this.areas(), v as string) },
+    { key: 'specialtyId', label: 'doctors.anySpecialty', text: (v: unknown) => this.lookup(this.specialties(), v as string) },
+    { key: 'classId', label: 'doctors.anyClass', text: (v: unknown) => this.lookup(this.classes(), v as string) },
+    { key: 'repId', label: 'doctors.anyRep', text: (v: unknown) => this.reps().find((r) => r.id === v)?.fullName },
+    { key: 'unassigned', label: 'doctors.unassigned' },
+    { key: 'includeInactive', label: 'doctors.inactive' },
+  ];
 }

@@ -1,3 +1,6 @@
+import { Columns } from '../../../shared/columns/columns';
+import { StatusChip } from '../../../shared/status/status';
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -5,7 +8,6 @@ import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { Message } from 'primeng/message';
 import { Paginator, PaginatorState } from 'primeng/paginator';
-import { Tag } from 'primeng/tag';
 import { DistrictApi, JOINT_STATUSES, JointVisit } from '../../../core/district/district.api';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TPipe } from '../../../core/i18n/t.pipe';
@@ -22,7 +24,7 @@ export function validProposal(value: string, now: number = Date.now()): boolean 
 /** Doctors ask for the manager through the rep. Confirming adds the visit to both plans; the manager can also propose another time. */
 @Component({
   selector: 'app-joint-visits',
-  imports: [InitialsPipe, FormsModule, Button, Dialog, Message, Paginator, Tag, TPipe],
+  imports: [InitialsPipe, FormsModule, Button, Dialog, Message, Paginator, TPipe, EmptyState, ErrorState, Skeleton, StatusChip, Columns],
   templateUrl: './joint-visits.html',
   styleUrl: './joint-visits.scss',
 })
@@ -78,7 +80,7 @@ export class JointVisits implements OnInit {
   }
 
   protected when(iso: string): string {
-    return new Intl.DateTimeFormat(this.lang() === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+    return new Intl.DateTimeFormat(this.lang() === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
   }
   protected sev(s: string): 'success' | 'info' { return s === 'confirmed' ? 'success' : 'info'; }
 }

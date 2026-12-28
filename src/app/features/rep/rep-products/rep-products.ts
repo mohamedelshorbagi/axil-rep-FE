@@ -1,6 +1,6 @@
+import { EmptyState, ErrorState } from '../../../shared/state/state';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Message } from 'primeng/message';
 import { Button } from 'primeng/button';
 import { Tag } from 'primeng/tag';
 import { Product } from '../../../core/catalog/catalog.api';
@@ -12,7 +12,7 @@ import { DeckPlayer } from '../deck-player/deck-player';
 /** Product information a rep looks up in front of a doctor, with the published presentations of its line. */
 @Component({
   selector: 'app-rep-products',
-  imports: [FormsModule, Button, Message, Tag, TPipe, DeckPlayer],
+  imports: [FormsModule, Button, Tag, TPipe, DeckPlayer, EmptyState, ErrorState],
   templateUrl: './rep-products.html',
   styleUrl: './rep-products.scss',
 })

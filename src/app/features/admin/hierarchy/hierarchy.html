@@ -32,7 +32,7 @@
 </ng-template>
 
 @if (loading()) {
-  <p class="muted">{{ 'common.loading' | t }}</p>
+  <app-skeleton />
 } @else {
   <div class="trees">
     @for (tree of trees(); track tree.kind) {
@@ -41,7 +41,7 @@
         @if (tree.roots.length) {
           <ng-container *ngTemplateOutlet="branch; context: { $implicit: tree.roots }" />
         } @else {
-          <p class="muted">{{ 'emp.empty' | t }}</p>
+          <app-empty [text]="'emp.empty' | t" />
         }
         @if (tree.unplaced.length) {
           <div class="unplaced" [attr.data-testid]="'unplaced-' + tree.kind">
@@ -59,7 +59,7 @@
   [visible]="editing() !== null"
   (visibleChange)="!$event && editing.set(null)"
   [modal]="true"
-  [style]="{ width: '28rem', maxWidth: '95vw' }"
+  styleClass="dlg-sm"
   [header]="'emp.change' | t"
 >
   @if (editing(); as m) {

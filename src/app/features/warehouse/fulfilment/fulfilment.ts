@@ -1,3 +1,5 @@
+import { Icon } from '../../../shared/icon/icon';
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
@@ -29,7 +31,7 @@ function apiMessage(e: unknown): string | null {
 /** Warehouse: accepted orders waiting to be prepared, the batch pick plan, sending less, dispatch to a delivery rep, and the printed receipt. */
 @Component({
   selector: 'app-fulfilment',
-  imports: [FormsModule, DatePipe, Button, InputNumber, Message, Paginator, Tag, Textarea, TPipe],
+  imports: [FormsModule, DatePipe, Button, InputNumber, Message, Paginator, Tag, Textarea, TPipe, EmptyState, ErrorState, Skeleton, Icon],
   templateUrl: './fulfilment.html',
   styleUrl: './fulfilment.scss',
 })
@@ -78,7 +80,7 @@ export class Fulfilment implements OnInit {
     this.load();
   }
 
-  private load(): void {
+  protected load(): void {
     this.api.queue(this.status(), this.first(), PAGE_SIZE).subscribe({
       next: (r) => { this.items.set(r.items); this.total.set(r.total); this.loaded.set(true); this.loadFailed.set(false); },
       error: () => this.loadFailed.set(true),

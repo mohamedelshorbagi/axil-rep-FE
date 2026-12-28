@@ -1,3 +1,5 @@
+import { StatusChip } from '../../../shared/status/status';
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
@@ -7,7 +9,6 @@ import { InputNumber } from 'primeng/inputnumber';
 import { Message } from 'primeng/message';
 import { Paginator, PaginatorState } from 'primeng/paginator';
 import { Select } from 'primeng/select';
-import { Tag } from 'primeng/tag';
 import { Textarea } from 'primeng/textarea';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TPipe } from '../../../core/i18n/t.pipe';
@@ -29,7 +30,7 @@ export function validateRejectReason(reason: string): string | null {
 /** Sales manager: the requests for a special discount. The value must be entered before approving. */
 @Component({
   selector: 'app-special-discounts',
-  imports: [FormsModule, DatePipe, Button, InputNumber, Message, Paginator, Select, Tag, Textarea, TPipe],
+  imports: [FormsModule, DatePipe, Button, InputNumber, Message, Paginator, Select, Textarea, TPipe, EmptyState, ErrorState, Skeleton, StatusChip],
   templateUrl: './special-discounts.html',
   styleUrl: './special-discounts.scss',
 })

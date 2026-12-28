@@ -1,0 +1,19 @@
+@let active = chips();
+@if (active.length || saved().length) {
+  <div class="row">
+    @for (c of active; track c.key) {
+      <span class="chip primary">{{ c.text }}<button type="button" [attr.aria-label]="('filters.remove' | t) + ' ' + c.text" (click)="remove(c.key)" data-testid="chip-remove"><app-icon name="x" /></button></span>
+    }
+    @for (s of saved(); track s.name) {
+      <span class="chip saved"><button type="button" class="use" (click)="use(s)" data-testid="saved-filter"><app-icon name="bookmark" />{{ s.name }}</button><button type="button" [attr.aria-label]="('filters.remove' | t) + ' ' + s.name" (click)="forget(s.name)" data-testid="saved-remove"><app-icon name="x" /></button></span>
+    }
+    @if (active.length) {
+      @if (naming()) {
+        <input [(ngModel)]="name" maxlength="40" [placeholder]="'filters.name' | t" [attr.aria-label]="'filters.name' | t" (keydown.enter)="save()" (keydown.escape)="naming.set(false)" data-testid="filter-name" />
+        <button type="button" class="act" (click)="save()" data-testid="filter-save">{{ 'filters.save' | t }}</button>
+      } @else {
+        <button type="button" class="act" (click)="naming.set(true)" data-testid="filter-saveas">{{ 'filters.saveAs' | t }}</button>
+      }
+    }
+  </div>
+}

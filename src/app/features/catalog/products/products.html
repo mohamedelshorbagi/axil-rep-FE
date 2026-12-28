@@ -4,7 +4,7 @@
     <p class="muted">{{ 'products.subtitle' | t }}</p>
   </div>
   @if (canManage) {
-    <p-button [label]="'products.add' | t" icon="pi pi-plus" (onClick)="openForm(null)" data-testid="add-product" />
+    <p-button [label]="'products.add' | t" (onClick)="openForm(null)" data-testid="add-product"><ng-template #icon><app-icon name="plus" /></ng-template></p-button>
   }
 </header>
 
@@ -28,12 +28,14 @@
   }
   <p-button severity="secondary" [label]="'common.search' | t" (onClick)="reload()" />
 </div>
+<app-saved-filters key="products" [target]="filterTarget" [fields]="savedFields" (changed)="reload()" />
 
 @if (notice(); as n) {
   <p-message [severity]="n.severity" [closable]="true" (onClose)="notice.set(null)" data-testid="notice">{{ n.text }}</p-message>
 }
 
-<table class="grid">
+<app-columns [table]="cols1" key="products-1" />
+<table #cols1 class="grid">
   <thead>
     <tr>
       <th>{{ 'master.code' | t }}</th>
@@ -95,7 +97,7 @@
   [visible]="formOpen()"
   (visibleChange)="formOpen.set($event)"
   [modal]="true"
-  [style]="{ width: '44rem', maxWidth: '95vw' }"
+  styleClass="dlg-lg"
   [header]="(editing() ? 'products.edit' : 'products.add') | t"
 >
   <form class="form" (ngSubmit)="saveForm()" (input)="revalidate()" novalidate data-testid="product-form">

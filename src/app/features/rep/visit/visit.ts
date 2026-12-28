@@ -1,3 +1,5 @@
+import { StatusChip } from '../../../shared/status/status';
+import { EmptyState, ErrorState } from '../../../shared/state/state';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -25,7 +27,7 @@ import { Recording, VoiceRecorder } from '../voice-recorder/voice-recorder';
  */
 @Component({
   selector: 'app-rep-visit',
-  imports: [DatePipe, DecimalPipe, FormsModule, Button, Message, Tag, Textarea, TPipe, DeckPlayer, SignaturePad, VoiceRecorder, RepVisitSummary],
+  imports: [DatePipe, DecimalPipe, FormsModule, Button, Message, Tag, Textarea, TPipe, DeckPlayer, SignaturePad, VoiceRecorder, RepVisitSummary, EmptyState, ErrorState, StatusChip],
   templateUrl: './visit.html',
   styleUrl: './visit.scss',
 })

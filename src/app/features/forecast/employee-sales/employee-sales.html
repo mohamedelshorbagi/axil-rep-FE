@@ -15,8 +15,9 @@
 @if (preview(); as p) {
   <section data-testid="preview">
     <p data-testid="summary"><strong>{{ p.valid }}</strong> {{ 'sales.valid' | t }} · <strong>{{ p.invalid }}</strong> {{ 'sales.invalid' | t }} · <strong>{{ p.replaces }}</strong> {{ 'sales.replaces' | t }}</p>
+      <app-columns [table]="cols1" key="employee-sales-1" />
     <div class="scroll">
-      <table class="tbl">
+      <table #cols1 class="tbl">
         <thead><tr><th>#</th><th>{{ 'sales.email' | t }}</th><th>{{ 'sales.month' | t }}</th><th>{{ 'stock.code' | t }}</th><th class="r">{{ 'forecast.qty' | t }}</th><th class="r">{{ 'sales.amount' | t }}</th><th></th></tr></thead>
         <tbody>
           @for (r of p.rows; track r.line) {

@@ -1,9 +1,10 @@
+import { Columns } from '../../../shared/columns/columns';
+import { StatusChip } from '../../../shared/status/status';
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Message } from 'primeng/message';
 import { Paginator, PaginatorState } from 'primeng/paginator';
-import { Tag } from 'primeng/tag';
 import { Product } from '../../../core/catalog/catalog.api';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TPipe } from '../../../core/i18n/t.pipe';
@@ -16,7 +17,7 @@ const PAGE_SIZE = 20;
 @Component({
   selector: 'app-rep-visits',
   styleUrl: './my-visits.scss',
-  imports: [DatePipe, RouterLink, Message, Paginator, Tag, TPipe],
+  imports: [DatePipe, RouterLink, Paginator, TPipe, EmptyState, ErrorState, Skeleton, StatusChip, Columns],
   templateUrl: './my-visits.html',
 })
 export class RepVisits implements OnInit {
@@ -50,7 +51,7 @@ export class RepVisits implements OnInit {
     return p ? (this.i18n.lang() === 'ar' ? p.nameAr : p.nameEn) : '';
   }
 
-  private load(): void {
+  protected load(): void {
     const filters: VisitFilters = { status: '', repId: '', from: '', to: '', flaggedOnly: false };
     this.visitsApi.list(filters, this.first(), PAGE_SIZE).subscribe({
       next: (page) => {

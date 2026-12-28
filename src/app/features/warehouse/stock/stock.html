@@ -4,8 +4,8 @@
     <p class="muted">{{ 'stock.subtitle' | t }}</p>
   </div>
   <div class="head-actions">
-    <p-button severity="secondary" [outlined]="true" icon="pi pi-download" [label]="'stock.export' | t" [disabled]="exporting()" (onClick)="exportCsv()" data-testid="export" />
-    @if (canManage) { <p-button icon="pi pi-plus" [label]="'stock.receive' | t" (onClick)="openReceive(null)" data-testid="receive" /> }
+    <p-button severity="secondary" [outlined]="true" [label]="'stock.export' | t" [disabled]="exporting()" (onClick)="exportCsv()" data-testid="export"><ng-template #icon><app-icon name="download" /></ng-template></p-button>
+    @if (canManage) { <p-button [label]="'stock.receive' | t" (onClick)="openReceive(null)" data-testid="receive"><ng-template #icon><app-icon name="plus" /></ng-template></p-button> }
   </div>
 </header>
 
@@ -21,9 +21,11 @@
   <label class="check"><p-checkbox inputId="low" [binary]="true" [(ngModel)]="lowOnly" (ngModelChange)="reload()" data-testid="low-only" /> {{ 'stock.lowOnly' | t }}</label>
   <p-button severity="secondary" [text]="true" [label]="'stock.searchBtn' | t" (onClick)="reload()" />
 </div>
+<app-saved-filters key="stock" [target]="filterTarget" [fields]="savedFields" (changed)="reload()" />
 
-@if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
-@if (loaded() && items().length === 0 && !loadFailed()) { <p class="muted" data-testid="empty">{{ 'stock.empty' | t }}</p> }
+@if (loadFailed()) { <app-error data-testid="load-error" [text]="'orders.err.failed' | t" (retry)="reload()" /> }
+@if (!loaded() && !loadFailed()) { <app-skeleton /> }
+@if (loaded() && items().length === 0 && !loadFailed()) { <app-empty data-testid="empty" [text]="'stock.empty' | t" /> }
 
 <ul class="products">
   @for (p of items(); track p.productId) {
@@ -51,7 +53,7 @@
             } @else {
               <strong class="ltr" data-testid="min-view">{{ p.minUnits ?? '-' }}</strong>
             }
-            @if (canManage) { <p-button severity="secondary" [text]="true" icon="pi pi-plus" [label]="'stock.receive' | t" (onClick)="openReceive(p)" data-testid="receive-product" /> }
+            @if (canManage) { <p-button severity="secondary" [text]="true" [label]="'stock.receive' | t" (onClick)="openReceive(p)" data-testid="receive-product"><ng-template #icon><app-icon name="plus" /></ng-template></p-button> }
           </div>
 
           @if (batches().length === 0) { <p class="muted" data-testid="no-batches">{{ 'stock.noBatches' | t }}</p> }
@@ -95,7 +97,7 @@
 </ul>
 <p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" [showCurrentPageReport]="false" />
 
-<p-dialog [visible]="mode() !== null" (visibleChange)="$event ? null : closeDialog()" [modal]="true" [style]="{ width: '30rem', maxWidth: '95vw' }" [header]="dialogTitle() | t">
+<p-dialog [visible]="mode() !== null" (visibleChange)="$event ? null : closeDialog()" [modal]="true" styleClass="dlg-sm" [header]="dialogTitle() | t">
   @if (mode(); as m) {
     <form class="form" (ngSubmit)="submit()" novalidate data-testid="stock-form">
       @if (m === 'receive') {

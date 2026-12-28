@@ -1,3 +1,4 @@
+import { Columns } from '../../../shared/columns/columns';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -14,7 +15,7 @@ import { addDays, localDay, serverMessage } from '../../../core/rep/rep.api';
 /** Core Rate: completed doctor visits against the daily target. The server decides whose figures are shown and who may set targets. */
 @Component({
   selector: 'app-core-rate',
-  imports: [FormsModule, Button, Message, TPipe],
+  imports: [FormsModule, Button, Message, TPipe, Columns],
   templateUrl: './core-rate.html',
   styleUrl: './core-rate.scss',
 })

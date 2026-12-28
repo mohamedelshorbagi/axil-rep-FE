@@ -1,6 +1,9 @@
+@if (palette()) { <div class="scrim" aria-hidden="true"></div> }
+<div class="dialog">
 <div class="box">
   <app-icon name="search" />
   <input
+    #field
     type="search"
     role="combobox"
     autocomplete="off"
@@ -12,10 +15,11 @@
     [placeholder]="'search.placeholder' | t"
     [value]="query()"
     (input)="onInput($any($event.target).value)"
-    (focus)="open.set(!!query().trim())"
+    (focus)="open.set(palette() || !!query().trim())"
     (keydown)="onKey($event)"
     data-testid="global-search"
   />
+  <kbd aria-hidden="true">Ctrl K</kbd>
 </div>
 @if (open()) {
   <div class="panel" id="search-results" role="listbox">
@@ -31,3 +35,4 @@
     @else if (!results().length) { <p data-testid="search-empty">{{ 'search.none' | t }}</p> }
   </div>
 }
+</div>

@@ -1,7 +1,7 @@
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Message } from 'primeng/message';
 import { Cell, downloadSheet } from '../../../core/files/spreadsheet';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TPipe } from '../../../core/i18n/t.pipe';
@@ -19,7 +19,7 @@ const WAITING_ICON: Record<WaitingKind, IconName> = { plan: 'clipboard', expense
 /** The district manager's home: how the reps are doing against plan, coverage, samples and the quarter's sales targets. */
 @Component({
   selector: 'app-district-home',
-  imports: [FormsModule, RouterLink, Message, Icon, TPipe],
+  imports: [FormsModule, RouterLink, Icon, TPipe, EmptyState, ErrorState, Skeleton],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
@@ -119,15 +119,15 @@ export class DistrictHome implements OnInit {
   protected waitingIcon(kind: WaitingKind): IconName { return WAITING_ICON[kind]; }
   protected weekIcon(s: WeekPlanStatus): IconName { return s === 'approved' ? 'check' : s === 'waiting' ? 'send' : s === 'sent_back' ? 'x' : 'clock'; }
   protected initials(name: string): string { return name.split(/\s+/).filter(Boolean).slice(-2).map((w) => w[0]).join('').toUpperCase(); }
-  protected money(v: number): string { return new Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG' : 'en-GB', { maximumFractionDigits: 0 }).format(v); }
-  protected millions(v: number): string { return new Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v / 1e6); }
+  protected money(v: number): string { return new Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { maximumFractionDigits: 0 }).format(v); }
+  protected millions(v: number): string { return new Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v / 1e6); }
   protected when(iso: string | null): string {
-    return iso ? new Intl.DateTimeFormat(this.lang() === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)) : '–';
+    return iso ? new Intl.DateTimeFormat(this.lang() === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)) : '–';
   }
   protected dueText(r: WeekPlanRow): string {
     const due = this.data()?.weekPlans.dueDate;
     if (r.visits !== null) return this.fill('district.dash.nVisits', { n: r.visits });
-    return due ? this.fill('district.dash.due', { date: new Intl.DateTimeFormat(this.lang() === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(`${due}T00:00:00`)) }) : '';
+    return due ? this.fill('district.dash.due', { date: new Intl.DateTimeFormat(this.lang() === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(`${due}T00:00:00`)) }) : '';
   }
   protected dayLabel(iso: string): string { return String(Number(iso.slice(8, 10))); }
 
@@ -160,6 +160,6 @@ export class DistrictHome implements OnInit {
   print(): void { window.print(); }
 
   private nameOf(month: string, withYear = true): string {
-    return new Intl.DateTimeFormat(this.lang() === 'ar' ? 'ar-EG' : 'en-GB', withYear ? { month: 'long', year: 'numeric' } : { month: 'long' }).format(new Date(`${month}-01T00:00:00`));
+    return new Intl.DateTimeFormat(this.lang() === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', withYear ? { month: 'long', year: 'numeric' } : { month: 'long' }).format(new Date(`${month}-01T00:00:00`));
   }
 }

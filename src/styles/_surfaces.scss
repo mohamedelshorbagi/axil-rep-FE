@@ -1,0 +1,96 @@
+/* Cards, overlays, chips, messages and placeholders. Soft depth: a thin border and a very light shadow. */
+main.app-content {
+  h1 { margin: 0; font-size: var(--fs-24); font-weight: var(--fw-semibold); line-height: 1.3; letter-spacing: var(--tracking-tight); }
+  h2 { font-size: var(--fs-16); font-weight: var(--fw-semibold); line-height: 1.4; }
+  h3 { font-size: var(--fs-14); font-weight: var(--fw-semibold); }
+  .page-head { margin-block-end: var(--space-6); }
+  .page-head p.muted { margin: var(--space-1) 0 0; }
+  .muted { color: var(--ink6); }
+  .filters { margin-block: 0 var(--space-4); }
+}
+
+// the list and card look shared by the screens
+main.app-content :where(.card, .order, .product, .cart, .doc, .detail-card, .panel, .kpi, .rp-card, .rp-panel, .rp-tile, .item, .deck, .tree, .perms, .role-list, .done, .form-card) {
+  background: var(--surf);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-1);
+}
+main.app-content :where(.order, .doc, li.card) { transition: transform var(--dur-fast) var(--ease-out); }
+main.app-content :where(.order, .doc, li.card):hover { border-color: var(--line3); }
+
+// list changes: new rows and cards fade up
+main.app-content :where(.orders, .list, .products, .visits) > li { animation: rise var(--dur) var(--ease-out) backwards; }
+
+/* ---------- PrimeNG pieces ---------- */
+.p-tag { border-radius: var(--radius-pill); font-size: var(--fs-12); font-weight: var(--fw-medium); white-space: nowrap; }
+.p-paginator { background: transparent; }
+.p-dialog { box-shadow: var(--shadow-3); }
+.p-dialog.dlg-sm { inline-size: min(28rem, 95vw); }
+.p-dialog.dlg-md { inline-size: min(34rem, 95vw); }
+.p-dialog.dlg-lg { inline-size: min(44rem, 95vw); }
+.p-drawer.drawer-md { inline-size: min(34rem, 100vw); }
+.p-drawer.drawer-lg { inline-size: min(52rem, 100vw); }
+.p-drawer.settings-drawer { inline-size: min(27rem, 100vw); }
+p-message { display: block; margin-block-end: var(--space-3); animation: fade var(--dur) var(--ease-out); }
+
+// a confirmation of something just done shows as a toast and leaves by itself; errors stay on the page
+p-message[data-testid='notice'][severity='success'], p-message.toast {
+  position: fixed;
+  z-index: 1100;
+  inset-block-end: var(--space-4);
+  inset-inline-end: var(--space-4);
+  max-inline-size: min(24rem, calc(100vw - 2rem));
+  margin: 0;
+  border-radius: var(--radius-card);
+  background: var(--surf);
+  box-shadow: var(--shadow-3);
+  pointer-events: none;
+  animation: rise var(--dur) var(--ease-out), toast-out var(--dur-slow) var(--ease-out) 6s forwards;
+}
+
+/* ---------- filter chips and tabs ---------- */
+.fchips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.fchips button {
+  border: 1px solid var(--line3);
+  background: var(--surf);
+  color: var(--ink7);
+  border-radius: var(--radius-pill);
+  padding: 0 var(--space-3);
+  min-block-size: var(--control-h-sm);
+  font-size: var(--fs-14);
+  cursor: pointer;
+}
+.fchips button:hover { border-color: var(--p6); }
+.fchips button[aria-pressed='true'] { border-color: var(--p6); background: var(--p0); color: var(--p8); font-weight: var(--fw-semibold); }
+
+/* ---------- status chips ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-pill);
+  padding: 0.125rem var(--space-2);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
+  line-height: 1.6;
+  white-space: nowrap;
+  background: var(--neutral-bg);
+  color: var(--neutral-fg);
+}
+.chip app-icon { inline-size: 0.875rem; block-size: 0.875rem; }
+.chip.success { background: var(--success-bg); color: var(--success-fg); }
+.chip.warning { background: var(--warning-bg); color: var(--warning-fg); }
+.chip.danger { background: var(--danger-bg); color: var(--danger-fg); }
+.chip.info { background: var(--info-bg); color: var(--info-fg); }
+.chip.primary { background: var(--p1); color: var(--p8); }
+
+/* ---------- loading, empty and error ---------- */
+.skeleton { display: grid; gap: var(--space-2); }
+.skeleton i { display: block; block-size: calc(var(--control-h) + var(--space-2)); border-radius: var(--radius-card); background: var(--line2); animation: pulse 1.2s ease-in-out infinite; }
+.skeleton i:nth-child(even) { animation-delay: 150ms; }
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-8) var(--space-4); text-align: center; color: var(--ink6); border: 1px dashed var(--line3); border-radius: var(--radius-card); animation: fade var(--dur) var(--ease-out); }
+.empty-state app-icon { inline-size: 2rem; block-size: 2rem; color: var(--ink6); }
+.empty-state p { margin: 0; }
+.error-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block-end: var(--space-3); }
+.error-state p-message { flex: 1; min-inline-size: 14rem; margin: 0; }

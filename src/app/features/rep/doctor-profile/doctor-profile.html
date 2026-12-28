@@ -1,4 +1,4 @@
-@if (failed()) { <p-message severity="error" data-testid="error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (failed()) { <app-error data-testid="error" [text]="'orders.err.failed' | t" (retry)="failed.set(false); ngOnInit()" /> }
 @if (doctor(); as d) {
   <header class="page-head">
     <div><h1>{{ d.fullName }}</h1><p class="muted" data-testid="summary-line">{{ summary() }}</p></div>
@@ -53,7 +53,7 @@
           </tbody>
         </table>
       </div>
-    } @else { <p class="muted">{{ 'rep.doctors.noPharmacies' | t }}</p> }
+    } @else { <app-empty [text]="'rep.doctors.noPharmacies' | t" /> }
   </section>
 
   <div class="rp-halves">
@@ -64,7 +64,7 @@
           <span><strong>{{ 'rep.kind.' + r.kind | t }}</strong><small>{{ r.details }}</small>@if (r.response) { <small>{{ r.response }}</small> }</span>
           <p-tag [severity]="r.status === 'resolved' ? 'success' : r.status === 'declined' ? 'danger' : 'info'" [value]="'rep.request.' + r.status | t" />
         </div>
-      } @empty { <p class="muted">{{ 'rep.doctors.noRequests' | t }}</p> }
+      } @empty { <app-empty [text]="'rep.doctors.noRequests' | t" /> }
     </section>
 
     <section class="rp-card">
@@ -73,7 +73,7 @@
         <a class="rp-item" [routerLink]="['/rep/visits', v.id]" data-testid="visit">
           <span><bdi dir="ltr">{{ v.createdAt | date: 'mediumDate' }}</bdi></span><small>{{ 'visits.status.' + v.status | t }}</small>
         </a>
-      } @empty { <p class="muted">{{ 'visits.empty' | t }}</p> }
+      } @empty { <app-empty [text]="'visits.empty' | t" /> }
     </section>
   </div>
 }

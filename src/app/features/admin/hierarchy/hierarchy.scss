@@ -1,12 +1,12 @@
 // Logical properties only, so the tree mirrors by itself in Arabic.
-.trees { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 1rem; align-items: start; }
-.tree { background: var(--p-content-background, #fff); border: 1px solid var(--p-content-border-color, #e5e7eb); border-radius: 0.5rem; padding: 1rem; overflow-x: auto; }
-h2 { margin: 0 0 0.75rem; font-size: 1.15rem; }
-h3 { margin: 0; font-size: 1rem; }
+.trees { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: var(--space-4); align-items: start; }
+.tree { background: var(--surf); border: 1px solid var(--line); border-radius: var(--radius-control); padding: var(--space-4); overflow-x: auto; }
+h2 { margin: 0 0 var(--space-3); font-size: var(--fs-20); }
+h3 { margin: 0; font-size: var(--fs-16); }
 ul { list-style: none; margin: 0; padding: 0; }
-li ul { margin-inline-start: 0.75rem; padding-inline-start: 0.75rem; border-inline-start: 2px solid var(--p-content-border-color, #e5e7eb); }
-.node { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding-block: 0.3rem; }
+li ul { margin-inline-start: var(--space-3); padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--line); }
+.node { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-block: var(--space-1); }
 .node.inactive b { opacity: 0.6; }
-.role { font-size: 0.8rem; color: var(--p-text-muted-color, #6b7280); }
-.unplaced { margin-block-start: 1rem; border-block-start: 1px dashed var(--p-content-border-color, #e5e7eb); padding-block-start: 0.75rem; }
+.role { font-size: var(--fs-12); color: var(--ink6); }
+.unplaced { margin-block-start: var(--space-4); border-block-start: 1px dashed var(--line); padding-block-start: var(--space-3); }
 @media (max-width: 40rem) { .trees { grid-template-columns: 1fr; } }

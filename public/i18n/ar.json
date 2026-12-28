@@ -1638,5 +1638,16 @@
   "frequency.month": "الشهر",
   "frequency.doctor": "الطبيب",
   "frequency.byEmployee": "حسب الموظف",
-  "frequency.none": "لا توجد زيارات مكتملة في هذا الشهر."
+  "frequency.none": "لا توجد زيارات مكتملة في هذا الشهر.",
+  "common.retry": "حاول مرة أخرى",
+  "settings.density": "كثافة العرض",
+  "settings.density.comfortable": "مريح",
+  "settings.density.compact": "مضغوط",
+  "shell.collapse": "طي القائمة",
+  "shell.expand": "توسيع القائمة",
+  "table.columns": "الأعمدة",
+  "filters.save": "حفظ",
+  "filters.saveAs": "حفظ عوامل التصفية",
+  "filters.name": "اسم لعوامل التصفية",
+  "filters.remove": "إزالة"
 }

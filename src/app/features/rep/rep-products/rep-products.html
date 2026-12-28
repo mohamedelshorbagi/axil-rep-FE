@@ -2,7 +2,7 @@
 <div class="rp-row">
   <input type="search" [(ngModel)]="search" (ngModelChange)="load()" [placeholder]="'rep.products.search' | t" data-testid="search" />
 </div>
-@if (failed()) { <p-message severity="error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (failed()) { <app-error [text]="'orders.err.failed' | t" (retry)="load()" /> }
 @for (p of items(); track p.id) {
   <section class="rp-panel" data-testid="product">
     <div class="rp-row">
@@ -21,5 +21,5 @@
       </div>
     }
   </section>
-} @empty { <p class="muted">{{ 'rep.products.empty' | t }}</p> }
+} @empty { <app-empty [text]="'rep.products.empty' | t" /> }
 @if (playing(); as d) { <app-deck-player [deck]="d" (closed)="playing.set(null)" /> }

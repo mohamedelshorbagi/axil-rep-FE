@@ -5,7 +5,7 @@ import { Icon } from '../../../shared/icon/icon';
 import { I18nService, Lang } from '../../i18n/i18n.service';
 import { TPipe } from '../../i18n/t.pipe';
 import { AppConfigService } from '../../config/app-config.service';
-import { Appearance, PreferencesService, THEMES, ThemeCode } from '../../preferences/preferences.service';
+import { Appearance, Density, PreferencesService, THEMES, ThemeCode } from '../../preferences/preferences.service';
 
 /** The prototype's settings drawer: theme colour, appearance, language, animations, reset. Changes apply at once. */
 @Component({
@@ -26,6 +26,7 @@ export class SettingsPanel {
     ...(Object.keys(THEMES) as (keyof typeof THEMES)[]).map((code) => ({ code, ...THEMES[code] })),
   ];
   protected readonly modes: Appearance[] = ['light', 'dark', 'device'];
+  protected readonly densities: Density[] = ['comfortable', 'compact'];
   /** Language names are written in their own language, so they are not translated. */
   protected readonly languages: { code: Lang; name: string }[] = [
     { code: 'en', name: 'English' },

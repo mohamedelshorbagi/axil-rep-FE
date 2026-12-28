@@ -3,7 +3,7 @@
     <h1>{{ 'users.title' | t }}</h1>
     <p class="muted">{{ 'users.subtitle' | t }}</p>
   </div>
-  <p-button icon="pi pi-plus" [label]="'users.add' | t" (onClick)="openAdd()" data-testid="add-user" />
+  <p-button [label]="'users.add' | t" (onClick)="openAdd()" data-testid="add-user"><ng-template #icon><app-icon name="plus" /></ng-template></p-button>
 </header>
 
 @if (notice(); as n) {
@@ -22,8 +22,10 @@
   />
   <p-button severity="secondary" [label]="'common.search' | t" (onClick)="reload()" />
 </div>
+<app-saved-filters key="users" [target]="filterTarget" [fields]="savedFields" (changed)="reload()" />
 
-<table class="grid" data-testid="users-table">
+<app-columns [table]="cols1" key="users-1" />
+<table #cols1 class="grid" data-testid="users-table">
   <thead>
     <tr>
       <th>{{ 'users.name' | t }}</th>
@@ -84,7 +86,7 @@
   [visible]="formOpen()"
   (visibleChange)="formOpen.set($event)"
   [modal]="true"
-  [style]="{ width: '34rem', maxWidth: '95vw' }"
+  styleClass="dlg-md"
   [header]="(editing() ? 'users.edit' : 'users.add') | t"
 >
   <form class="form" (ngSubmit)="save()" (input)="revalidate()" novalidate data-testid="user-form">
@@ -182,7 +184,7 @@
   [visible]="confirming() !== null"
   (visibleChange)="!$event && confirming.set(null)"
   [modal]="true"
-  [style]="{ width: '26rem', maxWidth: '95vw' }"
+  styleClass="dlg-sm"
   [header]="'users.deactivate' | t"
 >
   <p>{{ 'users.deactivateText' | t }} <b>{{ confirming()?.fullName }}</b></p>

@@ -1,9 +1,10 @@
+import { StatusChip } from '../../../shared/status/status';
+import { EmptyState, ErrorState } from '../../../shared/state/state';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Button } from 'primeng/button';
-import { Message } from 'primeng/message';
 import { Tag } from 'primeng/tag';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Doctor, DoctorsApi } from '../../../core/doctors/doctors.api';
@@ -21,7 +22,7 @@ interface Row { item: PlanItem; visit: RepVisit | null; doctor: Doctor | null; s
 /** "My day": the day's figures, today's route with what happened to each stop, next week's plan, requests and reminders. */
 @Component({
   selector: 'app-rep-today',
-  imports: [DatePipe, FormsModule, RouterLink, Button, Message, Tag, TPipe, Icon],
+  imports: [DatePipe, FormsModule, RouterLink, Button, Tag, TPipe, Icon, EmptyState, ErrorState, StatusChip],
   templateUrl: './today.html',
 })
 export class RepToday implements OnInit {

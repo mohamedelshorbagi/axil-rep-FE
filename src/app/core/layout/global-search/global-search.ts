@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, computed, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, inject, input, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Params, Router } from '@angular/router';
 import { Observable, Subject, catchError, forkJoin, map, of, switchMap, timer } from 'rxjs';
@@ -29,7 +29,7 @@ const PER_SOURCE = 5;
 @Component({
   selector: 'app-global-search',
   imports: [Icon, TPipe],
-  host: { '(document:click)': 'onOutside($event)' },
+  host: { '(document:click)': 'onOutside($event)', '(document:keydown)': 'onShortcut($event)', '[class.palette]': 'palette()' },
   templateUrl: './global-search.html',
   styleUrl: './global-search.scss',
 })
@@ -45,6 +45,9 @@ export class GlobalSearch {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly terms = new Subject<string>();
 
+  /** Ctrl+K (Cmd+K) shows the search in the middle of the screen, with the user's pages listed before typing. */
+  protected readonly palette = signal(false);
+  private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
   protected readonly query = signal('');
   protected readonly open = signal(false);
   protected readonly busy = signal(false);
@@ -53,10 +56,11 @@ export class GlobalSearch {
 
   private readonly pages = computed<SearchResult[]>(() => {
     const q = this.query().trim().toLocaleLowerCase();
-    if (!q) return [];
-    return this.menu()
+    if (!q && !this.palette()) return [];
+    const items = this.menu().filter((m, i, all) => all.findIndex((o) => o.route === m.route) === i);
+    return items
       .filter((m) => this.i18n.t(m.labelKey).toLocaleLowerCase().includes(q))
-      .slice(0, PER_SOURCE)
+      .slice(0, q ? PER_SOURCE : items.length)
       .map((m) => ({ group: 'search.pages', label: this.i18n.t(m.labelKey), hint: '', icon: m.icon ?? 'dashboard', route: m.route }));
   });
 
@@ -79,7 +83,7 @@ export class GlobalSearch {
     this.records.set([]);
     this.active.set(0);
     const term = value.trim();
-    this.open.set(!!term);
+    this.open.set(!!term || this.palette());
     this.busy.set(!!term);
     this.terms.next(term);
   }
@@ -87,7 +91,7 @@ export class GlobalSearch {
   protected onKey(event: KeyboardEvent): void {
     const count = this.results().length;
     if (event.key === 'Escape') {
-      this.open.set(false);
+      this.close();
     } else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && count) {
       event.preventDefault();
       this.active.update((i) => (i + (event.key === 'ArrowDown' ? 1 : count - 1)) % count);
@@ -97,8 +101,22 @@ export class GlobalSearch {
     }
   }
 
-  protected choose(result: SearchResult): void {
+  protected onShortcut(event: KeyboardEvent): void {
+    if ((!event.ctrlKey && !event.metaKey) || event.key.toLowerCase() !== 'k') return;
+    event.preventDefault();
+    this.palette.set(true);
+    this.open.set(true);
+    this.active.set(0);
+    this.field().nativeElement.focus();
+  }
+
+  protected close(): void {
     this.open.set(false);
+    this.palette.set(false);
+  }
+
+  protected choose(result: SearchResult): void {
+    this.close();
     this.busy.set(false);
     this.query.set('');
     this.records.set([]);
@@ -107,7 +125,7 @@ export class GlobalSearch {
   }
 
   protected onOutside(event: Event): void {
-    if (!this.host.nativeElement.contains(event.target as Node)) this.open.set(false);
+    if (!this.host.nativeElement.contains(event.target as Node) || (event.target as HTMLElement).classList.contains('scrim')) this.close();
   }
 
   private can(route: string): boolean {

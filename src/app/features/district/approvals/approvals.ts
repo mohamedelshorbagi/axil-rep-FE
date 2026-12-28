@@ -1,3 +1,5 @@
+import { Columns } from '../../../shared/columns/columns';
+import { EmptyState, Skeleton } from '../../../shared/state/state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -40,7 +42,7 @@ const PAGE = 50;
  */
 @Component({
   selector: 'app-approvals',
-  imports: [InitialsPipe, FormsModule, RouterLink, Button, Dialog, Message, Textarea, TPipe],
+  imports: [InitialsPipe, FormsModule, RouterLink, Button, Dialog, Message, Textarea, TPipe, EmptyState, Skeleton, Columns],
   templateUrl: './approvals.html',
   styleUrl: './approvals.scss',
 })

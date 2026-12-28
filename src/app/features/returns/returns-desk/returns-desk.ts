@@ -1,3 +1,5 @@
+import { StatusChip } from '../../../shared/status/status';
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
@@ -6,7 +8,6 @@ import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { Message } from 'primeng/message';
 import { Paginator, PaginatorState } from 'primeng/paginator';
-import { Tag } from 'primeng/tag';
 import { Textarea } from 'primeng/textarea';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TPipe } from '../../../core/i18n/t.pipe';
@@ -18,7 +19,7 @@ const PAGE_SIZE = 20;
 /** Tele sales: pharmacies' return requests in their areas. Approving makes a replacement order (same product and quantity unless changed here; 0 = none). Rejecting needs a reason. */
 @Component({
   selector: 'app-returns-desk',
-  imports: [FormsModule, DatePipe, Button, Dialog, Message, Paginator, Tag, Textarea, TPipe],
+  imports: [FormsModule, DatePipe, Button, Dialog, Message, Paginator, Textarea, TPipe, EmptyState, ErrorState, Skeleton, StatusChip],
   templateUrl: './returns-desk.html',
   styleUrl: './returns-desk.scss',
 })
@@ -91,7 +92,7 @@ export class ReturnsDesk implements OnInit {
 
   private close(): void { this.openId.set(null); this.detail.set(null); this.formError.set(null); }
 
-  private load(): void {
+  protected load(): void {
     this.api.desk(this.status(), this.first(), PAGE_SIZE).subscribe({
       next: (p) => { this.items.set(p.items); this.total.set(p.total); this.loaded.set(true); this.loadFailed.set(false); },
       error: () => this.loadFailed.set(true),

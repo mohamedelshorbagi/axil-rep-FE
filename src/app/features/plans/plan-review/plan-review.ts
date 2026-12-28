@@ -1,3 +1,5 @@
+import { Icon } from '../../../shared/icon/icon';
+import { StatusChip } from '../../../shared/status/status';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
@@ -26,7 +28,7 @@ function apiMessage(e: unknown): string | null {
 /** One rep's plan for a week: the numbers, the days and visits, approve (with changes), send back with a reason, and what happened to it. */
 @Component({
   selector: 'app-plan-review',
-  imports: [FormsModule, DatePipe, RouterLink, Button, Dialog, InputText, Message, Tag, Textarea, TPipe],
+  imports: [FormsModule, DatePipe, RouterLink, Button, Dialog, InputText, Message, Tag, Textarea, TPipe, StatusChip, Icon],
   templateUrl: './plan-review.html',
   styleUrl: './plan-review.scss',
 })

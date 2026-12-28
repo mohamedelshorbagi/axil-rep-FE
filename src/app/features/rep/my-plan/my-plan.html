@@ -5,7 +5,7 @@
   </div>
   <div class="head-actions rp-row">
     @if (week()?.plan; as p) {
-      <p-tag [value]="'plans.status.' + p.status | t" [severity]="p.status === 'approved' ? 'success' : p.status === 'rejected' ? 'danger' : 'info'" data-testid="status" />
+      <app-status [status]="p.status" [label]="'plans.status.' + p.status | t" data-testid="status" />
     }
     @if (editable() && !choosing()) {
       <p-button size="small" severity="secondary" [label]="'rep.plan.copy' | t" [disabled]="busy()" (onClick)="copy()" data-testid="copy" />
@@ -24,7 +24,7 @@
   }
 </div>
 @if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
-@if (failed()) { <p-message severity="error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (failed()) { <app-error [text]="'orders.err.failed' | t" (retry)="failed.set(false); ngOnInit()" /> }
 
 @if (week(); as w) {
   @if (editable() && nobody()) { <div class="rp-banner bad" data-testid="nobody">{{ 'rep.plan.nobody' | t }}</div> }
@@ -55,7 +55,7 @@
             <small><bdi dir="ltr">{{ (o.totalMetres / 1000).toFixed(1) }}</bdi> {{ 'rep.plan.km' | t }} · {{ o.outsideHours }} {{ 'rep.plan.outside' | t }}</small></span>
           <p-button size="small" [label]="'rep.plan.use' | t" (onClick)="use(o)" data-testid="use" />
         </div>
-      } @empty { <p class="muted">{{ 'rep.plan.noSuggestions' | t }}</p> }
+      } @empty { <app-empty [text]="'rep.plan.noSuggestions' | t" /> }
     </section>
   }
 

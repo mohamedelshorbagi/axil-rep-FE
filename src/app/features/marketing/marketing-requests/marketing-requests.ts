@@ -1,3 +1,5 @@
+import { StatusChip } from '../../../shared/status/status';
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -6,7 +8,6 @@ import { Dialog } from 'primeng/dialog';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { Paginator, PaginatorState } from 'primeng/paginator';
-import { Tag } from 'primeng/tag';
 import { Textarea } from 'primeng/textarea';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Doctor, DoctorsApi } from '../../../core/doctors/doctors.api';
@@ -21,7 +22,7 @@ const PAGE_SIZE = 20;
 /** Marketing activity requests. A rep (marketing.request) asks for money for a doctor, cancels while pending and records spend once approved; a manager (marketing.manage) approves or rejects with a reason. */
 @Component({
   selector: 'app-marketing-requests',
-  imports: [FormsModule, Button, Dialog, InputText, Message, Paginator, Tag, Textarea, TPipe],
+  imports: [FormsModule, Button, Dialog, InputText, Message, Paginator, Textarea, TPipe, EmptyState, ErrorState, Skeleton, StatusChip],
   templateUrl: './marketing-requests.html',
   styleUrl: './marketing-requests.scss',
 })
@@ -119,7 +120,7 @@ export class MarketingRequests implements OnInit {
   private say(severity: 'success' | 'error', text: string): void { this.notice.set({ severity, text }); }
   private msg(e: HttpErrorResponse): string { return (e.error as { error?: string } | null)?.error ?? this.i18n.t('orders.err.failed'); }
 
-  private load(): void {
+  protected load(): void {
     this.api.list(this.status(), this.first(), PAGE_SIZE).subscribe({
       next: (p) => { this.items.set(p.items); this.total.set(p.total); this.loaded.set(true); this.loadFailed.set(false); },
       error: () => this.loadFailed.set(true),

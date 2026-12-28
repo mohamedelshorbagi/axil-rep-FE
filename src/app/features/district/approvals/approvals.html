@@ -11,11 +11,12 @@
 
 @if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
 @if (failedSources() > 0) { <p-message severity="warn" data-testid="partial">{{ 'district.appr.partial' | t }}</p-message> }
-@if (!loaded()) { <p class="muted">{{ 'common.loading' | t }}</p> }
-@if (loaded() && shown().length === 0) { <p class="muted" data-testid="empty">{{ 'district.appr.empty' | t }}</p> }
+@if (!loaded()) { <app-skeleton /> }
+@if (loaded() && shown().length === 0) { <app-empty data-testid="empty" [text]="'district.appr.empty' | t" /> }
 
 @if (shown().length > 0) {
-  <table class="grid" data-testid="list">
+  <app-columns [table]="cols1" key="approvals-1" />
+  <table #cols1 class="grid" data-testid="list">
     <thead><tr><th>{{ 'district.appr.from' | t }}</th><th>{{ 'district.appr.request' | t }}</th><th>{{ 'district.appr.type' | t }}</th><th></th></tr></thead>
     <tbody>
       @for (a of shown(); track a.key) {
@@ -36,7 +37,7 @@
   </table>
 }
 
-<p-dialog [visible]="rejecting() !== null" (visibleChange)="$event || rejecting.set(null)" [modal]="true" [header]="'returns.reject' | t" [style]="{ width: '28rem' }">
+<p-dialog [visible]="rejecting() !== null" (visibleChange)="$event || rejecting.set(null)" [modal]="true" [header]="'returns.reject' | t" styleClass="dlg-sm">
   <textarea pTextarea rows="4" [(ngModel)]="reason" [maxlength]="maxReason" [attr.aria-label]="'district.appr.reason' | t" data-testid="reject-text"></textarea>
   @if (rejectError(); as e) { <p-message severity="error" data-testid="reject-error">{{ e | t }}</p-message> }
   <ng-template #footer>

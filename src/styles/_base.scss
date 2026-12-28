@@ -1,0 +1,46 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+html,
+body {
+  margin: 0;
+  min-block-size: 100%;
+  font-family: var(--font);
+  font-size: 100%;
+  color: var(--ink);
+  background: var(--canvas);
+}
+body { font-size: var(--fs-14); line-height: var(--lh); -webkit-font-smoothing: antialiased; }
+[dir='rtl'] * { letter-spacing: normal !important; }
+button, input, textarea, select { font-family: inherit; }
+
+// money, counts and dates line up in columns
+table, .ltr, .amount, .price, .num, .kpi, .rp-tile, dd { font-variant-numeric: tabular-nums lining-nums; }
+
+:focus-visible { outline: 2px solid var(--p6); outline-offset: 2px; }
+::selection { background: var(--p1); }
+
+.sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- motion: transform and opacity only ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(0.375rem); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pulse { 50% { opacity: 0.45; } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(0.5rem); visibility: hidden; } }
+
+// page entry
+router-outlet + * { display: block; animation: rise var(--dur) var(--ease-out) backwards; }
+
+/* Animations switched off in Settings, or reduced motion asked for by the device. A tiny duration instead of
+   none, so that components waiting for the end of an animation still hear it. */
+:root[data-motion='off'] *, :root[data-motion='off'] *::before, :root[data-motion='off'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

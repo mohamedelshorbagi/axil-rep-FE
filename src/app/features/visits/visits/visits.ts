@@ -1,7 +1,10 @@
+import { Columns } from '../../../shared/columns/columns';
+import { SavedFilters } from '../../../shared/saved-filters/saved-filters';
+import { FilterField } from '../../../shared/saved-filters/saved-filters';
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Message } from 'primeng/message';
 import { Paginator, PaginatorState } from 'primeng/paginator';
 import { Tag } from 'primeng/tag';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -15,7 +18,7 @@ const PAGE_SIZE = 20;
 /** Visit monitoring for managers; a rep sees the same screen with only their own visits (the server scopes it). */
 @Component({
   selector: 'app-visits',
-  imports: [FormsModule, DatePipe, DecimalPipe, Message, Paginator, Tag, TPipe],
+  imports: [FormsModule, DatePipe, DecimalPipe, Paginator, Tag, TPipe, EmptyState, ErrorState, Skeleton, SavedFilters, Columns],
   templateUrl: './visits.html',
   styleUrl: './visits.scss',
 })
@@ -84,4 +87,12 @@ export class Visits implements OnInit {
       error: () => { if (mine === this.request) this.failed.set(true); },
     });
   }
+
+  protected readonly savedFields: FilterField[] = [
+    { key: 'repId', label: 'checkIns.anyRep', text: (v: unknown) => this.reps().find((r) => r.id === v)?.fullName },
+    { key: 'status', label: 'visits.anyStatus', text: (v: unknown) => this.i18n.t('visits.status.' + v) },
+    { key: 'from', label: 'checkIns.from' },
+    { key: 'to', label: 'checkIns.to' },
+    { key: 'flaggedOnly', label: 'checkIns.flaggedOnly' },
+  ];
 }

@@ -8,8 +8,9 @@
   }
 </div>
 @if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
-@if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
-@if (loaded() && items().length === 0 && !loadFailed()) { <p class="muted" data-testid="empty">{{ 'marketing.empty' | t }}</p> }
+@if (loadFailed()) { <app-error data-testid="load-error" [text]="'orders.err.failed' | t" (retry)="load()" /> }
+@if (!loaded() && !loadFailed()) { <app-skeleton /> }
+@if (loaded() && items().length === 0 && !loadFailed()) { <app-empty data-testid="empty" [text]="'marketing.empty' | t" /> }
 
 <ul class="list">
   @for (x of items(); track x.id) {
@@ -19,7 +20,7 @@
         <span>{{ x.doctorName }}</span>
         @if (canManage()) { <span class="muted" data-testid="rep">{{ x.repName }}</span> }
         <strong class="ltr" data-testid="amount">{{ x.requestedAmount.toFixed(2) }}</strong>
-        <p-tag [severity]="sev(x.status)" [value]="'marketing.status.' + x.status | t" />
+        <app-status [status]="x.status" [label]="'marketing.status.' + x.status | t" />
       </div>
       @if (x.details) { <p class="muted">{{ x.details }}</p> }
       @if (x.status === 'approved') { <p class="muted" data-testid="spent">{{ 'marketing.spent' | t }}: <span class="ltr">{{ x.spentTotal.toFixed(2) }}</span></p> }
@@ -38,7 +39,7 @@
 </ul>
 <p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" [showCurrentPageReport]="false" />
 
-<p-dialog [visible]="form() !== null" (visibleChange)="$event || form.set(null)" [modal]="true" [header]="'marketing.new' | t" [style]="{ width: '30rem' }">
+<p-dialog [visible]="form() !== null" (visibleChange)="$event || form.set(null)" [modal]="true" [header]="'marketing.new' | t" styleClass="dlg-sm">
   @if (form(); as f) {
     <div class="grid">
       <label>{{ 'marketing.doctor' | t }}
@@ -61,7 +62,7 @@
   </ng-template>
 </p-dialog>
 
-<p-dialog [visible]="rejecting() !== null" (visibleChange)="$event || rejecting.set(null)" [modal]="true" [header]="'returns.reject' | t" [style]="{ width: '28rem' }">
+<p-dialog [visible]="rejecting() !== null" (visibleChange)="$event || rejecting.set(null)" [modal]="true" [header]="'returns.reject' | t" styleClass="dlg-sm">
   <textarea pTextarea rows="4" [(ngModel)]="reason" [maxlength]="maxReason" data-testid="reject-text"></textarea>
   @if (rejectError(); as e) { <p-message severity="error" data-testid="reject-error">{{ e | t }}</p-message> }
   <ng-template #footer>
@@ -70,7 +71,7 @@
   </ng-template>
 </p-dialog>
 
-<p-dialog [visible]="spending() !== null" (visibleChange)="$event || spending.set(null)" [modal]="true" [header]="'marketing.addSpend' | t" [style]="{ width: '26rem' }">
+<p-dialog [visible]="spending() !== null" (visibleChange)="$event || spending.set(null)" [modal]="true" [header]="'marketing.addSpend' | t" styleClass="dlg-sm">
   <div class="grid">
     <label>{{ 'marketing.requestedAmount' | t }} <input type="number" min="0" step="0.01" [(ngModel)]="spendAmount" class="ltr" data-testid="spend-amount" /></label>
     <label>{{ 'marketing.spentOn' | t }} <input type="date" [(ngModel)]="spentOn" class="ltr" data-testid="spend-date" /></label>
@@ -83,7 +84,7 @@
   </ng-template>
 </p-dialog>
 
-<p-dialog [visible]="viewing() !== null" (visibleChange)="$event || viewing.set(null)" [modal]="true" [header]="'marketing.spends' | t" [style]="{ width: '26rem' }">
-  @if (spendList().length === 0) { <p class="muted">{{ 'marketing.noSpend' | t }}</p> }
+<p-dialog [visible]="viewing() !== null" (visibleChange)="$event || viewing.set(null)" [modal]="true" [header]="'marketing.spends' | t" styleClass="dlg-sm">
+  @if (spendList().length === 0) { <app-empty [text]="'marketing.noSpend' | t" /> }
   @for (s of spendList(); track s.id) { <p data-testid="spend-row"><strong class="ltr">{{ s.amount.toFixed(2) }}</strong> · <span class="ltr">{{ s.spentOn }}</span> {{ s.note }}</p> }
 </p-dialog>

@@ -4,7 +4,7 @@
     <section class="special" data-testid="special">
       <h3>{{ 'special.title' | t }}</h3>
       @if (v.request; as r) {
-        <p-tag [severity]="sev(r.status)" [value]="('special.status.' + r.status) | t" data-testid="special-status" />
+        <app-status [status]="r.status" [label]="'special.status.' + r.status | t" data-testid="special-status" />
         <span class="muted small">{{ r.requestedAt | date: 'medium' }}</span>
         @if (r.note) { <p class="muted" data-testid="special-note">{{ r.note }}</p> }
         @if (r.status === 'pending') { <p class="muted" data-testid="special-pending">{{ 'special.pendingHelp' | t }}</p> }

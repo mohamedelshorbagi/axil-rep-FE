@@ -1,7 +1,8 @@
+import { Columns } from '../../../shared/columns/columns';
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Message } from 'primeng/message';
 import { Paginator, PaginatorState } from 'primeng/paginator';
 import { Tag } from 'primeng/tag';
 import { Doctor, DoctorsApi } from '../../../core/doctors/doctors.api';
@@ -15,7 +16,7 @@ const PAGE_SIZE = 20;
 /** The rep's own doctors (the server scopes the list), each opening the profile where a visit can be started. */
 @Component({
   selector: 'app-rep-doctors',
-  imports: [FormsModule, RouterLink, Message, Paginator, Tag, TPipe],
+  imports: [FormsModule, RouterLink, Paginator, Tag, TPipe, EmptyState, ErrorState, Skeleton, Columns],
   templateUrl: './my-doctors.html',
 })
 export class RepDoctors implements OnInit {

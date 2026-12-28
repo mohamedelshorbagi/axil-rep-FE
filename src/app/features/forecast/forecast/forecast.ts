@@ -1,3 +1,4 @@
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -12,7 +13,7 @@ import { ForecastApi, ForecastRow, firstOfMonth, parseForecastLines } from '../.
 /** Monthly sales forecast per product. Managers (forecast.manage) set a month from lines of "product code, quantity"; others with forecast.view read it. */
 @Component({
   selector: 'app-forecast',
-  imports: [FormsModule, Button, Message, Textarea, TPipe],
+  imports: [FormsModule, Button, Message, Textarea, TPipe, EmptyState, ErrorState, Skeleton],
   templateUrl: './forecast.html',
   styleUrl: './forecast.scss',
 })
