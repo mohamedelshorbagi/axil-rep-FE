@@ -210,6 +210,12 @@ export const routes: Routes = [
         data: { permission: 'plans.review' },
       },
       {
+        path: 'join-visits',
+        loadComponent: () => import('./features/plans/join-visits/join-visits').then((m) => m.JoinVisits),
+        canActivate: [permissionGuard],
+        data: { permission: 'plans.edit' },
+      },
+      {
         path: 'plans/:id',
         loadComponent: () => import('./features/plans/plan-review/plan-review').then((m) => m.PlanReview),
         canActivate: [permissionGuard],

@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { Product } from '../catalog/catalog.api';
 import { AppConfigService } from '../config/app-config.service';
 import { Doctor } from '../doctors/doctors.api';
-import { Plan, PlanContent, PlanOptions } from '../plans/plans.api';
+import { Plan, PlanContent, PlanOptions, TeamVisit } from '../plans/plans.api';
 import { TargetReport, Expense, ExpensePage } from '../targets/targets.api';
 import { Visit, VisitPage } from '../visits/visits.api';
 import { Named } from './rep-view';
@@ -74,6 +74,14 @@ export class RepApi {
   private readonly http = inject(HttpClient);
   private readonly base = inject(AppConfigService).value.apiBaseUrl;
   private url(path: string): string { return `${this.base}${path}`; }
+
+  // visits of the people below a manager, and the manager's own
+  teamVisits(weekStart: string): Observable<TeamVisit[]> { return this.http.get<TeamVisit[]>(this.url(`/plans/team/${weekStart}`)); }
+  joinVisit(itemId: string): Observable<unknown> { return this.http.post(this.url(`/plans/mine/joined/${itemId}`), {}); }
+  leaveVisit(itemId: string): Observable<unknown> { return this.http.delete(this.url(`/plans/mine/joined/${itemId}`)); }
+  markVisitDone(itemId: string): Observable<unknown> { return this.http.post(this.url(`/plans/mine/items/${itemId}/done`), {}); }
+  moveVisit(itemId: string, day: string, time: string, reason: string): Observable<unknown> { return this.http.post(this.url(`/plans/mine/items/${itemId}/move`), { day, time, reason }); }
+  cancelVisit(itemId: string, reason: string): Observable<unknown> { return this.http.post(this.url(`/plans/mine/items/${itemId}/cancel`), { reason }); }
 
   // weekly plan
   overview(): Observable<{ weeks: PlanWeek[] }> { return this.http.get<{ weeks: PlanWeek[] }>(this.url('/plans/mine/overview')); }

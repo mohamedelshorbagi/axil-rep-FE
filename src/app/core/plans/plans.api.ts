@@ -8,7 +8,16 @@ export const REASON_MIN = 10;
 export const REASON_MAX = 500;
 export const PLAN_STATUSES = ['submitted', 'approved', 'rejected', 'draft'] as const;
 
-export interface PlanItem { id: string; day: string; time: string; doctorId: string | null; pharmacyId: string | null; name: string; classCode: string | null; outsideHours: boolean; outsideReason: string | null }
+export interface Participant { userId: string; name: string }
+export interface PlanItem {
+  id: string; day: string; time: string; doctorId: string | null; pharmacyId: string | null; name: string; classCode: string | null; outsideHours: boolean; outsideReason: string | null;
+  participants?: Participant[]; visitType?: number; done?: boolean; cancelled?: boolean; cancelReason?: string | null; changeReason?: string | null;
+}
+/** A visit of somebody below the manager, with the people on it. visitType is how many go: 1 single, 2 double, 3 triple. */
+export interface TeamVisit {
+  itemId: string; ownerId: string; ownerName: string; day: string; time: string; name: string; doctorId: string | null; cancelled: boolean;
+  visitStatus: string | null; participants: Participant[]; visitType: number;
+}
 export interface PlanDay { day: string; dayType: string; note: string | null; items: PlanItem[] }
 export interface PlanEvent { id: string; event: string; actorId: string | null; actorName: string | null; reason: string | null; details: string | null; at: string }
 export interface PlanStats { visits: number; doctors: number; pharmacyVisits: number; outsideHours: number; classATotal: number; classACovered: number }
@@ -47,7 +56,8 @@ export const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 export function toDraft(p: Plan): DraftDay[] {
   return p.days.map((d) => ({
     day: d.day, dayType: d.dayType, note: d.note,
-    items: d.items.map((i) => ({ key: i.id, time: i.time, doctorId: i.doctorId, pharmacyId: i.pharmacyId, name: i.name, classCode: i.classCode, reason: i.outsideReason ?? '' })),
+    // a cancelled visit stays on the server as a record; it is not part of what gets saved again
+    items: d.items.filter((i) => !i.cancelled).map((i) => ({ key: i.id, time: i.time, doctorId: i.doctorId, pharmacyId: i.pharmacyId, name: i.name, classCode: i.classCode, reason: i.outsideReason ?? '' })),
   }));
 }
 
@@ -66,7 +76,7 @@ export const totalChanges = (c: ChangeCount): number => c.added + c.removed + c.
 /** What the manager changed compared with the plan as sent: visits added, removed, moved to another time, and day types switched. */
 export function countChanges(before: Plan, after: DraftDay[]): ChangeCount {
   const key = (i: { doctorId: string | null; pharmacyId: string | null }) => (i.doctorId ? 'd' + i.doctorId : 'p' + i.pharmacyId);
-  const was = new Map(before.days.flatMap((d) => d.items.map((i) => [`${key(i)}|${d.day}`, i.time] as const)));
+  const was = new Map(before.days.flatMap((d) => d.items.filter((i) => !i.cancelled).map((i) => [`${key(i)}|${d.day}`, i.time] as const)));
   const now = new Map(after.flatMap((d) => d.items.map((i) => [`${key(i)}|${d.day}`, i.time] as const)));
   const types = new Map(before.days.map((d) => [d.day, d.dayType]));
   return {

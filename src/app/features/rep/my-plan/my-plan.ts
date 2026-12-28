@@ -5,9 +5,10 @@ import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { Tag } from 'primeng/tag';
 import { Observable, concatMap } from 'rxjs';
+import { AuthService } from '../../../core/auth/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TPipe } from '../../../core/i18n/t.pipe';
-import { DraftDay, DraftItem, PlanContent, PlanOptions, isOutside, toContent, toDraft, validateDraft } from '../../../core/plans/plans.api';
+import { DraftDay, DraftItem, PlanContent, PlanItem, PlanOptions, TIME, isOutside, toContent, toDraft, validateDraft } from '../../../core/plans/plans.api';
 import { formatDay, weekNumber } from '../../../core/rep/rep-view';
 import { PlanOption, PlanWeek, RepApi, RepVisit, addDays, localDay, serverMessage, weekOf } from '../../../core/rep/rep.api';
 import { Icon } from '../../../shared/icon/icon';
@@ -33,6 +34,16 @@ export function draftWeek(week: PlanWeek): DraftDay[] {
 export class RepPlan implements OnInit {
   private readonly api = inject(RepApi);
   private readonly i18n = inject(I18nService);
+  private readonly auth = inject(AuthService);
+  /** District and area managers record their own visits here, without GPS. */
+  protected readonly isManager = this.auth.hasRole('district_manager') || this.auth.hasRole('area_manager');
+  /** The planned visit being moved or cancelled. */
+  protected readonly changing = signal<{ id: string; mode: 'move' | 'cancel' } | null>(null);
+  protected newDay = '';
+  protected newTime = '';
+  protected changeReason = '';
+  private readonly saved = computed(() => new Map((this.week()?.plan?.days ?? []).flatMap((d) => d.items.map((i) => [i.id, i] as const))));
+  protected readonly cancelled = computed(() => (this.week()?.plan?.days ?? []).flatMap((d) => d.items.filter((i) => i.cancelled)));
   protected readonly lang = this.i18n.lang;
   protected readonly weeks = signal<PlanWeek[]>([]);
   protected readonly weekStart = signal('');
@@ -83,7 +94,39 @@ export class RepPlan implements OnInit {
   protected outside(i: DraftItem, day: string): boolean { return isOutside(this.options()?.doctors.find((d) => d.id === i.doctorId), day, i.time); }
   protected touch(): void { this.days.update((d) => [...d]); }
 
+  /** The stored visit behind a row, with who joined it; nothing for a row not saved yet. */
+  protected stored(key: string): PlanItem | undefined { return this.saved().get(key); }
+  /** A sent or approved plan is changed one visit at a time, and a made visit no longer changes. */
+  protected changeable(key: string): boolean {
+    const i = this.stored(key);
+    return !!i && !this.editable() && !i.done && !this.visited().has(key);
+  }
+  protected canMarkDone(i: DraftItem, day: string): boolean {
+    const s = this.stored(i.key);
+    return this.isManager && !!s && !!s.doctorId && !s.done && day <= this.todayDay;
+  }
+  askChange(i: DraftItem, day: string, mode: 'move' | 'cancel'): void {
+    this.newDay = day;
+    this.newTime = i.time;
+    this.changeReason = '';
+    this.changing.set({ id: i.key, mode });
+  }
+  closeChange(): void { this.changing.set(null); }
+  sendChange(): void {
+    const c = this.changing();
+    const reason = this.changeReason.trim();
+    if (!c) return;
+    if (!reason) { this.notice.set({ severity: 'error', text: this.i18n.t('visit.reasonNeeded') }); return; }
+    if (c.mode === 'move' && !TIME.test(this.newTime)) { this.notice.set({ severity: 'error', text: this.i18n.t('plans.err.time') }); return; }
+    this.run(c.mode === 'move' ? this.api.moveVisit(c.id, this.newDay, this.newTime, reason) : this.api.cancelVisit(c.id, reason),
+      c.mode === 'move' ? 'visit.moved' : 'visit.cancelledOk');
+  }
+  markDone(i: DraftItem): void {
+    this.run(this.api.markVisitDone(i.key), 'visit.doneOk');
+  }
+
   open(weekStart: string): void {
+    this.changing.set(null);
     this.weekStart.set(weekStart);
     this.suggestions.set(null);
     this.notice.set(null);
