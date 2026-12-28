@@ -1,0 +1,72 @@
+<header class="page-head">
+  <div><h1>{{ 'coreRate.title' | t }}</h1>
+    <p class="muted">@if (report(); as r) { <bdi dir="ltr">{{ r.from }}@if (r.to !== r.from) { – {{ r.to }} }</bdi> }</p></div>
+  <div class="head-actions">
+    <p-button size="small" severity="secondary" [label]="'coreRate.excel' | t" (onClick)="excel()" data-testid="excel" />
+    <p-button size="small" severity="secondary" [label]="'reports.print' | t" (onClick)="print()" data-testid="print" />
+  </div>
+</header>
+<div class="bar">
+  <div class="fchips">
+    @for (p of periods; track p) {
+      <button type="button" [attr.aria-pressed]="p === period()" (click)="choose(p)" [attr.data-testid]="'period-' + p">{{ 'coreRate.period.' + p | t }}</button>
+    }
+  </div>
+  <input type="date" dir="ltr" [(ngModel)]="date" (ngModelChange)="load()" [attr.aria-label]="'coreRate.date' | t" data-testid="date" />
+  <select [(ngModel)]="userId" (ngModelChange)="load()" [attr.aria-label]="'coreRate.employee' | t" data-testid="employee">
+    <option value="">{{ 'coreRate.everyone' | t }}</option>
+    @for (e of employees(); track e.userId) { <option [value]="e.userId">{{ e.name }}</option> }
+  </select>
+</div>
+@if (error(); as e) { <p-message severity="error" data-testid="error">{{ e }}</p-message> }
+@if (notice(); as n) { <p-message severity="success" data-testid="notice">{{ n }}</p-message> }
+
+@if (report(); as r) {
+  <div class="scroll">
+    <table class="tbl">
+      <thead><tr>
+        <th>{{ 'coreRate.employee' | t }}</th><th>{{ 'coreRate.role' | t }}</th><th>{{ 'coreRate.actual' | t }}</th><th>{{ 'coreRate.target' | t }}</th>
+        @if (r.period !== 'day') { <th>{{ 'coreRate.workingDays' | t }}</th><th>{{ 'coreRate.average' | t }}</th> }
+        <th>{{ 'coreRate.achievement' | t }}</th><th></th>
+      </tr></thead>
+      <tbody>
+        @for (row of r.rows; track row.userId) {
+          <tr data-testid="row">
+            <td>{{ row.name }}</td><td>{{ 'role.' + row.role | t }}</td><td>{{ row.actual }}</td><td>{{ row.target }}</td>
+            @if (r.period !== 'day') { <td>{{ row.workingDays }}</td><td data-testid="average">{{ row.averagePerWorkingDay ?? '—' }}</td> }
+            <td data-testid="achievement"><bdi dir="ltr">{{ row.achievement === null ? '—' : row.achievement + '%' }}</bdi></td>
+            <td>@if (row.canSetTarget) { <button type="button" class="link" (click)="edit(row)" data-testid="set-target">{{ 'coreRate.setTarget' | t }}</button> }</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (editing(); as who) {
+  <section class="rp-card" data-testid="targets">
+    <header><h2>{{ 'coreRate.targetsOf' | t }} {{ who.name }}</h2></header>
+    <div class="row">
+      <label>{{ 'coreRate.from' | t }} <input type="date" dir="ltr" [(ngModel)]="defaultFrom" data-testid="default-from" /></label>
+      <label>{{ 'coreRate.perDay' | t }} <input type="number" min="0" step="1" [(ngModel)]="defaultVisits" data-testid="default-visits" /></label>
+      <p-button size="small" [label]="'coreRate.saveDefault' | t" [disabled]="busy() || !valid(defaultVisits, defaultFrom)" (onClick)="saveDefault()" data-testid="save-default" />
+    </div>
+    <div class="row">
+      <label>{{ 'coreRate.day' | t }} <input type="date" dir="ltr" [(ngModel)]="overrideDay" data-testid="override-day" /></label>
+      <label>{{ 'coreRate.perDay' | t }} <input type="number" min="0" step="1" [(ngModel)]="overrideVisits" data-testid="override-visits" /></label>
+      <p-button size="small" [label]="'coreRate.saveDay' | t" [disabled]="busy() || !valid(overrideVisits, overrideDay)" (onClick)="saveDay()" data-testid="save-day" />
+    </div>
+    @if (targets(); as t) {
+      <ul>
+        @for (d of t.defaults; track d.effectiveFrom) { <li>{{ 'coreRate.from' | t }} <bdi dir="ltr">{{ d.effectiveFrom }}</bdi>: {{ d.visitsPerDay }}</li> }
+        @for (d of t.days; track d.day) {
+          @if (d.override) {
+            <li data-testid="override"><bdi dir="ltr">{{ d.day }}</bdi>: {{ d.target }}
+              <button type="button" class="link" (click)="clearDay(d.day)">{{ 'coreRate.remove' | t }}</button></li>
+          }
+        }
+      </ul>
+    }
+    <p-button size="small" severity="secondary" [text]="true" [label]="'common.close' | t" (onClick)="close()" />
+  </section>
+}

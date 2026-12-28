@@ -209,6 +209,8 @@ export const routes: Routes = [
         canActivate: [permissionGuard],
         data: { permission: 'plans.review' },
       },
+      // the server limits the figures to the signed-in person's part of the reporting tree
+      { path: 'core-rate', loadComponent: () => import('./features/core-rate/core-rate/core-rate').then((m) => m.CoreRate) },
       {
         path: 'join-visits',
         loadComponent: () => import('./features/plans/join-visits/join-visits').then((m) => m.JoinVisits),
