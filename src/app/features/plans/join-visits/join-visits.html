@@ -7,8 +7,9 @@
   }
 </div>
 @if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
-@if (failed()) { <p-message severity="error" data-testid="error">{{ 'orders.err.failed' | t }}</p-message> }
-@if (loaded() && days().length === 0 && !failed()) { <p class="muted" data-testid="empty">{{ 'join.none' | t }}</p> }
+@if (failed()) { <app-error data-testid="error" [text]="'orders.err.failed' | t" (retry)="load()" /> }
+@if (!loaded() && !failed()) { <app-skeleton /> }
+@if (loaded() && days().length === 0 && !failed()) { <app-empty data-testid="empty" [text]="'join.none' | t" /> }
 
 @for (d of days(); track d.day) {
   <section class="rp-card">

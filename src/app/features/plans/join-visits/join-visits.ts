@@ -1,3 +1,4 @@
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
@@ -13,7 +14,7 @@ import { PlanWeek, RepApi, addDays, localDay, serverMessage, weekOf } from '../.
 /** The planned visits of the people below a manager for one week; the manager joins or leaves them. */
 @Component({
   selector: 'app-join-visits',
-  imports: [Button, Message, Tag, TPipe],
+  imports: [Button, Message, Tag, TPipe, EmptyState, ErrorState, Skeleton],
   templateUrl: './join-visits.html',
 })
 export class JoinVisits implements OnInit {
@@ -69,7 +70,7 @@ export class JoinVisits implements OnInit {
     });
   }
 
-  private load(): void {
+  protected load(): void {
     if (!this.weekStart()) return;
     this.api.teamVisits(this.weekStart()).subscribe({
       next: (v) => { this.visits.set(v); this.loaded.set(true); this.failed.set(false); },

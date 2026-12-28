@@ -1,3 +1,6 @@
+import { Icon } from '../../../shared/icon/icon';
+import { StatusChip } from '../../../shared/status/status';
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
@@ -6,7 +9,6 @@ import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { Paginator, PaginatorState } from 'primeng/paginator';
-import { Tag } from 'primeng/tag';
 import { Textarea } from 'primeng/textarea';
 import { CatalogApi, Product } from '../../../core/catalog/catalog.api';
 import { I18nService } from '../../../core/i18n/i18n.service';
@@ -19,7 +21,7 @@ export const returnSeverity = (s: string): 'info' | 'success' | 'danger' | 'seco
 /** The pharmacy returns expired or near-expiry stock: pick products, say how many, which expiry and batch. Tele sales decides; an approval brings a replacement order. */
 @Component({
   selector: 'app-my-returns',
-  imports: [FormsModule, DatePipe, Button, InputText, Message, Paginator, Tag, Textarea, TPipe],
+  imports: [FormsModule, DatePipe, Button, InputText, Message, Paginator, Textarea, TPipe, EmptyState, ErrorState, Skeleton, StatusChip, Icon],
   templateUrl: './my-returns.html',
   styleUrl: './my-returns.scss',
 })
@@ -93,7 +95,7 @@ export class MyReturns implements OnInit {
     this.api.get(r.id).subscribe({ next: (d) => this.detail.set(d), error: () => this.notice.set({ severity: 'error', text: this.i18n.t('orders.err.failed') }) });
   }
 
-  private load(): void {
+  protected load(): void {
     this.api.mine(this.status(), this.first(), PAGE_SIZE).subscribe({
       next: (p) => { this.items.set(p.items); this.total.set(p.total); this.loaded.set(true); this.loadFailed.set(false); },
       error: () => this.loadFailed.set(true),

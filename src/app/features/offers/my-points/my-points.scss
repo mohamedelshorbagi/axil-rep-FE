@@ -1,8 +1,8 @@
-.balance { display: flex; flex-wrap: wrap; gap: 2rem; margin-bottom: 0.5rem; }
+.balance { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-bottom: var(--space-2); }
 .balance div { display: grid; }
-.big { font-size: 1.8rem; }
-.small { font-size: 0.85rem; }
-.list { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
-.card { border: 1px solid var(--p-content-border-color, #ddd); border-radius: 0.5rem; padding: 0.6rem 0.75rem; display: grid; gap: 0.3rem; }
-.entry { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; border-bottom: 1px solid var(--p-content-border-color, #ddd); padding: 0.3rem 0; }
-.neg { color: var(--p-red-600, #dc2626); }
+.big { font-size: var(--fs-24); }
+.small { font-size: var(--fs-14); }
+.list { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
+.card { border: 1px solid var(--line); border-radius: var(--radius-control); padding: var(--space-2) var(--space-3); display: grid; gap: var(--space-1); }
+.entry { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: space-between; border-bottom: 1px solid var(--line); padding: var(--space-1) 0; }
+.neg { color: var(--danger); }

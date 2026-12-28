@@ -1,3 +1,5 @@
+import { Columns } from '../../../shared/columns/columns';
+import { EmptyState } from '../../../shared/state/state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -14,7 +16,7 @@ import { localDay, serverMessage } from '../../../core/rep/rep.api';
 /** Completed visits per doctor in a month, split by employee and visit type. The server limits it to the reader's part of the tree. */
 @Component({
   selector: 'app-frequency',
-  imports: [FormsModule, Button, Message, TPipe],
+  imports: [FormsModule, Button, Message, TPipe, EmptyState, Columns],
   templateUrl: './frequency.html',
 })
 export class Frequency implements OnInit {

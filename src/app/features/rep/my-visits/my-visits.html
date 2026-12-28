@@ -1,10 +1,12 @@
 <header class="page-head"><div><h1>{{ 'menu.myVisits' | t }}</h1><p class="muted">{{ 'rep.visits.subtitle' | t }}</p></div></header>
-@if (failed()) { <p-message severity="error" data-testid="error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (failed()) { <app-error data-testid="error" [text]="'orders.err.failed' | t" (retry)="load()" /> }
 <section class="rp-card">
-  @if (loaded() && items().length === 0 && !failed()) { <p class="muted" data-testid="empty">{{ 'visits.empty' | t }}</p> }
+  @if (!loaded() && !failed()) { <app-skeleton /> }
+  @if (loaded() && items().length === 0 && !failed()) { <app-empty data-testid="empty" [text]="'visits.empty' | t" /> }
   @if (items().length > 0) {
+      <app-columns [table]="cols1" key="my-visits-1" />
     <div class="rp-scroll">
-      <table class="rp-table">
+      <table #cols1 class="rp-table">
         <thead><tr>
           <th>{{ 'rep.col.date' | t }}</th><th>{{ 'rep.col.time' | t }}</th><th>{{ 'rep.col.doctor' | t }}</th><th>{{ 'rep.col.ratings' | t }}</th><th>{{ 'rep.col.status' | t }}</th>
         </tr></thead>
@@ -22,9 +24,9 @@
                 }
               </td>
               <td>
-                @if (v.status !== 'completed') { <p-tag severity="info" [value]="'rep.state.open' | t" /> }
-                @else if (flagged(v)) { <p-tag severity="warn" [value]="'rep.visits.flagged' | t" /> }
-                @else { <p-tag severity="success" [value]="'rep.visits.verified' | t" /> }
+                @if (v.status !== 'completed') { <app-status status="open" [label]="'rep.state.open' | t" /> }
+                @else if (flagged(v)) { <app-status status="flagged" [label]="'rep.visits.flagged' | t" /> }
+                @else { <app-status status="verified" [label]="'rep.visits.verified' | t" /> }
               </td>
             </tr>
           }

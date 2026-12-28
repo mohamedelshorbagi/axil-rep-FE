@@ -1,3 +1,6 @@
+import { Icon } from '../../../shared/icon/icon';
+import { Columns } from '../../../shared/columns/columns';
+import { ErrorState, Skeleton } from '../../../shared/state/state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -13,7 +16,7 @@ const thisMonth = (): string => new Date().toISOString().slice(0, 7);
 /** Units per rep and product for a month. Batch and expiry come from the warehouse receipt; the server refuses more than the warehouse holds. */
 @Component({
   selector: 'app-sample-allocation',
-  imports: [InitialsPipe, FormsModule, Button, Message, TPipe],
+  imports: [InitialsPipe, FormsModule, Button, Message, TPipe, ErrorState, Skeleton, Columns, Icon],
   templateUrl: './allocation.html',
   styleUrl: './allocation.scss',
 })
@@ -21,7 +24,7 @@ export class SampleAllocation implements OnInit {
   private readonly api = inject(DistrictApi);
   private readonly i18n = inject(I18nService);
   protected readonly month = signal(thisMonth());
-  protected readonly title = computed(() => this.i18n.t('district.alloc.titleOf').replace('{month}', new Intl.DateTimeFormat(this.i18n.lang() === 'ar' ? 'ar-EG' : 'en-GB', { month: 'long' }).format(new Date(`${this.month()}-01T00:00:00`))));
+  protected readonly title = computed(() => this.i18n.t('district.alloc.titleOf').replace('{month}', new Intl.DateTimeFormat(this.i18n.lang() === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { month: 'long' }).format(new Date(`${this.month()}-01T00:00:00`))));
   protected readonly alloc = signal<Allocation | null>(null);
   /** What the manager typed, by rep and product, as text so a half-typed value can be shown as wrong. */
   protected readonly cells = signal<Record<string, Record<string, string>>>({});

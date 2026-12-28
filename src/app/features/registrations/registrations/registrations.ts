@@ -1,3 +1,10 @@
+import { Icon } from '../../../shared/icon/icon';
+import { Drawer } from 'primeng/drawer';
+import { Columns } from '../../../shared/columns/columns';
+import { SavedFilters } from '../../../shared/saved-filters/saved-filters';
+import { FilterField } from '../../../shared/saved-filters/saved-filters';
+import { StatusChip } from '../../../shared/status/status';
+import { EmptyState } from '../../../shared/state/state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -42,7 +49,7 @@ export function validateNewCode(code: string): string | null {
 /** W-17: pharmacy registration requests for tele sales and admins. */
 @Component({
   selector: 'app-registrations',
-  imports: [FormsModule, Button, Dialog, InputText, Message, Paginator, RadioButton, Select, Tag, Textarea, ToggleSwitch, TPipe],
+  imports: [FormsModule, Button, Dialog, InputText, Message, Paginator, RadioButton, Select, Tag, Textarea, ToggleSwitch, TPipe, EmptyState, StatusChip, SavedFilters, Columns, Drawer, Icon],
   templateUrl: './registrations.html',
   styleUrls: ['../../admin/admin.scss', './registrations.scss'],
 })
@@ -215,5 +222,15 @@ export class Registrations implements OnInit {
       if (typeof m === 'string') return m;
     }
     return serverMessage(e) ?? this.i18n.t(adminErrorKey(e));
+  }
+
+  protected readonly filterTarget = this;
+  protected readonly savedFields: FilterField[] = [
+    { key: 'search', label: 'common.search' },
+    { key: 'status', label: 'registrations.status', text: (v: unknown) => this.statusOptions().find((o) => o.value === v)?.label },
+  ];
+
+  protected drawerSide(): 'left' | 'right' {
+    return this.i18n.lang() === 'ar' ? 'left' : 'right';
   }
 }

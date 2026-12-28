@@ -1,3 +1,4 @@
+import { EmptyState, ErrorState } from '../../../shared/state/state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
@@ -33,7 +34,7 @@ export function validateCartName(name: string): string | null {
 /** A pharmacy's shop: browse the catalog, fill a cart, see the server's price, place the order, keep saved carts. */
 @Component({
   selector: 'app-shop',
-  imports: [FormsModule, NgTemplateOutlet, Button, InputNumber, InputText, Message, Paginator, Select, Tag, Textarea, TPipe],
+  imports: [FormsModule, NgTemplateOutlet, Button, InputNumber, InputText, Message, Paginator, Select, Tag, Textarea, TPipe, EmptyState, ErrorState],
   templateUrl: './shop.html',
   styleUrl: './shop.scss',
 })

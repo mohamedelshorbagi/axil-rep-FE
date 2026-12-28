@@ -1,4 +1,4 @@
-@if (failed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (failed()) { <app-error data-testid="load-error" [text]="'orders.err.failed' | t" (retry)="failed.set(false); ngOnInit()" /> }
 @if (detail(); as d) {
   @if (done()) {
     @if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
@@ -11,7 +11,7 @@
 
   <section class="rp-panel" [class.rp-warn]="d.visit.withinZone === false" data-testid="banner">
     <div class="rp-row">
-      <p-tag severity="info" [value]="'visits.status.' + d.visit.status | t" />
+      <app-status [status]="d.visit.status" [label]="'visits.status.' + d.visit.status | t" />
       @if (d.visit.distanceM !== null) { <span>{{ d.visit.distanceM | number: '1.0-0' }} {{ 'checkIns.meters' | t }}</span> }
       @if (d.visit.withinZone === false) { <p-tag severity="warn" [value]="'visits.far' | t" /> }
       @if (d.visit.reason) { <span class="muted">{{ d.visit.reason }}</span> }
@@ -39,7 +39,7 @@
           <strong>{{ deck.title }}</strong><span class="rp-end"></span>
           <p-button size="small" [label]="'rep.visit.show' | t" (onClick)="playing.set(deck)" data-testid="play" />
         </div>
-      } @empty { <p class="muted">{{ 'rep.visit.noDecks' | t }}</p> }
+      } @empty { <app-empty [text]="'rep.visit.noDecks' | t" /> }
     </section>
 
     @if (d.visit.doctorId) {
@@ -53,7 +53,7 @@
             <bdi dir="ltr" data-testid="units">{{ units(b.productId) }}</bdi>
             <p-button size="small" severity="secondary" label="+" [ariaLabel]="'rep.visit.more' | t" [disabled]="units(b.productId) >= b.units" (onClick)="step(b, 1)" data-testid="more" />
           </div>
-        } @empty { <p class="muted">{{ 'rep.samples.empty' | t }}</p> }
+        } @empty { <app-empty [text]="'rep.samples.empty' | t" /> }
         @if (picked().length > 0) {
           <div class="rp-row"><p-button size="small" [label]="'rep.visit.recordSamples' | t" [disabled]="busy()" (onClick)="recordSamples()" data-testid="record-samples" /></div>
         }

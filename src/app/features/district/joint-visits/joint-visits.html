@@ -10,11 +10,13 @@
 </div>
 
 @if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
-@if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
-@if (loaded() && items().length === 0 && !loadFailed()) { <p class="muted" data-testid="empty">{{ 'district.joint.empty' | t }}</p> }
+@if (loadFailed()) { <app-error data-testid="load-error" [text]="'orders.err.failed' | t" (retry)="load()" /> }
+@if (!loaded() && !loadFailed()) { <app-skeleton /> }
+@if (loaded() && items().length === 0 && !loadFailed()) { <app-empty data-testid="empty" [text]="'district.joint.empty' | t" /> }
 
 @if (items().length > 0) {
-  <table class="grid" data-testid="list">
+  <app-columns [table]="cols1" key="joint-visits-1" />
+  <table #cols1 class="grid" data-testid="list">
     <thead><tr><th>{{ 'district.appr.from' | t }}</th><th>{{ 'district.joint.doctor' | t }}</th><th>{{ 'district.joint.when' | t }}</th><th>{{ 'district.joint.why' | t }}</th><th></th></tr></thead>
     <tbody>
       @for (j of items(); track j.id) {
@@ -28,7 +30,7 @@
               <p-button size="small" severity="secondary" [outlined]="true" [label]="'district.joint.propose' | t" [disabled]="busy()" (onClick)="askPropose(j)" data-testid="propose" />
               <p-button size="small" [label]="'district.joint.confirm' | t" [disabled]="busy()" (onClick)="confirm(j)" data-testid="confirm" />
             } @else {
-              <p-tag [severity]="sev(j.status)" [value]="'district.joint.status.' + j.status | t" />
+              <app-status [status]="j.status" [label]="'district.joint.status.' + j.status | t" />
             }
           </td>
         </tr>
@@ -38,7 +40,7 @@
 }
 <p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" [showCurrentPageReport]="false" />
 
-<p-dialog [visible]="proposing() !== null" (visibleChange)="$event || proposing.set(null)" [modal]="true" [header]="'district.joint.propose' | t" [style]="{ width: '26rem' }">
+<p-dialog [visible]="proposing() !== null" (visibleChange)="$event || proposing.set(null)" [modal]="true" [header]="'district.joint.propose' | t" styleClass="dlg-sm">
   <label class="field">{{ 'district.joint.newTime' | t }}
     <input type="datetime-local" [(ngModel)]="proposal" data-testid="proposal" />
   </label>

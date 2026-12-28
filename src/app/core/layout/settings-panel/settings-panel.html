@@ -34,6 +34,15 @@
       </div>
     </section>
 
+    <section>
+      <b id="set-density">{{ 'settings.density' | t }}</b>
+      <div class="seg" role="group" aria-labelledby="set-density">
+        @for (d of densities; track d) {
+          <button type="button" [attr.aria-pressed]="prefs.density() === d" (click)="prefs.set({ density: d })" [attr.data-testid]="'density-' + d">{{ 'settings.density.' + d | t }}</button>
+        }
+      </div>
+    </section>
+
     @if (i18n.canSwitch()) {
       <section>
         <b id="set-lang">{{ 'settings.language' | t }}</b>

@@ -1,3 +1,6 @@
+import { Icon } from '../../../shared/icon/icon';
+import { Columns } from '../../../shared/columns/columns';
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -16,7 +19,7 @@ const PAGE_SIZE = 20;
 /** Pharmacies linked to the manager's doctors. Many are not in the pharmacy app; their sales come from the uploaded sheet (Marketing ROI). */
 @Component({
   selector: 'app-nearby-pharmacies',
-  imports: [FormsModule, Button, Dialog, Message, Paginator, Tag, TPipe],
+  imports: [FormsModule, Button, Dialog, Message, Paginator, Tag, TPipe, EmptyState, ErrorState, Skeleton, Columns, Icon],
   templateUrl: './nearby-pharmacies.html',
   styleUrl: './nearby-pharmacies.scss',
 })
@@ -73,9 +76,9 @@ export class NearbyPharmacies implements OnInit {
   /** Header of the sales column: the name of last month. */
   protected salesHeader(): string {
     const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1);
-    return this.i18n.t('district.pharm.salesOf').replace('{month}', new Intl.DateTimeFormat(this.lang() === 'ar' ? 'ar-EG' : 'en-GB', { month: 'long' }).format(d));
+    return this.i18n.t('district.pharm.salesOf').replace('{month}', new Intl.DateTimeFormat(this.lang() === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { month: 'long' }).format(d));
   }
 
   protected errText(e: string): string { return e.includes('.') && !e.includes(' ') ? this.i18n.t(e) : e; }
-  protected money(v: number | null): string { return v === null ? '–' : new Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG' : 'en-GB', { maximumFractionDigits: 0 }).format(v); }
+  protected money(v: number | null): string { return v === null ? '–' : new Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { maximumFractionDigits: 0 }).format(v); }
 }

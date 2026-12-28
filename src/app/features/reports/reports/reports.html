@@ -30,10 +30,10 @@
   <section data-testid="result">
     <div class="row">
       <h2>{{ t.title }}</h2>
-      <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-download" [label]="'reports.csv' | t" (onClick)="csv()" data-testid="csv" />
-      <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-print" [label]="'orders.print' | t" (onClick)="print()" data-testid="print" />
+      <p-button size="small" severity="secondary" [outlined]="true" [label]="'reports.csv' | t" (onClick)="csv()" data-testid="csv"><ng-template #icon><app-icon name="download" /></ng-template></p-button>
+      <p-button size="small" severity="secondary" [outlined]="true" [label]="'orders.print' | t" (onClick)="print()" data-testid="print"><ng-template #icon><app-icon name="printer" /></ng-template></p-button>
     </div>
-    @if (t.rows.length === 0) { <p class="muted" data-testid="empty">{{ 'reports.empty' | t }}</p> }
+    @if (t.rows.length === 0) { <app-empty data-testid="empty" [text]="'reports.empty' | t" /> }
     @else {
       <div class="scroll">
         <table class="tbl">

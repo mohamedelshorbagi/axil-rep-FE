@@ -1,3 +1,5 @@
+import { StatusChip } from '../../../shared/status/status';
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
@@ -5,7 +7,6 @@ import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
-import { Tag } from 'primeng/tag';
 import { Textarea } from 'primeng/textarea';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TPipe } from '../../../core/i18n/t.pipe';
@@ -15,7 +16,7 @@ import { PublicArea, RegistrationsApi } from '../../../core/registrations/regist
 /** Sales manager: time-limited offers sent to pharmacies by push, or push and SMS. A draft can be edited and previewed (who gets it, SMS cost estimate) before it is sent once. */
 @Component({
   selector: 'app-offers',
-  imports: [FormsModule, DatePipe, Button, Message, Tag, Textarea, TPipe],
+  imports: [FormsModule, DatePipe, Button, Message, Textarea, TPipe, EmptyState, ErrorState, Skeleton, StatusChip],
   templateUrl: './offers.html',
   styleUrl: './offers.scss',
 })
@@ -88,7 +89,7 @@ export class Offers implements OnInit {
 
   private fail(e: HttpErrorResponse): void { this.notice.set({ severity: 'error', text: (e.error as { error?: string } | null)?.error ?? this.i18n.t('orders.err.failed') }); }
 
-  private load(): void {
+  protected load(): void {
     this.api.list(this.status()).subscribe({
       next: (r) => { this.items.set(r); this.loaded.set(true); this.loadFailed.set(false); },
       error: () => this.loadFailed.set(true),

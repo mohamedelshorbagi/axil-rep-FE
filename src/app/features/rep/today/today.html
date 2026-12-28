@@ -6,7 +6,7 @@
   <div class="head-actions"><a class="rp-link-btn" routerLink="/rep/doctors" data-testid="unplanned">{{ 'rep.today.unplanned' | t }}</a></div>
 </header>
 
-@if (failed()) { <p-message severity="error" data-testid="error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (failed()) { <app-error data-testid="error" [text]="'orders.err.failed' | t" (retry)="failed.set(false); ngOnInit()" /> }
 
 @if (open(); as v) {
   <div class="rp-banner warn" data-testid="open-visit">
@@ -39,7 +39,7 @@
   <div>
     <section class="rp-card">
       <header><h2>{{ 'rep.today.route' | t }}</h2>
-        @if (planStatus(); as s) { <p-tag [value]="'plans.status.' + s | t" [severity]="s === 'approved' ? 'success' : 'warn'" data-testid="plan-status" /> }
+        @if (planStatus(); as s) { <app-status [status]="s" [label]="'plans.status.' + s | t" data-testid="plan-status" /> }
       </header>
       @if (loaded() && rows().length === 0) {
         <p class="muted" data-testid="empty">{{ 'rep.today.nothing' | t }} <a routerLink="/rep/plan">{{ 'rep.today.openPlan' | t }}</a></p>
@@ -62,11 +62,11 @@
                   <td>
                     @if (r.visit; as v) {
                       <a [routerLink]="['/rep/visits', v.id]" data-testid="visited">
-                        <p-tag [severity]="r.state === 'verified' ? 'success' : 'warn'" [value]="'rep.state.' + r.state | t" />
+                        <app-status [status]="r.state" [label]="'rep.state.' + r.state | t" />
                       </a>
                     } @else {
                       <span class="rp-row">
-                        @if (r.state === 'next') { <p-tag severity="info" [value]="'rep.state.next' | t" /> } @else { <span class="muted">{{ 'rep.state.planned' | t }}</span> }
+                        @if (r.state === 'next') { <app-status status="next" [label]="'rep.state.next' | t" /> } @else { <span class="muted">{{ 'rep.state.planned' | t }}</span> }
                         <a class="rp-link-btn" routerLink="/rep/check-in" [queryParams]="checkIn(r.item)" data-testid="check-in">{{ 'rep.checkIn' | t }}</a>
                       </span>
                     }
@@ -108,7 +108,7 @@
         <a class="rp-item" [routerLink]="['/rep/doctors', r.doctorId]" data-testid="open-request">
           <app-icon name="message" /><span><strong>{{ r.doctorName }}</strong><small>{{ r.details || ('rep.kind.' + r.kind | t) }}</small></span><app-icon name="right" class="flip" />
         </a>
-      } @empty { <p class="muted">{{ 'rep.today.noRequests' | t }}</p> }
+      } @empty { <app-empty [text]="'rep.today.noRequests' | t" /> }
     </section>
 
     <section class="rp-card">
@@ -118,7 +118,7 @@
           <span><strong>{{ r.text }}</strong><small><bdi dir="ltr">{{ r.remindAt | date: 'short' }}</bdi></small></span>
           <p-button size="small" severity="secondary" [label]="'rep.reminders.done' | t" (onClick)="finish(r)" data-testid="done" />
         </div>
-      } @empty { <p class="muted">{{ 'rep.reminders.none' | t }}</p> }
+      } @empty { <app-empty [text]="'rep.reminders.none' | t" /> }
       <p class="rp-row">
         <input [(ngModel)]="text" [maxlength]="maxText" [placeholder]="'rep.reminders.text' | t" data-testid="reminder-text" />
         <input type="datetime-local" dir="ltr" [(ngModel)]="at" data-testid="reminder-at" />

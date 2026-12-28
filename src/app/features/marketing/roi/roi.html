@@ -14,7 +14,7 @@
   <ng-container *ngTemplateOutlet="tbl; context: { $implicit: r.doctors, id: 'doctor-row' }" />
 }
 <ng-template #tbl let-lines let-id="id">
-  @if (lines.length === 0) { <p class="muted">{{ 'roi.none' | t }}</p> }
+  @if (lines.length === 0) { <app-empty [text]="'roi.none' | t" /> }
   @else {
     <div class="scroll"><table class="tbl">
       <thead><tr><th>{{ 'roi.name' | t }}</th><th class="r">{{ 'roi.cost' | t }}</th><th class="r">{{ 'roi.current' | t }}</th><th class="r">{{ 'roi.previous' | t }}</th><th class="r">{{ 'roi.increase' | t }}</th><th class="r">ROI</th></tr></thead>

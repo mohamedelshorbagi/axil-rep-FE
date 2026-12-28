@@ -1,3 +1,7 @@
+import { Icon } from '../../../shared/icon/icon';
+import { SavedFilters } from '../../../shared/saved-filters/saved-filters';
+import { FilterField } from '../../../shared/saved-filters/saved-filters';
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
@@ -27,7 +31,7 @@ type Mode = 'receive' | 'count' | 'writeoff';
 /** Warehouse manager: stock per product, its batches with expiry flags, receiving, counting, write-off, minimum levels and the movement log. */
 @Component({
   selector: 'app-stock',
-  imports: [FormsModule, DatePipe, Button, Checkbox, Dialog, InputNumber, InputText, Message, Paginator, Tag, Textarea, TPipe],
+  imports: [FormsModule, DatePipe, Button, Checkbox, Dialog, InputNumber, InputText, Message, Paginator, Tag, Textarea, TPipe, EmptyState, ErrorState, Skeleton, SavedFilters, Icon],
   templateUrl: './stock.html',
   styleUrl: './stock.scss',
 })
@@ -241,4 +245,10 @@ export class Stock implements OnInit {
     a.click();
     URL.revokeObjectURL(url);
   }
+
+  protected readonly filterTarget = this;
+  protected readonly savedFields: FilterField[] = [
+    { key: 'search', label: 'common.search' },
+    { key: 'lowOnly', label: 'stock.lowOnly' },
+  ];
 }

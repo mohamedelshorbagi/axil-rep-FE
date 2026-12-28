@@ -1,3 +1,4 @@
+import { EmptyState, Skeleton } from '../../../shared/state/state';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -16,7 +17,7 @@ import { PARENT_ROLE, TreeKind, buildTree, eligibleManagers } from './hierarchy-
 /** Employee hierarchy: the medical and sales reporting trees, and who each person reports to. */
 @Component({
   selector: 'app-admin-hierarchy',
-  imports: [NgTemplateOutlet, FormsModule, Button, Dialog, Message, Select, Tag, TPipe],
+  imports: [NgTemplateOutlet, FormsModule, Button, Dialog, Message, Select, Tag, TPipe, EmptyState, Skeleton],
   templateUrl: './hierarchy.html',
   styleUrls: ['../admin.scss', './hierarchy.scss'],
 })

@@ -1,3 +1,6 @@
+import { Columns } from '../../../shared/columns/columns';
+import { SavedFilters } from '../../../shared/saved-filters/saved-filters';
+import { FilterField } from '../../../shared/saved-filters/saved-filters';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -16,7 +19,7 @@ const PAGE_SIZE = 20;
 /** Who did what and when. Read-only; newest first. */
 @Component({
   selector: 'app-admin-audit',
-  imports: [DatePipe, FormsModule, Button, InputText, Message, Paginator, Select, TPipe],
+  imports: [DatePipe, FormsModule, Button, InputText, Message, Paginator, Select, TPipe, SavedFilters, Columns],
   templateUrl: './audit.html',
   styleUrl: '../admin.scss',
 })
@@ -69,4 +72,12 @@ export class AdminAudit implements OnInit {
         error: (e) => this.error.set(this.i18n.t(adminErrorKey(e))),
       });
   }
+
+  protected readonly filterTarget = this;
+  protected readonly savedFields: FilterField[] = [
+    { key: 'entityType', label: 'audit.entity', text: (v: unknown) => this.typeOptions.find((o) => o.value === v)?.label },
+    { key: 'action', label: 'audit.action' },
+    { key: 'from', label: 'audit.from' },
+    { key: 'to', label: 'audit.to' },
+  ];
 }

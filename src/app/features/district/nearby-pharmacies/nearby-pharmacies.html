@@ -3,7 +3,7 @@
     <h1>{{ 'district.pharm.title' | t }}</h1>
     <p class="muted">{{ 'district.pharm.subtitle' | t }}</p>
   </div>
-  @if (canAdd) { <p-button icon="pi pi-plus" [label]="'district.pharm.add' | t" (onClick)="openAdd()" data-testid="add" /> }
+  @if (canAdd) { <p-button [label]="'district.pharm.add' | t" (onClick)="openAdd()" data-testid="add"><ng-template #icon><app-icon name="plus" /></ng-template></p-button> }
 </header>
 
 @if (notice(); as n) { <p-message severity="success" data-testid="notice">{{ n }}</p-message> }
@@ -13,11 +13,13 @@
   <p-button severity="secondary" [label]="'common.search' | t" (onClick)="find()" data-testid="find" />
 </div>
 
-@if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
-@if (loaded() && items().length === 0 && !loadFailed()) { <p class="muted" data-testid="empty">{{ 'district.pharm.empty' | t }}</p> }
+@if (loadFailed()) { <app-error data-testid="load-error" [text]="'orders.err.failed' | t" (retry)="load()" /> }
+@if (!loaded() && !loadFailed()) { <app-skeleton /> }
+@if (loaded() && items().length === 0 && !loadFailed()) { <app-empty data-testid="empty" [text]="'district.pharm.empty' | t" /> }
 
 @if (items().length > 0) {
-  <table class="grid" data-testid="list">
+  <app-columns [table]="cols1" key="nearby-pharmacies-1" />
+  <table #cols1 class="grid" data-testid="list">
     <thead><tr>
       <th>{{ 'district.pharm.code' | t }}</th><th>{{ 'district.pharm.name' | t }}</th><th>{{ 'district.pharm.area' | t }}</th><th>{{ 'district.pharm.phone' | t }}</th>
       <th>{{ 'district.pharm.app' | t }}</th><th>{{ 'district.pharm.doctors' | t }}</th><th class="num">{{ salesHeader() }}</th>
@@ -37,7 +39,7 @@
     </tbody>
   </table>
 }
-<p-dialog [visible]="adding()" (visibleChange)="$event || adding.set(false)" [modal]="true" [header]="'district.pharm.addTitle' | t" [style]="{ width: '28rem' }">
+<p-dialog [visible]="adding()" (visibleChange)="$event || adding.set(false)" [modal]="true" [header]="'district.pharm.addTitle' | t" styleClass="dlg-sm">
   <p class="muted small">{{ 'district.pharm.addNote' | t }}</p>
   <label class="field">{{ 'district.pharm.name' | t }}<input [(ngModel)]="form.name" maxlength="120" data-testid="f-name" /></label>
   <label class="field">{{ 'district.pharm.area' | t }}

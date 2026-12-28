@@ -1,3 +1,4 @@
+import { EmptyState } from '../../../shared/state/state';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, computed, inject, input, output, signal, viewChild, OnInit } from '@angular/core';
@@ -19,7 +20,7 @@ const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 /** One presentation: its versions, a preview, a new version, its name and state, and the time spent per slide. */
 @Component({
   selector: 'app-deck-detail',
-  imports: [DatePipe, DecimalPipe, FormsModule, Button, Message, Tag, TPipe],
+  imports: [DatePipe, DecimalPipe, FormsModule, Button, Message, Tag, TPipe, EmptyState],
   templateUrl: './deck-detail.html',
   styleUrl: './deck-detail.scss',
 })

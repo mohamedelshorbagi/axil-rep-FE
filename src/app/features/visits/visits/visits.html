@@ -16,11 +16,14 @@
   <label><span class="muted">{{ 'checkIns.to' | t }}</span> <input type="date" dir="ltr" [(ngModel)]="filters.to" (ngModelChange)="reload()" /></label>
   <label class="check"><input type="checkbox" [(ngModel)]="filters.flaggedOnly" (ngModelChange)="reload()" /> {{ 'checkIns.flaggedOnly' | t }}</label>
 </div>
-@if (failed()) { <p-message severity="error" data-testid="error">{{ 'orders.err.failed' | t }}</p-message> }
-@if (loaded() && items().length === 0 && !failed()) { <p class="muted" data-testid="empty">{{ 'visits.empty' | t }}</p> }
+<app-saved-filters key="visits" [target]="filters" [fields]="savedFields" (changed)="reload()" />
+@if (failed()) { <app-error data-testid="error" [text]="'orders.err.failed' | t" (retry)="reload()" /> }
+@if (!loaded() && !failed()) { <app-skeleton /> }
+@if (loaded() && items().length === 0 && !failed()) { <app-empty data-testid="empty" [text]="'visits.empty' | t" /> }
 @if (items().length > 0) {
+    <app-columns [table]="cols1" key="visits-1" />
   <div class="scroll">
-    <table class="tbl">
+    <table #cols1 class="tbl">
       <thead><tr>
         <th>{{ 'visits.time' | t }}</th>@if (manager) { <th>{{ 'checkIns.rep' | t }}</th> }<th>{{ 'visits.visited' | t }}</th>
         <th>{{ 'visits.statusCol' | t }}</th><th>{{ 'visits.checkIn' | t }}</th><th></th>
@@ -53,7 +56,7 @@
                   <p>{{ r.notes || '—' }}</p>
                   @if (r.nextAction) { <p><b>{{ 'visits.nextAction' | t }}:</b> {{ r.nextAction }}</p> }
                   @if (r.nextVisitDate) { <p><b>{{ 'visits.nextVisit' | t }}:</b>&ngsp;<bdi dir="ltr">{{ r.nextVisitDate }}</bdi></p> }
-                } @else { <p class="muted">{{ 'visits.noReport' | t }}</p> }
+                } @else { <app-empty [text]="'visits.noReport' | t" /> }
                 @if (d.samples.length) {
                   <h3>{{ 'visits.samples' | t }}</h3>
                   <ul>@for (s of d.samples; track s.id) { <li data-testid="sample">{{ ar() ? s.nameAr : s.nameEn }} × {{ s.units }}</li> }</ul>

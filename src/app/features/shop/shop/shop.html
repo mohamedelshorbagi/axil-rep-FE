@@ -37,7 +37,7 @@
       <p-button severity="secondary" [label]="'common.search' | t" (onClick)="reload()" />
     </div>
 
-    @if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'admin.err.failed' | t }}</p-message> }
+    @if (loadFailed()) { <app-error data-testid="load-error" [text]="'admin.err.failed' | t" (retry)="reload()" /> }
 
     <div class="products">
       @for (p of products(); track p.id) {
@@ -51,7 +51,7 @@
           <p-button [label]="'shop.add' | t" (onClick)="add(p)" data-testid="add" />
         </article>
       } @empty {
-        <p class="muted">{{ 'shop.empty' | t }}</p>
+        <app-empty [text]="'shop.empty' | t" />
       }
     </div>
     <p-paginator [rows]="pageSize" [first]="first()" [totalRecords]="total()" (onPageChange)="page($event)" />
@@ -73,7 +73,7 @@
         </div>
         <p-inputnumber
           [ngModel]="i.qty" (ngModelChange)="setQty(i.productId, $event)"
-          [min]="1" [max]="maxQty" [useGrouping]="false" [showButtons]="true" buttonLayout="horizontal" [ariaLabel]="'cart.qty' | t"
+          [min]="1" [max]="maxQty" [useGrouping]="false" [showButtons]="true" inputStyleClass="qty-input-sm" buttonLayout="horizontal" [ariaLabel]="'cart.qty' | t"
           [attr.data-testid]="'qty-' + i.code"
         />
         <p-button severity="danger" [text]="true" [label]="'cart.remove' | t" (onClick)="remove(i.productId)" data-testid="remove" />
@@ -118,7 +118,7 @@
         <p-button severity="danger" [text]="true" [label]="'cart.delete' | t" (onClick)="deleteCart(c)" data-testid="delete-cart" />
       </div>
     } @empty {
-      <p class="muted">{{ 'cart.noSaved' | t }}</p>
+      <app-empty [text]="'cart.noSaved' | t" />
     }
   </aside>
 </div>

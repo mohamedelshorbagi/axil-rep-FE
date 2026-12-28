@@ -1,0 +1,10 @@
+<button type="button" [attr.aria-expanded]="open()" (click)="open.set(!open())" data-testid="columns">
+  <app-icon name="columns" />{{ 'table.columns' | t }}
+</button>
+@if (open()) {
+  <div role="group" [attr.aria-label]="'table.columns' | t">
+    @for (c of columns(); track c.index) {
+      <label><input type="checkbox" [checked]="c.shown" (change)="toggle(c.index)" />{{ c.label }}</label>
+    }
+  </div>
+}

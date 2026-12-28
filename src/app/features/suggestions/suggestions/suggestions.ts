@@ -1,3 +1,5 @@
+import { StatusChip } from '../../../shared/status/status';
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
@@ -17,7 +19,7 @@ const PAGE_SIZE = 20;
 /** Reps' suggested changes to doctors and pharmacies. A reviewer sees what would change (before and after) and approves or rejects with a reason. */
 @Component({
   selector: 'app-suggestions',
-  imports: [FormsModule, DatePipe, Button, Dialog, Message, Paginator, Tag, Textarea, TPipe],
+  imports: [FormsModule, DatePipe, Button, Dialog, Message, Paginator, Tag, Textarea, TPipe, EmptyState, ErrorState, Skeleton, StatusChip],
   templateUrl: './suggestions.html',
   styleUrl: './suggestions.scss',
 })
@@ -72,7 +74,7 @@ export class Suggestions implements OnInit {
     });
   }
 
-  private load(): void {
+  protected load(): void {
     this.api.list(this.status(), this.type(), this.first(), PAGE_SIZE).subscribe({
       next: (r) => { this.items.set(r.items); this.total.set(r.total); this.loaded.set(true); this.loadFailed.set(false); },
       error: () => this.loadFailed.set(true),

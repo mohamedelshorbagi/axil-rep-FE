@@ -1,3 +1,4 @@
+import { EmptyState, ErrorState } from '../../../shared/state/state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -14,7 +15,7 @@ import { PharmacyAssignment, SalesAreasApi } from '../../../core/sales-areas/sal
 /** What is on a pharmacy's shelves. Reps (pharmacy_stock.record) add a new count (a count is never edited, each one is kept in the history); anyone with pharmacy_stock.view reads the latest per product and the history. */
 @Component({
   selector: 'app-pharmacy-stock',
-  imports: [FormsModule, Button, InputText, Message, TPipe],
+  imports: [FormsModule, Button, InputText, Message, TPipe, EmptyState, ErrorState],
   templateUrl: './pharmacy-stock.html',
   styleUrl: './pharmacy-stock.scss',
 })
@@ -82,7 +83,7 @@ export class PharmacyStock {
     });
   }
 
-  private load(): void {
+  protected load(): void {
     const c = this.chosen();
     if (!c) return;
     this.api.latest(c.id).subscribe({ next: (l) => { this.lines.set(l); this.loaded.set(true); this.loadFailed.set(false); }, error: () => this.loadFailed.set(true) });

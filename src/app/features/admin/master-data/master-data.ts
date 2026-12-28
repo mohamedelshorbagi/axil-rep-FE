@@ -1,3 +1,5 @@
+import { Icon } from '../../../shared/icon/icon';
+import { Columns } from '../../../shared/columns/columns';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -34,7 +36,7 @@ export function validateMaster(list: MasterList, f: MasterInput): Record<string,
 /** W-33: the lookup lists (areas, specialties, classes, expense types, product lines), one tab each. */
 @Component({
   selector: 'app-admin-master-data',
-  imports: [FormsModule, Button, Checkbox, Dialog, InputNumber, InputText, Message, Select, Tab, TabList, Tabs, Tag, TPipe],
+  imports: [FormsModule, Button, Checkbox, Dialog, InputNumber, InputText, Message, Select, Tab, TabList, Tabs, Tag, TPipe, Columns, Icon],
   templateUrl: './master-data.html',
   styleUrl: '../admin.scss',
 })

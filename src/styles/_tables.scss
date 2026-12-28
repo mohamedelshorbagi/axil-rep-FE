@@ -1,0 +1,67 @@
+/* Every table: sticky header, one cell rhythm, row hover. Column show/hide and resize come from appColumns. */
+main.app-content {
+  table.grid, table.moves, table.tbl, table.rp-table, table.chg, table.batches {
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--fs-14);
+  }
+  table.grid, table.moves, table.tbl {
+    background: var(--surf);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-1);
+  }
+  table.grid th, table.moves th, table.tbl th, table.rp-table th, table.chg th, table.batches th {
+    text-align: start;
+    background: var(--surf2);
+    color: var(--ink6);
+    font-weight: var(--fw-medium);
+    font-size: var(--fs-12);
+    padding: var(--cell-py) var(--cell-px);
+    border-block-end: 1px solid var(--line);
+    white-space: nowrap;
+    position: sticky;
+    inset-block-start: var(--top-h);
+    z-index: 2;
+  }
+  table.grid thead th:first-child, table.moves thead th:first-child, table.tbl thead th:first-child { border-start-start-radius: var(--radius-card); }
+  table.grid thead th:last-child, table.moves thead th:last-child, table.tbl thead th:last-child { border-start-end-radius: var(--radius-card); }
+  // inside a scrolling box the header sticks to the box, not the page
+  .scroll th, .rp-scroll th, .table-panel th, .p-dialog th, .p-drawer th { inset-block-start: 0 !important; }
+  .scroll, .rp-scroll { overflow: auto; max-block-size: 70vh; border-radius: var(--radius-card); }
+  table.grid td, table.moves td, table.tbl td, table.rp-table td, table.chg td, table.batches td {
+    padding: var(--cell-py) var(--cell-px);
+    border-block-end: 1px solid var(--line2);
+    vertical-align: middle;
+  }
+  table.grid tbody tr:last-child td, table.moves tbody tr:last-child td, table.tbl tbody tr:last-child td,
+  table.rp-table tbody tr:last-child td { border-block-end: 0; }
+  table.grid tbody tr:hover td, table.moves tbody tr:hover td, table.tbl tbody tr:hover td,
+  table.rp-table tbody tr:hover td { background: var(--surf2); }
+  .num, .r { text-align: end; }
+  table th.r, table th.num { text-align: end; }
+  tr.flagged td, .flagged td { background: var(--warning-bg); }
+
+  // row actions stay quiet until the row is pointed at or focused (always shown on touch screens)
+  @media (hover: hover) {
+    tbody tr .row-actions { opacity: 0.85; transition: opacity var(--dur-fast) var(--ease-out); }
+    tbody tr:hover .row-actions, tbody tr:focus-within .row-actions { opacity: 1; }
+  }
+}
+
+.col-resizer { position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: 0.5rem; cursor: col-resize; touch-action: none; border-inline-end: 2px solid transparent; }
+.col-resizer:hover, .col-resizer:focus-visible { border-color: var(--p6); }
+.col-off { display: none !important; }
+.col-tools { display: flex; justify-content: flex-end; margin-block-end: var(--space-2); position: relative; }
+.col-tools > button { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: var(--control-h-sm); padding: 0 var(--space-3); border: 1px solid var(--line3); border-radius: var(--radius-control); background: var(--surf); color: var(--ink7); font-size: var(--fs-12); font-weight: var(--fw-medium); cursor: pointer; }
+.col-tools > div { position: absolute; z-index: 30; inset-block-start: calc(100% + var(--space-1)); inset-inline-end: 0; min-inline-size: 12rem; max-block-size: 18rem; overflow: auto; padding: var(--space-2); background: var(--surf); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-3); animation: rise var(--dur-fast) var(--ease-out); }
+.col-tools label { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); cursor: pointer; }
+
+@media (max-width: 48rem) {
+  main.app-content table.grid, main.app-content table.moves, main.app-content table.tbl { display: block; overflow-x: auto; }
+  main.app-content table th { position: static; }
+}
+
+// Latin values keep their direction but sit under their column header.
+:root[dir='rtl'] :is(td, dd).ltr { text-align: right; }

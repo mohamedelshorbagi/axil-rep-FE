@@ -15,13 +15,23 @@ import { HOME_ROUTE, MENU, menuModules, visibleMenu } from '../menu';
 import { NotificationBell } from '../notification-bell/notification-bell';
 import { SettingsPanel } from '../settings-panel/settings-panel';
 
+const SIDE_KEY = 'axil.sidebar';
+
+function readCollapsed(): boolean {
+  try {
+    return localStorage.getItem(SIDE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
 @Component({
   selector: 'app-shell',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, Button, Icon, TPipe, GlobalSearch, NotificationBell, SettingsPanel],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
   // the sidebar belongs to a module: the home screen and pages outside every module have none
-  host: { '[class.no-side]': '!module()' },
+  host: { '[class.no-side]': '!module()', '[class.collapsed]': '!!module() && collapsed()' },
 })
 export class Shell {
   protected readonly auth = inject(AuthService);
@@ -33,6 +43,7 @@ export class Shell {
   protected readonly notifications = inject(NotificationsApi);
 
   protected readonly settingsOpen = signal(false);
+  protected readonly collapsed = signal(readCollapsed());
   private readonly url = signal(this.router.url);
 
   constructor() {
@@ -79,6 +90,15 @@ export class Shell {
   protected readonly initials = computed(() =>
     (this.auth.session()?.name ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase(),
   );
+
+  protected toggleSide(): void {
+    this.collapsed.update((c) => !c);
+    try {
+      localStorage.setItem(SIDE_KEY, String(this.collapsed()));
+    } catch {
+      // not persisted
+    }
+  }
 
   protected logout(): void {
     const leave = () => void this.auth.logout().subscribe(() => void this.router.navigate(['/login']));

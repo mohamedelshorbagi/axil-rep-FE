@@ -6,7 +6,7 @@
   <header class="page-head">
     <div><h1 data-testid="title">{{ p.repName }} · {{ 'plans.week' | t }} <span class="ltr">{{ p.weekStart }}</span></h1>
       @if (p.submittedAt) { <p class="muted">{{ 'plans.sentAt' | t }} <span class="ltr">{{ p.submittedAt | date: 'short' }}</span></p> }</div>
-    <p-tag [severity]="sev(p.status)" [value]="'plans.status.' + p.status | t" data-testid="status" />
+    <app-status [status]="p.status" [label]="'plans.status.' + p.status | t" data-testid="status" />
   </header>
 
   @if (p.status === 'rejected' && p.rejectReason) { <p-message severity="error" data-testid="reject-reason"><b>{{ 'plans.sentBack' | t }}</b> {{ p.rejectReason }}</p-message> }
@@ -17,13 +17,13 @@
         <span class="muted" data-testid="change-hint">{{ changeCount() > 0 ? changeCount() + ' ' + ('plans.changes' | t) : ('plans.editHint' | t) }}</span>
         <span class="sp"></span>
         <p-button severity="secondary" [label]="'common.cancel' | t" (onClick)="stopEdit()" data-testid="cancel-edit" />
-        <p-button icon="pi pi-check" [label]="(changeCount() > 0 ? 'plans.approveChanges' : 'plans.saveNothing') | t" [disabled]="busy() || changeCount() === 0" (onClick)="approve()" data-testid="approve-changes" />
+        <p-button [label]="(changeCount() > 0 ? 'plans.approveChanges' : 'plans.saveNothing') | t" [disabled]="busy() || changeCount() === 0" (onClick)="approve()" data-testid="approve-changes"><ng-template #icon><app-icon name="check" /></ng-template></p-button>
       } @else {
         <span class="muted">{{ 'plans.lockHint' | t }}</span>
         <span class="sp"></span>
-        <p-button severity="danger" [outlined]="true" icon="pi pi-times" [label]="'plans.reject' | t" (onClick)="openReject()" data-testid="reject" />
-        <p-button severity="secondary" icon="pi pi-pencil" [label]="'plans.edit' | t" (onClick)="startEdit()" data-testid="edit" />
-        <p-button icon="pi pi-check" [label]="'plans.approve' | t" [disabled]="busy()" (onClick)="approve()" data-testid="approve" />
+        <p-button severity="danger" [outlined]="true" [label]="'plans.reject' | t" (onClick)="openReject()" data-testid="reject"><ng-template #icon><app-icon name="x" /></ng-template></p-button>
+        <p-button severity="secondary" [label]="'plans.edit' | t" (onClick)="startEdit()" data-testid="edit"><ng-template #icon><app-icon name="pencil" /></ng-template></p-button>
+        <p-button [label]="'plans.approve' | t" [disabled]="busy()" (onClick)="approve()" data-testid="approve"><ng-template #icon><app-icon name="check" /></ng-template></p-button>
       }
     } @else if (p.status === 'approved') {
       <span class="muted" data-testid="approved-hint">{{ 'plans.approvedHint' | t }}</span>
@@ -76,7 +76,7 @@
               </div>
             }
           </div>
-          @if (editing()) { <p-button severity="danger" [text]="true" icon="pi pi-times" [attr.aria-label]="'plans.remove' | t" (onClick)="remove(d, i)" data-testid="remove" /> }
+          @if (editing()) { <p-button severity="danger" [text]="true" [attr.aria-label]="'plans.remove' | t" (onClick)="remove(d, i)" data-testid="remove"><ng-template #icon><app-icon name="x" /></ng-template></p-button> }
         </li>
       }
     </ol>
@@ -87,7 +87,7 @@
           @for (o of addable(d); track o.id) { <option [value]="o.id">{{ o.label }}</option> }
         </select>
         <input pInputText type="time" class="ltr t" [(ngModel)]="pickTime" data-testid="add-time" />
-        <p-button severity="secondary" icon="pi pi-plus" [label]="'plans.add' | t" [disabled]="!pick" (onClick)="add(d)" data-testid="add" />
+        <p-button severity="secondary" [label]="'plans.add' | t" [disabled]="!pick" (onClick)="add(d)" data-testid="add"><ng-template #icon><app-icon name="plus" /></ng-template></p-button>
       </div>
     }
   }
@@ -108,7 +108,7 @@
   </ul>
 }
 
-<p-dialog [visible]="rejecting()" (visibleChange)="$event ? null : closeReject()" [modal]="true" [style]="{ width: '30rem', maxWidth: '95vw' }" [header]="'plans.reject' | t">
+<p-dialog [visible]="rejecting()" (visibleChange)="$event ? null : closeReject()" [modal]="true" styleClass="dlg-sm" [header]="'plans.reject' | t">
   <div class="form">
     <label for="rr">{{ 'plans.rejectReason' | t }}</label>
     <textarea pTextarea id="rr" rows="4" [(ngModel)]="reason" [maxlength]="reasonMax" data-testid="reject-text"></textarea>

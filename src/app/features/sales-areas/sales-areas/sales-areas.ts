@@ -1,3 +1,5 @@
+import { Columns } from '../../../shared/columns/columns';
+import { EmptyState } from '../../../shared/state/state';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Button } from 'primeng/button';
@@ -16,7 +18,7 @@ const PAGE_SIZE = 20;
 /** Sales areas, and the tele sales and sales rep who serve each pharmacy. Several pharmacies can be moved at once. */
 @Component({
   selector: 'app-sales-areas',
-  imports: [FormsModule, Button, InputText, Message, Paginator, TPipe],
+  imports: [FormsModule, Button, InputText, Message, Paginator, TPipe, EmptyState, Columns],
   templateUrl: './sales-areas.html',
   styleUrl: './sales-areas.scss',
 })

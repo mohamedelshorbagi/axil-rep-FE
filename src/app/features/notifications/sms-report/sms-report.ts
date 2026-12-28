@@ -1,3 +1,5 @@
+import { Columns } from '../../../shared/columns/columns';
+import { ErrorState } from '../../../shared/state/state';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -13,7 +15,7 @@ const PAGE_SIZE = 20;
 /** SMS counts by message type, and the failed messages that can be sent again. */
 @Component({
   selector: 'app-sms-report',
-  imports: [FormsModule, DatePipe, Button, Message, Paginator, TPipe],
+  imports: [FormsModule, DatePipe, Button, Message, Paginator, TPipe, ErrorState, Columns],
   templateUrl: './sms-report.html',
   styleUrl: './sms-report.scss',
 })

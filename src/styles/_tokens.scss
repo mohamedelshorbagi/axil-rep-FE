@@ -1,0 +1,152 @@
+/* Design tokens. The primary scale (50-950) is PrimeNG's --p-primary-*, built from one base colour (the prototype's
+   Clinical teal, or the company's own), so no company value is written here. Logical properties for RTL. */
+:root {
+  // primary shades used by the screens
+  --p6: var(--p-primary-color, var(--p-primary-500));
+  --p0: color-mix(in srgb, var(--p6) 7%, #fff);
+  --p1: color-mix(in srgb, var(--p6) 18%, #fff);
+  --p5: color-mix(in srgb, var(--p6) 55%, #fff);
+  --p8: color-mix(in srgb, var(--p6) 70%, #000);
+  --side: color-mix(in srgb, var(--p-primary-500) 45%, #000);
+  --on-dark: #fff;
+  --on-accent: #0b1022;
+  --paper: #fff; // logos and signatures are drawn for white
+
+  // neutral greys
+  --surf: #fff;
+  --surf2: #f8fafc;
+  --canvas: #f6f8f9;
+  --ink: #0f172a;
+  --ink7: #334155;
+  --ink6: #475569;
+  --line: #e2e8f0;
+  --line2: #eef2f6;
+  --line3: #cbd5e1;
+  --control-line: #7c8a9e; // 3:1 against surfaces (WCAG 1.4.11)
+  --scrim: rgb(15 23 42 / 0.4);
+
+  // status: solid for icons and bars, bg + fg for chips and banners (fg on bg is at least 4.5:1)
+  --success: #15803d;
+  --success-bg: #dcfce7;
+  --success-fg: #166534;
+  --warning: #b45309;
+  --warning-bg: #fef3c7;
+  --warning-fg: #92400e;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+  --danger-fg: #991b1b;
+  --info: #1d4ed8;
+  --info-bg: #dbeafe;
+  --info-fg: #1e40af;
+  --neutral-bg: #eef2f6;
+  --neutral-fg: #334155;
+
+  // type
+  --font: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  --fs-12: 0.75rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-20: 1.25rem;
+  --fs-24: 1.5rem;
+  --fs-32: 2rem;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --lh: 1.5;
+  --tracking-tight: -0.01em;
+
+  // 4px spacing grid
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-dialog: 16px;
+  --radius-pill: 999px;
+
+  // soft depth
+  --shadow-1: 0 1px 2px rgb(15 23 42 / 0.04);
+  --shadow-2: 0 4px 12px rgb(15 23 42 / 0.07);
+  --shadow-3: 0 16px 40px -12px rgb(15 23 42 / 0.24);
+
+  // motion
+  --dur-fast: 150ms;
+  --dur: 200ms;
+  --dur-slow: 250ms;
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  // density (comfortable)
+  --control-h: 2.5rem;
+  --control-h-sm: 2rem;
+  --field-py: 0.5rem;
+  --field-px: 0.75rem;
+  --cell-py: 0.75rem;
+  --cell-px: 1rem;
+  --card-pad: 1rem;
+  --stack-gap: 0.75rem;
+
+  --top-h: 4rem;
+  --side-w: 15.5rem;
+  --side-w-collapsed: 4.25rem;
+}
+
+:root[data-density='compact'] {
+  --control-h: 2rem;
+  --control-h-sm: 1.75rem;
+  --field-py: 0.25rem;
+  --field-px: 0.5rem;
+  --cell-py: 0.375rem;
+  --cell-px: 0.75rem;
+  --card-pad: 0.75rem;
+  --stack-gap: 0.5rem;
+}
+
+// Arabic: its own face first, taller lines, never letter spacing
+:root[dir='rtl'] {
+  --font: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, 'Segoe UI', Tahoma, sans-serif;
+  --lh: 1.7;
+  --tracking-tight: normal;
+}
+
+:root.app-dark {
+  color-scheme: dark;
+  --p0: color-mix(in srgb, var(--p6) 16%, #121a21);
+  --p1: color-mix(in srgb, var(--p6) 28%, #121a21);
+  --p8: color-mix(in srgb, var(--p6) 55%, #fff);
+  --surf: #121a21;
+  --surf2: #18222b;
+  --canvas: #0b1116;
+  --ink: #e7edf3;
+  --ink7: #c7d1db;
+  --ink6: #97a6b6;
+  --line: #24313c;
+  --line2: #1c2731;
+  --line3: #3a4856;
+  --control-line: #5e7185;
+  --scrim: rgb(0 0 0 / 0.6);
+
+  --success: #4ade80;
+  --success-bg: #10321f;
+  --success-fg: #86efac;
+  --warning: #fbbf24;
+  --warning-bg: #362a0c;
+  --warning-fg: #fcd34d;
+  --danger: #f87171;
+  --danger-bg: #3b1619;
+  --danger-fg: #fca5a5;
+  --info: #60a5fa;
+  --info-bg: #15294a;
+  --info-fg: #93c5fd;
+  --neutral-bg: #222e39;
+  --neutral-fg: #c7d1db;
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-2: 0 4px 12px rgb(0 0 0 / 0.35);
+  --shadow-3: 0 16px 40px -12px rgb(0 0 0 / 0.6);
+}

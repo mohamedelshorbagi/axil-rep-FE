@@ -1,2 +1,2 @@
-.stars button { background: none; border: 0; cursor: pointer; font-size: 1.5rem; color: var(--line); padding: 0 0.1rem; }
-.stars button.on { color: #f5a623; }
+.stars button { background: none; border: 0; cursor: pointer; font-size: var(--fs-24); color: var(--line); padding: 0 var(--space-1); }
+.stars button.on { color: var(--warning); }

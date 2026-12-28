@@ -1,3 +1,5 @@
+import { Drawer } from 'primeng/drawer';
+import { EmptyState } from '../../../shared/state/state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -22,7 +24,7 @@ interface Card { deck: Deck; draft: DeckVersion | null; shown: DeckVersion | nul
 /** Presentations (the e-detailing library): a card per presentation, uploading a new one, and its details. */
 @Component({
   selector: 'app-decks',
-  imports: [FormsModule, Button, Dialog, Message, Tag, TPipe, Icon, DeckDetailView],
+  imports: [FormsModule, Button, Dialog, Message, Tag, TPipe, Icon, DeckDetailView, EmptyState, Drawer],
   templateUrl: './decks.html',
   styleUrl: './decks.scss',
 })
@@ -180,6 +182,10 @@ export class Decks implements OnInit {
     this.formError.set(f && !known ? 'decks.err.type' : null);
     // the file's name is a good first title; whatever was typed is kept
     if (known && !this.title.trim()) this.title = f.name.replace(/\.[^.]+$/, '');
+  }
+
+  protected drawerSide(): 'left' | 'right' {
+    return this.i18n.lang() === 'ar' ? 'left' : 'right';
   }
 }
 

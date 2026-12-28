@@ -12,12 +12,12 @@
       <span class="av" aria-hidden="true">{{ initials() }}</span>
       <span class="user">{{ auth.session()?.name }}@if (auth.hasRole('medical_rep')) {<small class="role">{{ 'role.medical_rep' | t }}</small>}</span>
     </div>
-    <a class="nav-item back" [routerLink]="homeRoute" data-testid="modules-link"><app-icon name="grid" /><span>{{ 'nav.allModules' | t }}</span></a>
+    <a class="nav-item back" [routerLink]="homeRoute" [title]="'nav.allModules' | t" data-testid="modules-link"><app-icon name="grid" /><span>{{ 'nav.allModules' | t }}</span></a>
     <nav class="nav" [attr.aria-label]="'nav.group.' + mod.group | t">
       <div class="ngroup">
-        <span class="mhead" data-testid="module-title"><app-icon [name]="mod.icon" />{{ 'nav.group.' + mod.group | t }}</span>
+        <span class="mhead" data-testid="module-title" [title]="'nav.group.' + mod.group | t"><app-icon [name]="mod.icon" /><span>{{ 'nav.group.' + mod.group | t }}</span></span>
         @for (item of mod.items; track item.route) {
-          <a class="nav-item" [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.route === '/notifications' }">
+          <a class="nav-item" [routerLink]="item.route" routerLinkActive="active" [title]="item.labelKey | t" [routerLinkActiveOptions]="{ exact: item.route === '/notifications' }">
             <app-icon [name]="item.icon ?? 'dashboard'" />
             <span>{{ item.labelKey | t }}</span>
             @if (item.route === '/notifications' && notifications.unread() > 0) {
@@ -28,7 +28,7 @@
       </div>
     </nav>
     <div class="foot">
-      <button type="button" class="nav-item" (click)="settingsOpen.set(true)" data-testid="settings-link"><app-icon name="settings" /><span>{{ 'settings.title' | t }}</span></button>
+      <button type="button" class="nav-item" (click)="settingsOpen.set(true)" [title]="'settings.title' | t" data-testid="settings-link"><app-icon name="settings" /><span>{{ 'settings.title' | t }}</span></button>
       <p-button [label]="'common.logout' | t" severity="secondary" variant="text" size="small" (onClick)="logout()" data-testid="logout" />
     </div>
   </aside>
@@ -44,6 +44,9 @@
           <span class="company">{{ config.companyName }}</span>
         }
       </a>
+    }
+    @if (module()) {
+      <button type="button" class="iconbtn collapse" [attr.aria-expanded]="!collapsed()" [attr.aria-label]="(collapsed() ? 'shell.expand' : 'shell.collapse') | t" [title]="(collapsed() ? 'shell.expand' : 'shell.collapse') | t" (click)="toggleSide()" data-testid="collapse"><app-icon name="panel" class="flip" /></button>
     }
     <nav class="crumb" aria-label="Breadcrumb" data-testid="crumb">
       @if (here(); as page) {

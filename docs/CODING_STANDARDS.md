@@ -20,3 +20,7 @@ Language/framework style follows the official conventions of the approved stack 
 - No new dependency without approval (see STACK.md). Pin versions once approved.
 - Backward compatibility: do not break an API/contract used by another repo without a coordinated set of Plane tasks.
 - Mock and test data must be clearly fake; never real pharmacies, doctors or numbers.
+
+## Styling
+- Colours, font sizes and weights, spacing, radii and durations come from the tokens in `src/styles/_tokens.scss`; no literal colours or font sizes in components. PrimeNG is themed in `core/config/theme.ts`, never with `::ng-deep`.
+- Statuses use `app-status`; loading, empty and error states use `app-skeleton`, `app-empty` and `app-error`.

@@ -1,3 +1,4 @@
+import { Columns } from '../../../shared/columns/columns';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
@@ -12,7 +13,7 @@ import { CSV_HEADER, ForecastApi, SalesImport, SalesPreview, checkCsv } from '..
 /** Monthly sales per employee, uploaded as CSV. The file is checked first: every row is shown with its problem, and nothing is saved until all rows are good. */
 @Component({
   selector: 'app-employee-sales',
-  imports: [FormsModule, DatePipe, Button, Message, Textarea, TPipe],
+  imports: [FormsModule, DatePipe, Button, Message, Textarea, TPipe, Columns],
   templateUrl: './employee-sales.html',
   styleUrl: './employee-sales.scss',
 })

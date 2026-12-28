@@ -7,11 +7,14 @@
   <label><span class="muted">{{ 'checkIns.to' | t }}</span> <input type="date" dir="ltr" [(ngModel)]="filters.to" (ngModelChange)="reload()" /></label>
   <label class="check"><input type="checkbox" [(ngModel)]="filters.flaggedOnly" (ngModelChange)="reload()" data-testid="flagged-only" /> {{ 'checkIns.flaggedOnly' | t }}</label>
 </div>
-@if (failed()) { <p-message severity="error" data-testid="error">{{ 'orders.err.failed' | t }}</p-message> }
-@if (loaded() && items().length === 0 && !failed()) { <p class="muted" data-testid="empty">{{ 'checkIns.empty' | t }}</p> }
+<app-saved-filters key="check-ins" [target]="filters" [fields]="savedFields" (changed)="reload()" />
+@if (failed()) { <app-error data-testid="error" [text]="'orders.err.failed' | t" (retry)="reload()" /> }
+@if (!loaded() && !failed()) { <app-skeleton /> }
+@if (loaded() && items().length === 0 && !failed()) { <app-empty data-testid="empty" [text]="'checkIns.empty' | t" /> }
 @if (items().length > 0) {
+    <app-columns [table]="cols1" key="check-ins-1" />
   <div class="scroll">
-    <table class="tbl">
+    <table #cols1 class="tbl">
       <thead><tr><th>{{ 'checkIns.time' | t }}</th><th>{{ 'checkIns.rep' | t }}</th><th>{{ 'checkIns.pharmacy' | t }}</th><th>{{ 'checkIns.order' | t }}</th><th>{{ 'checkIns.checkIns' | t }}</th></tr></thead>
       <tbody>
         @for (d of items(); track d.id) {

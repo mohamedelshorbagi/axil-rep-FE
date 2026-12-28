@@ -24,8 +24,10 @@
   <label>{{ 'audit.to' | t }} <input pInputText type="date" [(ngModel)]="to" /></label>
   <p-button severity="secondary" [label]="'common.search' | t" (onClick)="reload()" data-testid="apply" />
 </div>
+<app-saved-filters key="audit" [target]="filterTarget" [fields]="savedFields" (changed)="reload()" />
 
-<table class="grid" data-testid="audit-table">
+<app-columns [table]="cols1" key="audit-1" />
+<table #cols1 class="grid" data-testid="audit-table">
   <thead>
     <tr>
       <th>{{ 'audit.when' | t }}</th>

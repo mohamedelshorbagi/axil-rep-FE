@@ -1,172 +1,127 @@
 // Logical properties (inline-start/end) so the layout mirrors by itself in right-to-left.
 :host {
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-columns: var(--side-w) minmax(0, 1fr);
   min-block-size: 100vh;
 }
+:host(.collapsed) { grid-template-columns: var(--side-w-collapsed) minmax(0, 1fr); }
 
 .side {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
-  padding: 1.1rem 0.9rem;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-3);
   background: var(--side);
-  color: rgb(255 255 255 / 0.78);
+  color: color-mix(in srgb, var(--on-dark) 80%, transparent);
   position: sticky;
   inset-block-start: 0;
   block-size: 100vh;
   overflow-y: auto;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding-inline: 0.5rem;
-  color: #fff;
-  font-weight: 600;
-  font-size: 1.05rem;
-}
-
+.brand { display: flex; align-items: center; gap: var(--space-2); padding-inline: var(--space-2); color: var(--on-dark); font-weight: var(--fw-semibold); font-size: var(--fs-16); }
 .logo { block-size: 2rem; max-inline-size: 100%; object-fit: contain; }
 // A company logo is drawn for a light background: on the dark sidebar it sits on a white card.
-.logo-card { justify-content: center; padding: 0.6rem 0.9rem; border-radius: 12px; background: #fff; text-decoration: none; }
-.logo-card .logo { block-size: 3.6rem; }
+.logo-card { justify-content: center; padding: var(--space-2) var(--space-4); border-radius: var(--radius-card); background: var(--paper); text-decoration: none; }
+.logo-card .logo { block-size: 3.5rem; }
+.mark { display: grid; place-items: center; flex: none; inline-size: 2rem; block-size: 2rem; border-radius: var(--radius-control); background: var(--p6); }
 
-.mark {
-  display: grid;
-  place-items: center;
-  inline-size: 30px;
-  block-size: 30px;
-  border-radius: 9px;
-  background: var(--p6);
-}
-
-.who {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.65rem;
-  border-radius: 12px;
-  background: rgb(255 255 255 / 0.06);
-}
-
-.av {
-  display: grid;
-  place-items: center;
-  flex: none;
-  inline-size: 36px;
-  block-size: 36px;
-  border-radius: 50%;
-  background: var(--p5);
-  color: #0b1022;
-  font-weight: 600;
-  font-size: 0.85rem;
-}
-
-.user { color: #fff; font-weight: 500; font-size: 0.93rem; min-inline-size: 0; }
+.who { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-card); background: color-mix(in srgb, var(--on-dark) 6%, transparent); }
+.av { display: grid; place-items: center; flex: none; inline-size: 2.25rem; block-size: 2.25rem; border-radius: 50%; background: var(--p5); color: var(--on-accent); font-weight: var(--fw-semibold); font-size: var(--fs-14); }
+.user { color: var(--on-dark); font-weight: var(--fw-medium); min-inline-size: 0; }
+.who .role { display: block; opacity: 0.75; font-size: var(--fs-12); }
 
 // Home screen and pages outside a module: no sidebar, the header carries the brand and sign-out.
 :host(.no-side) { grid-template-columns: minmax(0, 1fr); }
 
-.nav { display: flex; flex-direction: column; gap: 0.6rem; }
-.ngroup { display: flex; flex-direction: column; gap: 2px; }
-.mhead { display: flex; align-items: center; gap: 0.55rem; padding: 0.35rem 0.65rem 0.45rem; color: #fff; font-weight: 600; font-size: 0.98rem; }
-.mhead app-icon { inline-size: 1.05rem; block-size: 1.05rem; color: var(--p5); }
-.nav-item.back { color: rgb(255 255 255 / 0.6); font-size: 0.87rem; border: 1px dashed rgb(255 255 255 / 0.18); }
-
-.top-brand { display: flex; align-items: center; gap: 0.6rem; color: var(--ink); font-weight: 600; text-decoration: none; margin-inline-end: 0.75rem; }
-.top-brand .mark { color: #fff; }
-.top-brand .logo { block-size: 3rem; }
-.top-user .av { inline-size: 34px; block-size: 34px; }
-
-.badge {
-  margin-inline-start: auto;
-  min-inline-size: 1.4rem;
-  padding: 0 0.35rem;
-  border-radius: 999px;
-  background: var(--p5);
-  color: #0b1022;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-align: center;
-}
+.nav, .ngroup { display: flex; flex-direction: column; gap: var(--space-1); }
+.mhead { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3) var(--space-2); color: var(--on-dark); font-weight: var(--fw-semibold); font-size: var(--fs-16); }
+.mhead app-icon { color: var(--p5); }
 
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  padding: 0.35rem 0.65rem;
-  border-radius: 9px;
-  color: rgb(255 255 255 / 0.78);
+  gap: var(--space-2);
+  min-block-size: var(--control-h);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  color: color-mix(in srgb, var(--on-dark) 80%, transparent);
   text-decoration: none;
-  font-size: 0.93rem;
+  transition: transform var(--dur-fast) var(--ease-out);
 
-  &:hover { background: rgb(255 255 255 / 0.06); color: #fff; }
-  &.active { background: rgb(255 255 255 / 0.12); color: #fff; font-weight: 500; }
+  &:hover { background: color-mix(in srgb, var(--on-dark) 8%, transparent); color: var(--on-dark); }
+  &.active { background: color-mix(in srgb, var(--on-dark) 14%, transparent); color: var(--on-dark); font-weight: var(--fw-medium); }
 }
+button.nav-item { inline-size: 100%; border: 0; background: none; font: inherit; text-align: start; cursor: pointer; }
+.nav-item.back { border: 1px dashed color-mix(in srgb, var(--on-dark) 20%, transparent); }
+.side :focus-visible { outline-color: var(--on-dark); }
+
+.top-brand { display: flex; align-items: center; gap: var(--space-2); color: var(--ink); font-weight: var(--fw-semibold); text-decoration: none; margin-inline-end: var(--space-3); }
+.top-brand .mark { color: var(--on-dark); }
+.top-brand .logo { block-size: 3rem; }
+
+.badge { margin-inline-start: auto; min-inline-size: 1.4rem; padding: 0 var(--space-1); border-radius: var(--radius-pill); background: var(--p5); color: var(--on-accent); font-size: var(--fs-12); font-weight: var(--fw-semibold); text-align: center; }
 
 .foot {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin-block-start: auto;
-  align-items: flex-start;
   flex-direction: column;
-  --p-button-text-secondary-color: rgb(255 255 255 / 0.8);
-  --p-button-text-secondary-hover-background: rgb(255 255 255 / 0.1);
-  --p-button-text-secondary-active-background: rgb(255 255 255 / 0.16);
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin-block-start: auto;
+  --p-button-text-secondary-color: color-mix(in srgb, var(--on-dark) 80%, transparent);
+  --p-button-text-secondary-hover-background: color-mix(in srgb, var(--on-dark) 10%, transparent);
+  --p-button-text-secondary-active-background: color-mix(in srgb, var(--on-dark) 16%, transparent);
+}
+
+// collapsed to icons; the names stay for screen readers and as tooltips
+@media (min-width: 48.01rem) {
+  :host(.collapsed) {
+    .side { padding-inline: var(--space-2); }
+    .nav-item { justify-content: center; padding: 0; }
+    .nav-item > span:not(.badge), .company, .user, .mhead > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+    .who, .brand { justify-content: center; padding-inline: 0; }
+    .mhead { justify-content: center; padding-inline: 0; }
+    .logo-card { padding: var(--space-1); }
+    .logo-card .logo { block-size: 1.75rem; }
+    .badge { position: absolute; margin: 0; inset-inline-end: var(--space-1); }
+    .nav-item { position: relative; }
+    .foot { align-items: center; }
+    .foot p-button { display: none; }
+  }
 }
 
 .main { min-inline-size: 0; }
 
-.top {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-block-size: 64px;
-  padding: 0.6rem 2rem;
-  background: var(--surf);
-  border-block-end: 1px solid var(--line);
-}
+.top { position: sticky; inset-block-start: 0; z-index: 20; display: flex; align-items: center; gap: var(--space-3); min-block-size: var(--top-h); padding: var(--space-2) var(--space-8); background: var(--surf); border-block-end: 1px solid var(--line); }
 
-.crumb { display: flex; align-items: center; gap: 0.4rem; margin-inline-end: auto; color: var(--ink6); font-size: 0.87rem; white-space: nowrap; }
-.crumb app-icon { inline-size: 0.85rem; block-size: 0.85rem; }
+.crumb { display: flex; align-items: center; gap: var(--space-2); margin-inline-end: auto; min-inline-size: 0; overflow: hidden; color: var(--ink6); white-space: nowrap; }
+.crumb app-icon { inline-size: 0.875rem; block-size: 0.875rem; }
 .crumb a { color: inherit; text-decoration: none; border-radius: 4px; }
 .crumb a:hover { color: var(--p6); text-decoration: underline; }
-.current, .crumb a.current { color: var(--ink); font-weight: 500; }
-[dir='rtl'] .flip, :host-context([dir='rtl']) .flip { transform: scaleX(-1); }
+.current, .crumb a.current { color: var(--ink); font-weight: var(--fw-medium); }
+:host-context([dir='rtl']) .flip { transform: scaleX(-1); }
 
-.iconbtn {
-  display: grid;
-  place-items: center;
-  flex: none;
-  inline-size: 38px;
-  block-size: 38px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--surf);
-  color: var(--ink7);
-  cursor: pointer;
-}
+.iconbtn { display: grid; place-items: center; flex: none; inline-size: var(--control-h); block-size: var(--control-h); border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surf); color: var(--ink7); cursor: pointer; }
+.iconbtn:hover { border-color: var(--p6); }
 
-button.nav-item { inline-size: 100%; border: 0; background: none; text-align: start; cursor: pointer; }
-.content { padding: 1.75rem 2rem 2.5rem; max-inline-size: none; }
+.content { padding: var(--space-6) var(--space-8) var(--space-10); max-inline-size: 120rem; }
 
-// Narrow screens: the sidebar becomes a header with a wrapping menu.
+// Narrow screens: the sidebar becomes a header with a menu that scrolls sideways.
 @media (max-width: 48rem) {
-  :host { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
-  .side { position: static; block-size: auto; gap: 0.6rem; }
-  .nav { flex-direction: row; flex-wrap: wrap; gap: 0.25rem; }
-  .ngroup { flex-direction: row; flex-wrap: wrap; }
-  .mhead { inline-size: 100%; }
-  .content { padding: 1rem; }
-  .top { position: static; flex-wrap: wrap; padding: 0.6rem 1rem; }
+  :host, :host(.collapsed) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  // one row for brand, modules and sign-out, one for the module's screens
+  .side { position: static; block-size: auto; overflow: visible; flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .brand, .logo-card { flex: none; padding: var(--space-1) var(--space-2); }
+  .logo-card .logo, .logo { block-size: 1.75rem; }
+  .who, .mhead, .foot .nav-item { display: none; }
+  .nav-item { white-space: nowrap; flex: none; }
+  .nav-item.back { flex: 1; min-inline-size: 0; }
+  .foot { order: 1; margin: 0; }
+  .nav { order: 2; inline-size: 100%; min-inline-size: 0; }
+  .ngroup { flex-direction: row; overflow-x: auto; }
+  .collapse { display: none; }
+  .content { padding: var(--space-4) var(--space-3) var(--space-8); }
+  .top { position: static; flex-wrap: wrap; padding: var(--space-2) var(--space-3); }
   .crumb { inline-size: 100%; }
-  app-global-search { flex: 1; inline-size: auto; }
+  app-global-search { flex: 1; inline-size: auto; min-inline-size: 0; }
 }
-
-.who .role { display: block; opacity: 0.7; font-size: 0.78rem; }

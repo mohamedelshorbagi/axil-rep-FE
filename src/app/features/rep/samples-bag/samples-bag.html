@@ -20,7 +20,7 @@
             </tbody>
           </table>
         </div>
-      } @else { <p class="muted" data-testid="empty">{{ 'rep.samples.empty' | t }}</p> }
+      } @else { <app-empty data-testid="empty" [text]="'rep.samples.empty' | t" /> }
     </section>
 
     @if (bag().length > 0) {
@@ -47,7 +47,7 @@
           <span><strong>{{ 'rep.movement.' + m.type | t }}</strong><small><bdi dir="ltr">{{ m.productCode }} · {{ m.createdAt | date: 'short' }}</bdi></small></span>
           <bdi dir="ltr">{{ m.units > 0 ? '+' + m.units : m.units }}</bdi>
         </div>
-      } @empty { <p class="muted">{{ 'rep.samples.noMovements' | t }}</p> }
+      } @empty { <app-empty [text]="'rep.samples.noMovements' | t" /> }
     </section>
   </div>
 </div>

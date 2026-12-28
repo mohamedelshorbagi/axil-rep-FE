@@ -1,10 +1,10 @@
+import { StatusChip } from '../../../shared/status/status';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
-import { Tag } from 'primeng/tag';
 import { Textarea } from 'primeng/textarea';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { MAX_NOTE, SpecialDiscountApi, SpecialDiscountStatusView } from '../../../core/orders/special-discount.api';
@@ -17,7 +17,7 @@ export function validateNote(note: string): string | null {
 /** The pharmacy's special discount on one order: ask for it, then follow pending, approved or rejected. */
 @Component({
   selector: 'app-special-discount-card',
-  imports: [FormsModule, DatePipe, Button, Message, Tag, Textarea, TPipe],
+  imports: [FormsModule, DatePipe, Button, Message, Textarea, TPipe, StatusChip],
   templateUrl: './special-discount-card.html',
   styleUrl: './special-discount-card.scss',
 })

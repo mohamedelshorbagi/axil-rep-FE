@@ -1,11 +1,13 @@
+import { Icon } from '../../../shared/icon/icon';
+import { Columns } from '../../../shared/columns/columns';
+import { StatusChip } from '../../../shared/status/status';
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Button } from 'primeng/button';
-import { Message } from 'primeng/message';
 import { Paginator, PaginatorState } from 'primeng/paginator';
-import { Tag } from 'primeng/tag';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { forkJoin } from 'rxjs';
 import { CalendarRow, PlanSummary, PlansApi, calendarRows, threeWeeks } from '../../../core/plans/plans.api';
@@ -19,7 +21,7 @@ export function statusSeverity(s: string): 'info' | 'success' | 'danger' | 'seco
 /** Weekly plans of the manager's reps. Plans waiting for a decision come first. */
 @Component({
   selector: 'app-plans',
-  imports: [FormsModule, DatePipe, RouterLink, Button, Message, Paginator, Tag, TPipe],
+  imports: [FormsModule, DatePipe, RouterLink, Button, Paginator, TPipe, EmptyState, ErrorState, Skeleton, StatusChip, Columns, Icon],
   templateUrl: './plans.html',
   styleUrl: './plans.scss',
 })

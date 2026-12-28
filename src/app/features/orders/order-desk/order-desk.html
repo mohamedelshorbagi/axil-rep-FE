@@ -18,8 +18,9 @@
   <p-button severity="secondary" [label]="'common.search' | t" (onClick)="reload()" data-testid="search" />
 </div>
 
-@if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
-@if (loaded() && items().length === 0 && !loadFailed()) { <p class="muted" data-testid="empty">{{ 'desk.empty' | t }}</p> }
+@if (loadFailed()) { <app-error data-testid="load-error" [text]="'orders.err.failed' | t" (retry)="reload()" /> }
+@if (!loaded() && !loadFailed()) { <app-skeleton /> }
+@if (loaded() && items().length === 0 && !loadFailed()) { <app-empty data-testid="empty" [text]="'desk.empty' | t" /> }
 
 <div class="desk" [class.open]="openId()">
 <div class="queue">
@@ -29,12 +30,12 @@
       <div class="row">
         <strong class="ltr" data-testid="order-no">#{{ o.orderNo }}</strong>
         <span data-testid="pharmacy">{{ o.pharmacyName }}</span>
-        <p-tag [severity]="severity(o.status)" [value]="('order.status.' + o.status) | t" data-testid="status" />
+        <app-status [status]="o.status" [label]="'order.status.' + o.status | t" data-testid="status" />
         <span class="muted">{{ o.createdAt | date: 'short' }}</span>
         <span class="muted">{{ o.lineCount }} {{ 'orders.items' | t }}</span>
         <span class="ltr amount">{{ money(o.net) }}</span>
         <p-button severity="secondary" [text]="true" [label]="(openId() === o.id ? 'orders.hide' : 'orders.details') | t" (onClick)="toggle(o)" data-testid="toggle" />
-        <p-button severity="secondary" [text]="true" icon="pi pi-print" [label]="'orders.print' | t" (onClick)="print(o)" data-testid="print" />
+        <p-button severity="secondary" [text]="true" [label]="'orders.print' | t" (onClick)="print(o)" data-testid="print"><ng-template #icon><app-icon name="printer" /></ng-template></p-button>
       </div>
       @if (o.placedByRep) { <p class="muted small">{{ 'orders.byRep' | t }}</p> }
 
@@ -60,7 +61,7 @@
                     <td class="ltr">{{ l.qtyRequested }}</td>
                     <td>
                       @if (actions().edit) {
-                        <p-inputnumber [(ngModel)]="qty[l.productId]" [min]="0" [max]="l.qtyRequested" [showButtons]="false" [useGrouping]="false" [attr.data-testid]="'qty-' + l.productId" />
+                        <p-inputnumber [(ngModel)]="qty[l.productId]" [min]="0" [max]="l.qtyRequested" [showButtons]="false" inputStyleClass="qty-input" [useGrouping]="false" [attr.data-testid]="'qty-' + l.productId" />
                       } @else {
                         <span class="ltr">{{ l.qtyAccepted ?? '-' }}</span>
                       }
@@ -84,7 +85,7 @@
             <ol class="timeline" data-testid="timeline">
               @for (t of d.timeline; track $index) {
                 <li data-testid="step">
-                  <p-tag [severity]="severity(t.toStatus)" [value]="('order.status.' + t.toStatus) | t" />
+                  <app-status [status]="t.toStatus" [label]="'order.status.' + t.toStatus | t" />
                   <span class="muted">{{ t.at | date: 'medium' }}</span>
                   @if (t.reason) { <span class="reason">{{ t.reason }}</span> }
                 </li>

@@ -30,7 +30,17 @@ describe('PreferencesService', () => {
     expect(root.classList.contains('app-dark')).toBe(true);
     expect(root.dataset['motion']).toBe('off');
     expect(root.style.getPropertyValue('--side')).toBe('#0b1f3a');
-    expect(JSON.parse(localStorage.getItem('axil.preferences')!)).toEqual({ theme: 'ocean', mode: 'dark', motion: false });
+    expect(JSON.parse(localStorage.getItem('axil.preferences')!)).toEqual({ theme: 'ocean', mode: 'dark', motion: false, density: 'comfortable' });
+  });
+
+  it('applies the chosen density, and keeps comfortable for an unknown one', () => {
+    const { prefs, root } = setup();
+    expect(root.dataset['density']).toBe('comfortable');
+    prefs.set({ density: 'compact' });
+    expect(root.dataset['density']).toBe('compact');
+    TestBed.resetTestingModule();
+    localStorage.setItem('axil.preferences', JSON.stringify({ density: 'tiny' }));
+    expect(setup().prefs.density()).toBe('comfortable');
   });
 
   it('reads back what was saved', () => {

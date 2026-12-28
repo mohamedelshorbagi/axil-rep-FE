@@ -11,8 +11,9 @@
 </div>
 
 @if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
-@if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
-@if (loaded() && items().length === 0 && !loadFailed()) { <p class="muted" data-testid="empty">{{ 'suggest.empty' | t }}</p> }
+@if (loadFailed()) { <app-error data-testid="load-error" [text]="'orders.err.failed' | t" (retry)="load()" /> }
+@if (!loaded() && !loadFailed()) { <app-skeleton /> }
+@if (loaded() && items().length === 0 && !loadFailed()) { <app-empty data-testid="empty" [text]="'suggest.empty' | t" /> }
 
 <ul class="list">
   @for (s of items(); track s.id) {
@@ -20,7 +21,7 @@
       <div class="row">
         <strong data-testid="entity">{{ s.entityName }}</strong>
         <p-tag severity="secondary" [value]="'suggest.type.' + s.entityType | t" />
-        <p-tag [severity]="sev(s.status)" [value]="'suggest.status.' + s.status | t" data-testid="status" />
+        <app-status [status]="s.status" [label]="'suggest.status.' + s.status | t" data-testid="status" />
         <span class="muted">{{ 'suggest.by' | t }} {{ s.proposedByName }} · <span class="ltr">{{ s.createdAt | date: 'short' }}</span></span>
       </div>
       <table class="chg" data-testid="changes">
@@ -44,7 +45,7 @@
 </ul>
 <p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" [showCurrentPageReport]="false" />
 
-<p-dialog [visible]="rejecting() !== null" (visibleChange)="$event || cancelReject()" [modal]="true" [header]="'suggest.reject' | t" [style]="{ width: '28rem' }">
+<p-dialog [visible]="rejecting() !== null" (visibleChange)="$event || cancelReject()" [modal]="true" [header]="'suggest.reject' | t" styleClass="dlg-sm">
   <label for="sr">{{ 'suggest.reason' | t }}</label>
   <textarea pTextarea id="sr" rows="4" [(ngModel)]="reason" [maxlength]="reasonMax" data-testid="reject-text"></textarea>
   @if (formError(); as e) { <p-message severity="error" data-testid="form-error">{{ e | t }}</p-message> }

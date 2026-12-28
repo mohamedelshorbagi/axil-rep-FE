@@ -1,3 +1,6 @@
+import { Icon } from '../../../shared/icon/icon';
+import { Columns } from '../../../shared/columns/columns';
+import { ErrorState, Skeleton } from '../../../shared/state/state';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Button } from 'primeng/button';
@@ -14,7 +17,7 @@ const monthStart = (): string => `${today().slice(0, 7)}-01`;
 /** Units handed out in a period, by product and by rep. Every handout is signed by the doctor, so the report counts signed handouts only. */
 @Component({
   selector: 'app-samples-report',
-  imports: [InitialsPipe, FormsModule, Button, Message, TPipe],
+  imports: [InitialsPipe, FormsModule, Button, Message, TPipe, ErrorState, Skeleton, Columns, Icon],
   templateUrl: './report.html',
   styleUrl: './report.scss',
 })
@@ -61,5 +64,5 @@ export class SamplesReportPage implements OnInit {
   }
 
   protected width(units: number): number { return (units / this.max()) * 100; }
-  protected number(v: number): string { return new Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG' : 'en-GB').format(v); }
+  protected number(v: number): string { return new Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB').format(v); }
 }

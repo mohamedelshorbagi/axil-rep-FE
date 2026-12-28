@@ -22,8 +22,9 @@
 @if (notice(); as n) { <p-message severity="success" data-testid="notice">{{ n }}</p-message> }
 
 @if (report(); as r) {
+    <app-columns [table]="cols1" key="core-rate-1" />
   <div class="scroll">
-    <table class="tbl">
+    <table #cols1 class="tbl">
       <thead><tr>
         <th>{{ 'coreRate.employee' | t }}</th><th>{{ 'coreRate.role' | t }}</th><th>{{ 'coreRate.actual' | t }}</th><th>{{ 'coreRate.target' | t }}</th>
         @if (r.period !== 'day') { <th>{{ 'coreRate.workingDays' | t }}</th><th>{{ 'coreRate.average' | t }}</th> }

@@ -1,3 +1,4 @@
+import { EmptyState } from '../../../shared/state/state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
@@ -12,7 +13,7 @@ import { MarketingApi, RoiLine, RoiReport, SALES_HEADER, SalesPreview, SalesRow,
 /** Marketing return on investment per doctor and per rep (increase in pharmacy sales against the period before, minus cost, over cost), and the monthly pharmacy sales upload that feeds it. */
 @Component({
   selector: 'app-roi',
-  imports: [FormsModule, NgTemplateOutlet, Button, Message, Textarea, TPipe],
+  imports: [FormsModule, NgTemplateOutlet, Button, Message, Textarea, TPipe, EmptyState],
   templateUrl: './roi.html',
   styleUrl: './roi.scss',
 })

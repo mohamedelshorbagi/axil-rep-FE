@@ -1,6 +1,6 @@
+import { ErrorState } from '../../../shared/state/state';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { Message } from 'primeng/message';
 import { Paginator, PaginatorState } from 'primeng/paginator';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TPipe } from '../../../core/i18n/t.pipe';
@@ -11,7 +11,7 @@ const PAGE_SIZE = 15;
 /** The pharmacy's points balance and history, and the offers running for its area. Points are earned on delivered orders and approved supplier invoices; they expire. */
 @Component({
   selector: 'app-my-points',
-  imports: [DatePipe, Message, Paginator, TPipe],
+  imports: [DatePipe, Paginator, TPipe, ErrorState],
   templateUrl: './my-points.html',
   styleUrl: './my-points.scss',
 })

@@ -1,6 +1,6 @@
 <header class="page-head">
   <div><h1>{{ 'doctors.title' | t }}</h1><p class="muted">{{ 'doctors.subtitle' | t }}</p></div>
-  @if (canManage) { <p-button icon="pi pi-plus" [label]="'doctors.add' | t" (onClick)="openForm(null)" data-testid="add" /> }
+  @if (canManage) { <p-button [label]="'doctors.add' | t" (onClick)="openForm(null)" data-testid="add"><ng-template #icon><app-icon name="plus" /></ng-template></p-button> }
 </header>
 
 @if (notice(); as n) { <p-message [severity]="n.severity" data-testid="notice">{{ n.text }}</p-message> }
@@ -17,9 +17,11 @@
   }
   <p-button severity="secondary" [text]="true" [label]="'stock.searchBtn' | t" (onClick)="reload()" />
 </div>
+<app-saved-filters key="doctors" [target]="filters" [fields]="savedFields" (changed)="reload()" />
 
-@if (loadFailed()) { <p-message severity="error" data-testid="load-error">{{ 'orders.err.failed' | t }}</p-message> }
-@if (loaded() && items().length === 0 && !loadFailed()) { <p class="muted" data-testid="empty">{{ 'doctors.empty' | t }}</p> }
+@if (loadFailed()) { <app-error data-testid="load-error" [text]="'orders.err.failed' | t" (retry)="reload()" /> }
+@if (!loaded() && !loadFailed()) { <app-skeleton /> }
+@if (loaded() && items().length === 0 && !loadFailed()) { <app-empty data-testid="empty" [text]="'doctors.empty' | t" /> }
 
 <ul class="list">
   @for (d of items(); track d.id) {
@@ -45,7 +47,7 @@
             @if (d.visitFrom) { <span class="ltr">{{ d.visitFrom }}-{{ d.visitTo }}</span> } @else { {{ 'doctors.anyTime' | t }} }
             @if (d.visitDays) { · {{ dayNames(d.visitDays) }} }
           </p>
-          @if (canManage) { <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-pencil" [label]="'doctors.edit' | t" (onClick)="openForm(d)" data-testid="edit" /> }
+          @if (canManage) { <p-button size="small" severity="secondary" [outlined]="true" [label]="'doctors.edit' | t" (onClick)="openForm(d)" data-testid="edit"><ng-template #icon><app-icon name="pencil" /></ng-template></p-button> }
 
           <h3>{{ 'doctors.pharmacies' | t }}</h3>
           @if (pharmacies().length === 0) { <p class="muted" data-testid="no-pharmacies">{{ 'doctors.noPharmacies' | t }}</p> }
@@ -53,7 +55,7 @@
             @for (p of pharmacies(); track p.pharmacyId) {
               <li class="row" data-testid="pharmacy"><span class="ltr">{{ p.systemCode }}</span> {{ p.name }}
                 @if (!p.appRegistered) { <span class="muted">({{ 'doctors.notRegistered' | t }})</span> }
-                @if (canManage) { <p-button size="small" severity="danger" [text]="true" icon="pi pi-times" [label]="'doctors.unlink' | t" (onClick)="unlink(d, p)" data-testid="unlink" /> }
+                @if (canManage) { <p-button size="small" severity="danger" [text]="true" [label]="'doctors.unlink' | t" (onClick)="unlink(d, p)" data-testid="unlink"><ng-template #icon><app-icon name="x" /></ng-template></p-button> }
               </li>
             }
           </ul>
@@ -64,7 +66,7 @@
             </div>
             @for (o of options(); track o.id) {
               <div class="row" data-testid="option"><span class="ltr">{{ o.systemCode }}</span> {{ o.name }}
-                <p-button size="small" [text]="true" icon="pi pi-link" [label]="'doctors.link' | t" (onClick)="link(d, o)" data-testid="link" /></div>
+                <p-button size="small" [text]="true" [label]="'doctors.link' | t" (onClick)="link(d, o)" data-testid="link"><ng-template #icon><app-icon name="link" /></ng-template></p-button></div>
             }
 
             <h3>{{ 'doctors.assignment' | t }}</h3>
@@ -89,7 +91,7 @@
 </ul>
 <p-paginator [first]="first()" [rows]="pageSize" [totalRecords]="total()" (onPageChange)="page($event)" [showCurrentPageReport]="false" />
 
-<p-dialog [visible]="form() !== null" (visibleChange)="$event ? null : closeForm()" [modal]="true" [style]="{ width: '40rem', maxWidth: '95vw' }" [header]="(editing() ? 'doctors.edit' : 'doctors.add') | t">
+<p-dialog [visible]="form() !== null" (visibleChange)="$event ? null : closeForm()" [modal]="true" styleClass="dlg-lg" [header]="(editing() ? 'doctors.edit' : 'doctors.add') | t">
   @if (form(); as f) {
     <form class="form" (ngSubmit)="save()" novalidate data-testid="doctor-form">
       <label for="fn">{{ 'doctors.fullName' | t }}</label><input pInputText id="fn" name="fn" [(ngModel)]="f.fullName" [fluid]="true" data-testid="f-name" />

@@ -2,12 +2,14 @@
   <div><h1>{{ 'menu.myDoctors' | t }}{{ loaded() ? ' · ' + total() : '' }}</h1><p class="muted">{{ 'rep.doctors.subtitle' | t }}</p></div>
   <div class="head-actions rp-row"><input type="search" [(ngModel)]="search" (ngModelChange)="reload()" [placeholder]="'rep.doctors.search' | t" data-testid="search" /></div>
 </header>
-@if (failed()) { <p-message severity="error">{{ 'orders.err.failed' | t }}</p-message> }
+@if (failed()) { <app-error [text]="'orders.err.failed' | t" (retry)="reload()" /> }
 <section class="rp-card">
-  @if (loaded() && items().length === 0 && !failed()) { <p class="muted" data-testid="empty">{{ 'rep.doctors.empty' | t }}</p> }
+  @if (!loaded() && !failed()) { <app-skeleton /> }
+  @if (loaded() && items().length === 0 && !failed()) { <app-empty data-testid="empty" [text]="'rep.doctors.empty' | t" /> }
   @if (items().length > 0) {
+      <app-columns [table]="cols1" key="my-doctors-1" />
     <div class="rp-scroll">
-      <table class="rp-table">
+      <table #cols1 class="rp-table">
         <thead><tr>
           <th>{{ 'rep.col.doctor' | t }}</th><th>{{ 'rep.col.specialty' | t }}</th><th>{{ 'rep.col.class' | t }}</th><th>{{ 'rep.col.clinic' | t }}</th><th>{{ 'rep.col.window' | t }}</th><th></th>
         </tr></thead>

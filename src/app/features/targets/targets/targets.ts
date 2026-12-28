@@ -1,3 +1,5 @@
+import { Columns } from '../../../shared/columns/columns';
+import { EmptyState, ErrorState } from '../../../shared/state/state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -12,7 +14,7 @@ import { CSV_HEADER, TargetPreview, TargetReport, TargetUploadRow, TargetsApi, a
 /** Targets per rep for a month (value, visits, coverage) with what each has achieved. Managers (targets.manage) upload a CSV: it is checked first and saved only when every row is good. */
 @Component({
   selector: 'app-targets',
-  imports: [FormsModule, Button, Message, Textarea, TPipe],
+  imports: [FormsModule, Button, Message, Textarea, TPipe, EmptyState, ErrorState, Columns],
   templateUrl: './targets.html',
   styleUrl: './targets.scss',
 })

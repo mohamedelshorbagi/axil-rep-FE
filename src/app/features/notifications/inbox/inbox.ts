@@ -1,7 +1,7 @@
+import { EmptyState, ErrorState, Skeleton } from '../../../shared/state/state';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Button } from 'primeng/button';
-import { Message } from 'primeng/message';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { AppNotification, NotificationsApi } from '../../../core/notifications/notifications.api';
@@ -12,7 +12,7 @@ const STEP = 20;
 /** The signed-in user's own inbox, newest first. */
 @Component({
   selector: 'app-inbox',
-  imports: [DatePipe, Button, Message, PushCard, TPipe],
+  imports: [DatePipe, Button, PushCard, TPipe, EmptyState, ErrorState, Skeleton],
   templateUrl: './inbox.html',
   styleUrl: './inbox.scss',
 })
@@ -64,7 +64,7 @@ export class Inbox implements OnInit {
     });
   }
 
-  private load(): void {
+  protected load(): void {
     const mine = ++this.request;
     this.api.list(this.unreadOnly(), this.take).subscribe({
       next: (r) => {

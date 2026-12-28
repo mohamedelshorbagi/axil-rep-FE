@@ -1,3 +1,6 @@
+import { Icon } from '../../../shared/icon/icon';
+import { StatusChip } from '../../../shared/status/status';
+import { EmptyState, ErrorState } from '../../../shared/state/state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
@@ -6,7 +9,6 @@ import { Router } from '@angular/router';
 import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { Paginator, PaginatorState } from 'primeng/paginator';
-import { Tag } from 'primeng/tag';
 import { Textarea } from 'primeng/textarea';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { PrintPageService } from '../../../core/print/print-page.service';
@@ -46,7 +48,7 @@ export function validateReason(reason: string): string | null {
 /** A pharmacy's orders: follow the status, read the history, cancel before acceptance, order the same again. */
 @Component({
   selector: 'app-my-orders',
-  imports: [FormsModule, DatePipe, Button, Message, Paginator, Tag, Textarea, TPipe, SpecialDiscountCard],
+  imports: [FormsModule, DatePipe, Button, Message, Paginator, Textarea, TPipe, SpecialDiscountCard, EmptyState, ErrorState, StatusChip, Icon],
   templateUrl: './my-orders.html',
   styleUrl: './my-orders.scss',
 })

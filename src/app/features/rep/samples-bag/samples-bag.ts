@@ -1,3 +1,4 @@
+import { EmptyState } from '../../../shared/state/state';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -10,7 +11,7 @@ import { RepApi, SampleBalance, SampleMovement, serverMessage } from '../../../c
 /** The rep's sample bag as the server counts it, the last movements, and handing units back. */
 @Component({
   selector: 'app-rep-samples',
-  imports: [DatePipe, FormsModule, Button, Message, TPipe],
+  imports: [DatePipe, FormsModule, Button, Message, TPipe, EmptyState],
   templateUrl: './samples-bag.html',
 })
 export class RepSamples implements OnInit {

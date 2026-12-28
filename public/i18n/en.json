@@ -1638,5 +1638,16 @@
   "frequency.month": "Month",
   "frequency.doctor": "Doctor",
   "frequency.byEmployee": "By employee",
-  "frequency.none": "No completed visits in this month."
+  "frequency.none": "No completed visits in this month.",
+  "common.retry": "Try again",
+  "settings.density": "Density",
+  "settings.density.comfortable": "Comfortable",
+  "settings.density.compact": "Compact",
+  "shell.collapse": "Collapse the menu",
+  "shell.expand": "Expand the menu",
+  "table.columns": "Columns",
+  "filters.save": "Save",
+  "filters.saveAs": "Save filters",
+  "filters.name": "Name for these filters",
+  "filters.remove": "Remove"
 }
