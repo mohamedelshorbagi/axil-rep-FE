@@ -62,6 +62,11 @@
             <div class="row"><b data-testid="visit-name">{{ i.name }}</b>
               @if (i.pharmacyId) { <p-tag severity="secondary" [value]="'plans.pharmacy' | t" /> }
               @else if (i.classCode) { <p-tag severity="info" [value]="('plans.class' | t) + ' ' + i.classCode" /> }</div>
+            @if (stored(i.key)?.participants; as people) {
+              @if (people.length) {
+                <div class="muted small" data-testid="type"><b>{{ 'visit.type.' + (people.length + 1) | t }}</b> · {{ 'visit.with' | t }} @for (m of people; track m.userId; let last = $last) { {{ m.name }}@if (!last) {, } }</div>
+              }
+            }
             @if (windowOf(i); as w) { <div class="muted small">{{ 'plans.allowed' | t }} <span class="ltr">{{ w }}</span></div> }
             @if (outside(d, i)) {
               <div class="why" data-testid="outside">
@@ -85,6 +90,13 @@
         <p-button severity="secondary" icon="pi pi-plus" [label]="'plans.add' | t" [disabled]="!pick" (onClick)="add(d)" data-testid="add" />
       </div>
     }
+  }
+
+  @if (cancelledVisits().length) {
+    <h3>{{ 'visit.cancelledList' | t }}</h3>
+    <ul class="plain" data-testid="cancelled">
+      @for (c of cancelledVisits(); track c.id) { <li>{{ c.name }} · <span class="ltr">{{ c.day }} {{ c.time }}</span> · <span class="muted">{{ c.cancelReason }}</span></li> }
+    </ul>
   }
 
   <h3>{{ 'plans.history' | t }}</h3>

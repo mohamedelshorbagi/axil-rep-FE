@@ -30,12 +30,16 @@
           <tr data-testid="visit" [class.flagged]="flagged(v)">
             <td><bdi dir="ltr">{{ v.createdAt | date: 'short' }}</bdi></td>
             @if (manager) { <td>{{ v.repName }}</td> }
-            <td>{{ v.doctorName ?? v.pharmacyName }}</td>
+            <td>{{ v.doctorName ?? v.pharmacyName }}
+              @if ((v.visitType ?? 1) > 1) {
+                <div class="muted" data-testid="type"><b>{{ 'visit.type.' + v.visitType | t }}</b> · {{ 'visit.with' | t }} @for (p of v.participants; track p.userId; let last = $last) { {{ p.name }}@if (!last) {, } }</div>
+              } @else { <div class="muted" data-testid="type">{{ 'visit.type.1' | t }}</div> }
+            </td>
             <td>{{ 'visits.status.' + v.status | t }}</td>
             <td>
-              <a [href]="mapUrl(v)" target="_blank" rel="noopener" data-testid="map-link">{{ 'visits.map' | t }}</a>
+              @if (v.latitude !== null) { <a [href]="mapUrl(v)" target="_blank" rel="noopener" data-testid="map-link">{{ 'visits.map' | t }}</a> }
               @if (v.distanceM !== null) { · {{ v.distanceM | number: '1.0-0' }} {{ 'checkIns.meters' | t }} }
-              @if (!v.withinZone) { <p-tag severity="warn" [value]="'visits.far' | t" data-testid="far" /> }
+              @if (v.withinZone === false) { <p-tag severity="warn" [value]="'visits.far' | t" data-testid="far" /> }
               @if (v.mockLocation) { <p-tag severity="danger" [value]="'checkIns.mock' | t" data-testid="mock" /> }
               @if (v.reason) { <div class="muted">{{ v.reason }}</div> }
             </td>

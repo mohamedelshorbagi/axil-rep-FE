@@ -1631,5 +1631,12 @@
   "coreRate.remove": "Remove",
   "coreRate.saved": "Saved.",
   "common.close": "Close",
-  "reports.print": "Print"
+  "reports.print": "Print",
+  "menu.frequency": "Doctor Frequency",
+  "frequency.title": "Doctor Frequency",
+  "frequency.subtitle": "Completed visits per doctor in a month. A Double or Triple counts once.",
+  "frequency.month": "Month",
+  "frequency.doctor": "Doctor",
+  "frequency.byEmployee": "By employee",
+  "frequency.none": "No completed visits in this month."
 }

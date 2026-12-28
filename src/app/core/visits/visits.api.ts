@@ -15,10 +15,14 @@ export interface Visit {
   doctorName: string | null;
   pharmacyName: string | null;
   status: VisitStatus;
-  latitude: number;
-  longitude: number;
+  /** Empty on a manager's own visit, which is marked done without GPS. */
+  latitude: number | null;
+  longitude: number | null;
   distanceM: number | null;
-  withinZone: boolean;
+  withinZone: boolean | null;
+  /** The people who joined besides the owner; visitType is how many went: 1 single, 2 double, 3 triple. */
+  participants?: { userId: string; name: string }[];
+  visitType?: number;
   reason: string | null;
   mockLocation: boolean;
   createdAt: string;
@@ -35,7 +39,7 @@ export interface VisitDetail {
 export interface VisitFilters { status: VisitStatus | ''; repId: string; from: string; to: string; flaggedOnly: boolean }
 export interface RepOption { id: string; fullName: string }
 
-export const isFlagged = (v: Visit): boolean => !v.withinZone || v.mockLocation;
+export const isFlagged = (v: Visit): boolean => v.withinZone === false || v.mockLocation;
 
 export const visitMapUrl = (v: Visit): string =>
   `https://www.openstreetmap.org/?mlat=${v.latitude}&mlon=${v.longitude}#map=17/${v.latitude}/${v.longitude}`;

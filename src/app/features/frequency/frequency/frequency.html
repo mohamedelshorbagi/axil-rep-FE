@@ -1,0 +1,37 @@
+<header class="page-head">
+  <div><h1>{{ 'frequency.title' | t }}</h1><p class="muted">{{ 'frequency.subtitle' | t }}</p></div>
+  <div class="head-actions">
+    <p-button size="small" severity="secondary" [label]="'coreRate.excel' | t" (onClick)="excel()" data-testid="excel" />
+    <p-button size="small" severity="secondary" [label]="'reports.print' | t" (onClick)="print()" data-testid="print" />
+  </div>
+</header>
+<div class="bar">
+  <input type="month" dir="ltr" [(ngModel)]="month" (ngModelChange)="load()" [attr.aria-label]="'frequency.month' | t" data-testid="month" />
+  <select [(ngModel)]="userId" (ngModelChange)="load()" [attr.aria-label]="'coreRate.employee' | t" data-testid="employee">
+    <option value="">{{ 'coreRate.everyone' | t }}</option>
+    @for (e of employees(); track e.userId) { <option [value]="e.userId">{{ e.name }}</option> }
+  </select>
+</div>
+@if (error(); as e) { <p-message severity="error" data-testid="error">{{ e }}</p-message> }
+
+@if (report(); as r) {
+  @if (r.doctors.length === 0) { <p class="muted" data-testid="empty">{{ 'frequency.none' | t }}</p> }
+  @else {
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr>
+          <th>{{ 'frequency.doctor' | t }}</th><th>{{ 'coreRate.actual' | t }}</th><th>{{ 'visit.type.1' | t }}</th><th>{{ 'visit.type.2' | t }}</th>
+          <th>{{ 'visit.type.3' | t }}</th><th>{{ 'frequency.byEmployee' | t }}</th>
+        </tr></thead>
+        <tbody>
+          @for (d of r.doctors; track d.doctorId) {
+            <tr data-testid="doctor">
+              <td>{{ d.name }}</td><td data-testid="visits">{{ d.visits }}</td><td>{{ d.single }}</td><td>{{ d.double }}</td><td>{{ d.triple }}</td>
+              <td>@for (e of d.byEmployee; track e.userId) { <div>{{ e.name }}: {{ e.visits }}</div> }</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}
