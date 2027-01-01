@@ -42,7 +42,7 @@
   --neutral-fg: #334155;
 
   // type
-  --font: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  --font: 'Inter', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
   --fs-12: 0.75rem;
   --fs-14: 0.875rem;
   --fs-16: 1rem;
@@ -109,7 +109,7 @@
 
 // Arabic: its own face first, taller lines, never letter spacing
 :root[dir='rtl'] {
-  --font: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, 'Segoe UI', Tahoma, sans-serif;
+  --font: 'IBM Plex Sans Arabic', 'Inter', system-ui, 'Segoe UI', Tahoma, sans-serif;
   --lh: 1.7;
   --tracking-tight: normal;
 }
