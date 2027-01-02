@@ -9,7 +9,7 @@ Status date: 2026-12-03. Scaffold task AXILR-43 installed and ran everything bel
 | Language | TypeScript | as required by @angular/compiler-cli 21.2.x (see `package.json`) |
 | Runtime for tooling | Node.js | `^22.22.3 || ^24.15.0 || >=26.0.0` (required by @angular/core 22.3.2, verified) |
 | UI library | PrimeNG | 21.1.10 (MIT, exact pin) with @primeuix/themes 2.0.3 and @angular/cdk 21.2.14; owner chose "PrimeNG 21 (MIT)" on 2026-12-03 |
-| Fonts | IBM Plex Sans and IBM Plex Sans Arabic, self-hosted | @fontsource/ibm-plex-sans 5.3.1 and @fontsource/ibm-plex-sans-arabic 5.3.1 (exact pins); owner approved on 2026-12-06 |
+| Fonts | Inter (English) and IBM Plex Sans Arabic, self-hosted | @fontsource/inter 6.0.3 (owner approved on 2027-01-02, replaces IBM Plex Sans) and @fontsource/ibm-plex-sans-arabic 5.3.1 (owner approved on 2026-12-06); exact pins |
 | Reactive library | RxJS | 7.8.2 (npm, verified) |
 | Maps | Google Maps (key per company) | decided (D5); client library proposed, not chosen |
 | State management | Angular signals (built-in) | decided (defaults accepted 2026-12-03) |
