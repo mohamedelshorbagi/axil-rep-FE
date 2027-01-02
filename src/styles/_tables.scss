@@ -60,7 +60,8 @@ main.app-content {
 
 @media (max-width: 48rem) {
   main.app-content table.grid, main.app-content table.moves, main.app-content table.tbl { display: block; overflow-x: auto; }
-  main.app-content table th { position: static; }
+  // the table is its own scroll box here, so the page-header offset would push the header onto the first row
+  main.app-content table.grid th, main.app-content table.moves th, main.app-content table.tbl th { inset-block-start: 0; }
 }
 
 // Latin values keep their direction but sit under their column header.
